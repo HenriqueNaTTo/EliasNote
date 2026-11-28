@@ -81,8 +81,12 @@ export type SketchTool =
 export interface SketchDocument {
   version: number;
   elements: SketchElement[];
+  /** Cor de fundo do quadro, em CSS (padrão: branco). */
+  background?: string;
   updatedAt: number;
 }
+
+export const DEFAULT_SKETCH_BACKGROUND = "#ffffff";
 
 export const DEFAULT_SKETCH_STYLE: SketchStyle = {
   stroke: "#1f2328",
@@ -123,7 +127,19 @@ const MAX_POINTS_PER_STROKE = 6000;
 const MAX_TEXT_LENGTH = 8000;
 
 export function createSketch(): SketchDocument {
-  return { version: SKETCH_VERSION, elements: [], updatedAt: Date.now() };
+  return {
+    version: SKETCH_VERSION,
+    elements: [],
+    background: DEFAULT_SKETCH_BACKGROUND,
+    updatedAt: Date.now(),
+  };
+}
+
+/** Cor de fundo efetiva, tolerante a documentos antigos. */
+export function sketchBackground(sketch: SketchDocument | undefined | null): string {
+  return sketch?.background && sketch.background.trim()
+    ? sketch.background
+    : DEFAULT_SKETCH_BACKGROUND;
 }
 
 export function createSketchStyle(overrides: Partial<SketchStyle> = {}): SketchStyle {
@@ -229,6 +245,10 @@ export function sanitizeSketch(raw: unknown): SketchDocument | null {
   return {
     version: SKETCH_VERSION,
     elements,
+    background:
+      typeof raw.background === "string" && raw.background.trim()
+        ? raw.background.slice(0, 64)
+        : DEFAULT_SKETCH_BACKGROUND,
     updatedAt: finite(raw.updatedAt, Date.now()),
   };
 }

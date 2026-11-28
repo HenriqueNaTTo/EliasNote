@@ -41,6 +41,7 @@ import { cn, formatBytes, formatDate, timeAgo } from "@/lib/utils";
 import { AUTO_LANGUAGE, CODE_LANGUAGES, languageLabel, resolveLanguage } from "@/lib/code";
 import { toast } from "sonner";
 import { openExternal } from "@/lib/platform";
+import type { SketchDocument } from "@/core/domain/sketch";
 import { downloadBlob, saveAttachment } from "@/core/media/attachments";
 import { suggestedFilename } from "@/features/export/boardExport";
 import { duplicateSelection } from "@/features/canvas/duplicateSelection";
@@ -397,8 +398,22 @@ function NodePanel({ node }: { node: CanvasNode }) {
         </>
       ) : null}
 
-      <SectionTitle>Cor</SectionTitle>
-      <ColorRow value={node.color} onChange={(color) => updateNode(node.id, { color }, { label: "Alterar cor" })} />
+      {node.type === "drawing" ? (
+        node.sketch ? (
+          <>
+            <SectionTitle>Fundo do desenho</SectionTitle>
+            <DrawingBackground node={node} sketch={node.sketch} />
+          </>
+        ) : null
+      ) : (
+        <>
+          <SectionTitle>Cor</SectionTitle>
+          <ColorRow
+            value={node.color}
+            onChange={(color) => updateNode(node.id, { color }, { label: "Alterar cor" })}
+          />
+        </>
+      )}
 
       <NodeSpecificPanel node={node} onOpenBoard={openBoard} />
 
@@ -476,6 +491,28 @@ function NodePanel({ node }: { node: CanvasNode }) {
 
       {node.type === "comment" ? <CommentControls node={node} /> : null}
     </div>
+  );
+}
+
+function DrawingBackground({ node, sketch }: { node: CanvasNode; sketch: SketchDocument }) {
+  const updateNode = useAppStore((state) => state.updateNode);
+  return (
+    <label className="flex items-center justify-between gap-2 text-[11px]">
+      <span className="text-muted-foreground">Cor do fundo</span>
+      <input
+        type="color"
+        value={sketch.background ?? "#ffffff"}
+        onChange={(event) =>
+          updateNode(
+            node.id,
+            { sketch: { ...sketch, background: event.target.value, updatedAt: Date.now() } },
+            { label: "Cor do fundo do desenho" },
+          )
+        }
+        aria-label="Cor do fundo do desenho"
+        className="h-6 w-10 cursor-pointer rounded border border-border bg-transparent p-0"
+      />
+    </label>
   );
 }
 

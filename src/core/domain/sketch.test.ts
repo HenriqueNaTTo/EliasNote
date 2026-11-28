@@ -133,4 +133,10 @@ describe("modelo do desenho nativo", () => {
     expect(sanitizeSketch(null)).toBeNull();
     expect(sanitizeSketch({ elements: "não é lista" })).toBeNull();
   });
+
+  it("normaliza a cor de fundo e usa branco em documentos antigos", () => {
+    expect(sanitizeSketch({ elements: [] })?.background).toBe("#ffffff");
+    expect(sanitizeSketch({ elements: [], background: "#112233" })?.background).toBe("#112233");
+    expect(sanitizeSketch({ elements: [], background: "  " })?.background).toBe("#ffffff");
+  });
 });

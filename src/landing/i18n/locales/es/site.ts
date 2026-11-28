@@ -244,7 +244,7 @@ export const esSite: SiteContent = {
       "notas-live-preview": {
         title: "Notas con edición en vivo",
         description:
-          "Títulos, listas, tareas, negrita, enlaces y bloques de código se renderizan al instante. Los caracteres de marcado (###, **, - [ ]) solo aparecen donde está el cursor, como en Obsidian.",
+          "Títulos, listas, tareas, negrita, enlaces y bloques de código se renderizan al instante, con color de texto desde la barra inferior. Los caracteres de marcado (###, **, - [ ]) solo aparecen donde está el cursor, como en Obsidian.",
       },
       "tarefas-checklists": {
         title: "Tareas y listas de verificación",
@@ -279,7 +279,7 @@ export const esSite: SiteContent = {
       "desenho-nativo": {
         title: "Motor de dibujo de la app",
         description:
-          "Lápiz, líneas, flechas, formas y texto en un editor SVG propio, con paleta, zoom, deshacer, trazo discontinuo, relleno y exportación a PNG, SVG y PDF.",
+          "Lápiz, líneas, flechas, formas y texto en un editor SVG propio, con paleta, color de fondo libre, zoom, deshacer, trazo discontinuo, relleno y exportación a PNG, SVG y PDF.",
       },
       "mesclar-cenas": {
         title: "Combinar escenas",

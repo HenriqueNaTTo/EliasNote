@@ -244,7 +244,7 @@ export const ptSite: SiteContent = {
       "notas-live-preview": {
         title: "Edição ao vivo das notas",
         description:
-          "Títulos, listas, tarefas, negrito, links e blocos de código são renderizados na hora. Os caracteres de marcação (###, **, - [ ]) só aparecem onde o cursor está, como no Obsidian.",
+          "Títulos, listas, tarefas, negrito, links e blocos de código são renderizados na hora, com cor de texto pela barra inferior. Os caracteres de marcação (###, **, - [ ]) só aparecem onde o cursor está, como no Obsidian.",
       },
       "tarefas-checklists": {
         title: "Tarefas e checklists",
@@ -278,7 +278,7 @@ export const ptSite: SiteContent = {
       "desenho-nativo": {
         title: "Editor de desenho do app",
         description:
-          "Caneta, linhas, setas, formas e texto em um editor SVG próprio — com paleta, zoom, desfazer, traço tracejado, preenchimento e exportação em PNG, SVG e PDF.",
+          "Caneta, linhas, setas, formas e texto em um editor SVG próprio — com paleta, cor de fundo livre, zoom, desfazer, traço tracejado, preenchimento e exportação em PNG, SVG e PDF.",
       },
       "mesclar-cenas": {
         title: "Mesclar cenas",

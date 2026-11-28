@@ -56,4 +56,10 @@ describe("exportação do desenho nativo", () => {
     expect(svg).not.toContain('fill="#ffffff"');
     expect(svg).toContain('width="');
   });
+
+  it("usa a cor de fundo escolhida no documento", () => {
+    const svg = sketchToSvg({ ...sketch, background: "#112233" });
+    expect(svg).toContain('fill="#112233"');
+    expect(svg).not.toContain('fill="#ffffff"');
+  });
 });

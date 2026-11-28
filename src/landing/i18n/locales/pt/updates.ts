@@ -18,6 +18,15 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.8.0": {
+      title: "Cor no texto das notas e ajustes no desenho",
+      summary: "Ajustes no desenho nativo e a possibilidade de colorir trechos das notas.",
+      changes: [
+        "Cor do texto nas notas, com seletor na barra de formatação, live preview e exportação",
+        "Cor de fundo e paleta livre no desenho nativo, preservadas na prévia e nos arquivos exportados",
+        "Correções na caneta, na inserção de texto e no histórico do editor de desenho",
+      ],
+    },
     "0.7.0": {
       title: "Desenho nativo e notas com live preview",
       summary: "Um motor de desenho próprio, edição de notas no estilo Obsidian e duplicação mais clara.",

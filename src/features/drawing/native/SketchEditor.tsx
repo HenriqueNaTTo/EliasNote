@@ -7,6 +7,7 @@ import {
   moveElement,
   normalizeRect,
   sketchBounds,
+  sketchBackground,
   sketchElement,
   topmostElementAt,
   type SketchDocument,
@@ -15,13 +16,22 @@ import {
   type SketchStyle,
   type SketchTool,
 } from "@/core/domain/sketch";
-import { clamp } from "@/lib/utils";
+import { clamp, uid } from "@/lib/utils";
 import { SketchElementShape } from "./SketchView";
 
 interface ViewState {
   x: number;
   y: number;
   zoom: number;
+}
+
+interface TextEditState {
+  id: string;
+  value: string;
+  original: string;
+  at: SketchPoint;
+  fontSize: number;
+  stroke: string;
 }
 
 interface SketchEditorProps {
@@ -82,7 +92,7 @@ export function SketchEditor({
   docRef.current = doc;
   const gestureRef = useRef<Gesture | null>(null);
   const [draft, setDraft] = useState<SketchElement | null>(null);
-  const [textEdit, setTextEdit] = useState<{ id: string; value: string; original: string } | null>(null);
+  const [textEdit, setTextEdit] = useState<TextEditState | null>(null);
   const fittedRef = useRef(false);
 
   const fitToContent = useCallback(() => {
@@ -171,14 +181,31 @@ export function SketchEditor({
     if (!editing) return;
     setTextEdit(null);
     const element = docRef.current.elements.find((candidate) => candidate.id === editing.id);
-    if (!element) return;
     const value = cancel ? editing.original : editing.value;
     if (!value.trim()) {
-      onChange(
-        docRef.current.elements.filter((candidate) => candidate.id !== editing.id),
-        { history: false },
-      );
+      if (element) {
+        onChange(
+          docRef.current.elements.filter((candidate) => candidate.id !== editing.id),
+          { history: false },
+        );
+      }
       onSelectionChange([]);
+      return;
+    }
+    if (!element) {
+      // Garante o texto mesmo se o primeiro clique ainda não tiver chegado ao
+      // documento controlado pelo diálogo.
+      onChange([
+        ...docRef.current.elements,
+        {
+          id: editing.id,
+          kind: "text",
+          style: { ...style, stroke: editing.stroke, fill: "none" },
+          at: editing.at,
+          text: value,
+          fontSize: editing.fontSize,
+        },
+      ]);
       return;
     }
     onChange(
@@ -188,12 +215,22 @@ export function SketchEditor({
     );
   };
 
-  const startTextEditing = (elementId: string, value = "") => {
-    if (!value) {
-      const element = docRef.current.elements.find((candidate) => candidate.id === elementId);
-      value = element?.kind === "text" ? element.text : "";
-    }
-    setTextEdit({ id: elementId, value, original: value });
+  const startTextEditing = (
+    elementId: string,
+    value = "",
+    source?: Extract<SketchElement, { kind: "text" }>,
+  ) => {
+    const existing =
+      source ?? docRef.current.elements.find((candidate) => candidate.id === elementId);
+    const textValue = value || (existing?.kind === "text" ? existing.text : "");
+    setTextEdit({
+      id: elementId,
+      value: textValue,
+      original: textValue,
+      at: existing?.kind === "text" ? existing.at : { x: 0, y: 0 },
+      fontSize: existing?.kind === "text" ? existing.fontSize : SKETCH_FONT_SIZE,
+      stroke: existing?.kind === "text" ? existing.style.stroke : style.stroke,
+    });
   };
 
   const handlePointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
@@ -253,16 +290,17 @@ export function SketchEditor({
     }
 
     if (tool === "text") {
-      const element = sketchElement({
+      const element: Extract<SketchElement, { kind: "text" }> = {
+        id: uid("sk_text"),
         kind: "text",
         style: { ...style, fill: "none" },
         at: point,
         text: "",
         fontSize: SKETCH_FONT_SIZE,
-      });
+      };
       onChange([...currentDoc.elements, element], { history: true });
       onSelectionChange([element.id]);
-      startTextEditing(element.id, "");
+      startTextEditing(element.id, "", element);
       return;
     }
 
@@ -305,9 +343,23 @@ export function SketchEditor({
     if (gesture.kind === "draw") {
       const point = toWorld(event.clientX, event.clientY);
       if (gesture.element.kind === "stroke") {
-        const last = gesture.element.points[gesture.element.points.length - 1];
-        if (Math.hypot(point.x - last.x, point.y - last.y) < 1.2 / viewRef.current.zoom) return;
-        setDraft({ ...gesture.element, points: [...gesture.element.points, point] });
+        // Acumula os pontos no próprio gesto: o estado `draft` é somente a
+        // representação visual, então usá-lo como fonte perderia o traço.
+        const points = gesture.element.points;
+        const native = event.nativeEvent;
+        const coalesced =
+          typeof native.getCoalescedEvents === "function" ? native.getCoalescedEvents() : [];
+        const samples: readonly { clientX: number; clientY: number }[] =
+          coalesced.length > 0 ? coalesced : [native];
+        let changed = false;
+        for (const sample of samples) {
+          const next = toWorld(sample.clientX, sample.clientY);
+          const last = points[points.length - 1];
+          if (Math.hypot(next.x - last.x, next.y - last.y) < 1.2 / viewRef.current.zoom) continue;
+          points.push(next);
+          changed = true;
+        }
+        if (changed) setDraft({ ...gesture.element, points: [...points] });
       } else {
         const element = createDraftElement(tool, gesture.start, point, style);
         if (element) setDraft(element);
@@ -372,7 +424,7 @@ export function SketchEditor({
     const hit = topmostElementAt(docRef.current.elements, point, 8 / viewRef.current.zoom);
     if (hit?.kind === "text") {
       onSelectionChange([hit.id]);
-      startTextEditing(hit.id);
+      startTextEditing(hit.id, "", hit);
     }
   };
 
@@ -383,8 +435,8 @@ export function SketchEditor({
       ref={containerRef}
       tabIndex={0}
       data-no-drag
-      className="relative h-full w-full overflow-hidden bg-white outline-none"
-      style={{ cursor: CURSORS[tool] }}
+      className="relative h-full w-full overflow-hidden outline-none"
+      style={{ backgroundColor: sketchBackground(doc), cursor: CURSORS[tool] }}
       onPointerDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -450,53 +502,51 @@ export function SketchEditor({
         </div>
       ) : null}
 
-      {textEdit
-        ? (() => {
-            const element = doc.elements.find(
-              (candidate): candidate is Extract<SketchElement, { kind: "text" }> =>
-                candidate.id === textEdit.id && candidate.kind === "text",
-            );
-            if (!element) return null;
-            const left = view.x + element.at.x * view.zoom;
-            const top = view.y + element.at.y * view.zoom;
-            return (
-              <textarea
-                autoFocus
-                data-no-drag
-                value={textEdit.value}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setTextEdit((current) => (current ? { ...current, value } : current));
-                  updateText(element.id, value);
-                }}
-                onBlur={() => commitText()}
-                onPointerDown={(event) => event.stopPropagation()}
-                onDoubleClick={(event) => event.stopPropagation()}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault();
-                    commitText(true);
-                    return;
-                  }
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault();
-                    commitText();
-                  }
-                }}
-                rows={Math.max(1, textEdit.value.split("\n").length)}
-                placeholder="Texto…"
-                aria-label="Editar texto do desenho"
-                className="absolute z-10 resize-none border border-primary bg-white/95 px-1 py-0.5 leading-tight text-[#1f2328] shadow outline-none"
-                style={{
-                  left,
-                  top,
-                  minWidth: 180 * view.zoom,
-                  fontSize: element.fontSize * view.zoom,
-                }}
-              />
-            );
-          })()
-        : null}
+      {tool === "text" && !textEdit ? (
+        <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
+          <span className="rounded bg-black/60 px-2 py-1 text-[11px] font-medium text-white">
+            Clique no quadro para inserir texto
+          </span>
+        </div>
+      ) : null}
+
+      {textEdit ? (
+        <textarea
+          autoFocus
+          data-no-drag
+          value={textEdit.value}
+          onChange={(event) => {
+            const value = event.target.value;
+            setTextEdit((current) => (current ? { ...current, value } : current));
+            updateText(textEdit.id, value);
+          }}
+          onBlur={() => commitText()}
+          onPointerDown={(event) => event.stopPropagation()}
+          onDoubleClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              commitText(true);
+              return;
+            }
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              commitText();
+            }
+          }}
+          rows={Math.max(1, textEdit.value.split("\n").length)}
+          placeholder="Texto…"
+          aria-label="Editar texto do desenho"
+          className="absolute z-10 resize-none border border-primary bg-white/95 px-1 py-0.5 leading-tight shadow outline-none"
+          style={{
+            left: view.x + textEdit.at.x * view.zoom,
+            top: view.y + textEdit.at.y * view.zoom,
+            minWidth: 180 * view.zoom,
+            fontSize: textEdit.fontSize * view.zoom,
+            color: textEdit.stroke,
+          }}
+        />
+      ) : null}
 
       <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded border border-border bg-white/95 p-1 text-[#1f2328] shadow">
         <button

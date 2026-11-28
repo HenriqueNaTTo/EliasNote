@@ -51,12 +51,15 @@ export type LivePreviewMarkKind =
   | "link"
   | "underline"
   | "sup"
-  | "sub";
+  | "sub"
+  | "color";
 
 export interface LivePreviewMark {
   from: number;
   to: number;
   kind: LivePreviewMarkKind;
+  /** Presente apenas em `kind: "color"`. */
+  color?: string;
 }
 
 export interface LivePreviewPlan {
@@ -246,7 +249,8 @@ export function planLivePreview(
       kinds.push("table");
     }
 
-    // <u>, <sup> e <sub> não têm nó próprio no Lezer: resolve com regex por linha.
+    // <u>, <sup>, <sub> e <span style="color: #hex"> não têm nó próprio no
+    // Lezer para o realce: resolve com regex por linha.
     for (const tag of ["u", "sup", "sub"] as const) {
       const pattern = new RegExp(`<${tag}>(.*?)</${tag}>`, "g");
       for (const match of trimmed.matchAll(pattern)) {
@@ -260,6 +264,27 @@ export function planLivePreview(
         if (closeStart > openEnd) {
           plan.marks.push({ from: openEnd, to: closeStart, kind: tag === "u" ? "underline" : tag });
         }
+      }
+    }
+
+    const colorSpans = /<span\b([^>]*)>([\s\S]*?)<\/span>/gi;
+    for (const match of trimmed.matchAll(colorSpans)) {
+      const color = /\bcolor\s*:\s*(#[0-9a-f]{3,8})/i.exec(match[1]);
+      if (!color) continue;
+      const start = from + (match.index ?? 0);
+      const openingEnd = start + match[0].indexOf(">") + 1;
+      const closeStart = start + match[0].length - "</span>".length;
+      if (hidden) {
+        plan.hidden.push({ from: start, to: openingEnd, kind: "markup" });
+        plan.hidden.push({ from: closeStart, to: start + match[0].length, kind: "markup" });
+      }
+      if (closeStart > openingEnd) {
+        plan.marks.push({
+          from: openingEnd,
+          to: closeStart,
+          kind: "color",
+          color: color[1],
+        });
       }
     }
 

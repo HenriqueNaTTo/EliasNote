@@ -214,7 +214,7 @@ export const zhSite: SiteContent = {
       },
       "notas-live-preview": {
         title: "笔记实时预览",
-        description: "标题、列表、任务、粗体、链接和代码块即时渲染，`###`、`**`、`- [ ]` 等标记只出现在光标所在位置，与 Obsidian 类似。",
+        description: "标题、列表、任务、粗体、链接和代码块即时渲染，可通过底部工具栏设置文字颜色，`###`、`**`、`- [ ]` 等标记只出现在光标所在位置，与 Obsidian 类似。",
       },
       "tarefas-checklists": {
         title: "任务与清单",
@@ -242,7 +242,7 @@ export const zhSite: SiteContent = {
       },
       "desenho-nativo": {
         title: "应用内原生绘图",
-        description: "钢笔、线条、箭头、形状和文字都使用应用自研的 SVG 编辑器，支持调色板、缩放、撤销、虚线、填充以及 PNG、SVG、PDF 导出。",
+        description: "钢笔、线条、箭头、形状和文字都使用应用自研的 SVG 编辑器，支持调色板、自由背景色、缩放、撤销、虚线、填充以及 PNG、SVG、PDF 导出。",
       },
       "mesclar-cenas": {
         title: "合并场景",

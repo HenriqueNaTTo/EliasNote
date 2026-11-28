@@ -23,6 +23,22 @@ describe("markdown", () => {
     expect(html).toContain("<u>ênfase</u>");
   });
 
+  it("mantém apenas a cor em estilos de texto", () => {
+    const html = renderMarkdown('<span style="color: #e5484d">vermelho</span>');
+    expect(html).toContain("color: #e5484d");
+    expect(html).toContain("vermelho");
+
+    const unsafe = renderMarkdown(
+      '<span style="color: #e5484d; background: url(https://x.test/a.png); position: fixed">x</span>',
+    );
+    expect(unsafe).toContain("color: #e5484d");
+    expect(unsafe).not.toContain("background");
+    expect(unsafe).not.toContain("position");
+
+    const noColor = renderMarkdown('<span style="background: red">x</span>');
+    expect(noColor).not.toContain("style=");
+  });
+
   it("extrai texto simples e estatísticas", () => {
     const markdown = "## Reunião\n\n- item um\n- **item dois**";
     expect(markdownToPlainText(markdown)).toContain("item dois");
@@ -57,6 +73,24 @@ describe("markdown", () => {
     });
     expect(applyMarkdownAction({ value: "x", selectionStart: 0, selectionEnd: 1 }, "sup").value).toBe("<sup>x</sup>");
     expect(applyMarkdownAction({ value: "x", selectionStart: 0, selectionEnd: 1 }, "sub").value).toBe("<sub>x</sub>");
+  });
+
+  it("aplica e troca a cor do texto", () => {
+    const colored = applyMarkdownAction(
+      { value: "texto", selectionStart: 0, selectionEnd: 5 },
+      "color",
+      { color: "#00ff00" },
+    );
+    expect(colored.value).toBe('<span style="color: #00ff00">texto</span>');
+    expect(colored.selectionStart).toBe(29);
+
+    const changed = applyMarkdownAction(
+      { value: colored.value, selectionStart: colored.selectionStart, selectionEnd: colored.selectionEnd },
+      "color",
+      { color: "#112233" },
+    );
+    expect(changed.value).toBe('<span style="color: #112233">texto</span>');
+    expect(changed.value.match(/<span/g)).toHaveLength(1);
   });
 
   it("prefixa listas e tarefas", () => {

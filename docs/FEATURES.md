@@ -38,7 +38,7 @@
 
 - Editor em tela cheia aberto por duplo clique, botão do nó ou atalho `D`.
 - Ferramentas: selecionar, mover tela, caneta livre, linha, seta, retângulo, elipse, losango, texto e borracha.
-- Paleta de traço, preenchimento, espessura e traço tracejado; o estilo pode ser aplicado à seleção.
+- Paleta de traço, preenchimento, espessura, traço tracejado e cor de fundo do quadro escolhida livremente com um seletor de cor; o estilo pode ser aplicado à seleção.
 - Seleção com clique/Shift+clique, arraste para mover, `Delete` para apagar e `Ctrl/Cmd+D` para duplicar; texto aceita múltiplas linhas (`Shift+Enter`).
 - Zoom e pan por roda/`Ctrl/Cmd + roda`, botões de zoom e “enquadrar”.
 - Histórico próprio (`Ctrl/Cmd+Z` e `Ctrl/Cmd+Shift+Z`) e salvamento automático no elemento do quadro.
@@ -47,9 +47,9 @@
 
 ## Edição de notas
 
-- O markdown é renderizado enquanto você escreve: títulos, listas, tarefas clicáveis, negrito, itálico, riscado, código, links, citações e blocos cercados.
+- O markdown é renderizado enquanto você escreve: títulos, listas, tarefas clicáveis, negrito, itálico, riscado, código, links, citações, blocos cercados e cor do texto.
 - Os caracteres de marcação (`###`, `**`, `- [ ]`, `` ` ``, `[texto](url)`) aparecem **somente na linha em que o cursor está**.
-- Barra inferior com negrito, itálico, riscado, sublinhado, sobrescrito, subscrito, código, tarefa, citação, título, lista e link.
+- Barra inferior com negrito, itálico, riscado, sublinhado, sobrescrito, subscrito, código, tarefa, citação, título, lista, link e cor do texto.
 - O conteúdo permanece markdown puro; a leitura continua usando a mesma renderização sanitizada.
 
 ## Excalidraw

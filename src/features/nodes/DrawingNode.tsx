@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { PenTool, Sparkles } from "lucide-react";
 import { useAppStore } from "@/core/store";
 import { Button } from "@/components/ui/button";
+import { sketchBackground } from "@/core/domain/sketch";
 import { SketchView } from "@/features/drawing/native/SketchView";
 import { stopDrag } from "./nodeUi";
 import type { NodeProps } from "./types";
@@ -24,7 +25,10 @@ export function DrawingNode({ node }: NodeProps) {
 
   return (
     <div className="group/drawing relative flex h-full w-full flex-col overflow-hidden rounded-none border border-border bg-card">
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-[#fdfdfc] dark:bg-[#111214]">
+      <div
+        className="relative min-h-0 flex-1 overflow-hidden bg-[#fdfdfc] dark:bg-[#111214]"
+        style={native && node.sketch ? { backgroundColor: sketchBackground(node.sketch) } : undefined}
+      >
         {native ? (
           elementCount > 0 && node.sketch ? (
             <div className="h-full w-full p-2">

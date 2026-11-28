@@ -1,6 +1,7 @@
 import {
   arrowHeadPath,
   elementPath,
+  sketchBackground,
   sketchBounds,
   sketchViewBox,
   strokeDashArray,
@@ -59,7 +60,8 @@ function elementToSvg(element: SketchElement): string {
 export function sketchToSvg(sketch: SketchDocument, options: SvgOptions = {}): string {
   const padding = options.padding ?? 24;
   const scale = options.scale ?? 2;
-  const background = options.background === undefined ? "#ffffff" : options.background;
+  const background =
+    options.background === undefined ? sketchBackground(sketch) : options.background;
   const bounds = sketchBounds(sketch.elements);
   const viewBox = sketchViewBox(sketch.elements, padding);
   const [, , width, height] = viewBox.split(" ").map(Number);
@@ -98,14 +100,16 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 export async function sketchToPngBlob(sketch: SketchDocument, options: SvgOptions = {}): Promise<Blob> {
   const scale = options.scale ?? 2;
   const svg = sketchToSvg(sketch, { ...options, scale });
+  const background =
+    options.background === undefined ? sketchBackground(sketch) : options.background;
   const image = await loadImage(svgDataUrl(svg));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, image.width || 640);
   canvas.height = Math.max(1, image.height || 400);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas indisponível para exportar o desenho");
-  if (options.background !== null) {
-    context.fillStyle = options.background ?? "#ffffff";
+  if (background !== null) {
+    context.fillStyle = background;
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
   context.drawImage(image, 0, 0, canvas.width, canvas.height);

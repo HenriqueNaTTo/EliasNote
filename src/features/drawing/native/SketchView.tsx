@@ -2,6 +2,7 @@ import { memo } from "react";
 import {
   arrowHeadPath,
   elementPath,
+  sketchBackground,
   sketchBounds,
   sketchViewBox,
   strokeDashArray,
@@ -78,16 +79,19 @@ export const SketchView = memo(function SketchView({
 }: SketchViewProps) {
   const bounds = sketchBounds(sketch.elements);
   if (!bounds) return null;
+  const viewBox = sketchViewBox(sketch.elements, padding);
+  const [viewX, viewY, viewW, viewH] = viewBox.split(" ").map(Number);
 
   return (
     <svg
-      viewBox={sketchViewBox(sketch.elements, padding)}
+      viewBox={viewBox}
       className={cn("h-full w-full", className)}
       preserveAspectRatio="xMidYMid meet"
       role={alt ? "img" : undefined}
       aria-label={alt}
       aria-hidden={alt ? undefined : true}
     >
+      <rect x={viewX} y={viewY} width={viewW} height={viewH} fill={sketchBackground(sketch)} />
       {sketch.elements.map((element) => (
         <SketchElementShape key={element.id} element={element} />
       ))}

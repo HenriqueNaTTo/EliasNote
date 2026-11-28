@@ -574,6 +574,7 @@ export function boardToTemplatePayload(board: Board, name?: string): TemplatePay
     if (node.sketch) {
       fields.sketch = {
         version: node.sketch.version,
+        background: node.sketch.background,
         updatedAt: node.sketch.updatedAt,
         elements: JSON.parse(JSON.stringify(node.sketch.elements)) as typeof node.sketch.elements,
       };

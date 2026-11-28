@@ -100,6 +100,24 @@ describe("plano do live preview", () => {
     expect(hiddenText(source, activePlan)).toEqual([]);
   });
 
+  it("esconde as tags de cor e aplica a cor ao texto", () => {
+    const source = 'Texto <span style="color: #e5484d">vermelho</span> fim';
+    const hidden = planLivePreview(source, []);
+    expect(hiddenText(source, hidden)).toEqual(
+      expect.arrayContaining([
+        '<span style="color: #e5484d">',
+        "</span>",
+      ]),
+    );
+    const mark = hidden.marks.find((candidate) => candidate.kind === "color");
+    expect(mark?.color).toBe("#e5484d");
+    expect(mark && source.slice(mark.from, mark.to)).toBe("vermelho");
+
+    const activePlan = planLivePreview(source, [1]);
+    expect(hiddenText(source, activePlan)).toEqual([]);
+    expect(activePlan.marks.some((candidate) => candidate.kind === "color")).toBe(true);
+  });
+
   it("mantém o número de listas ordenadas visível", () => {
     const source = "1. primeiro\n2. segundo";
     const plan = planLivePreview(source, []);

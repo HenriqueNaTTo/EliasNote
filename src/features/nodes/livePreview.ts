@@ -24,6 +24,7 @@ const MARK_CLASS: Record<LivePreviewMarkKind, string> = {
   underline: "cm-md-underline",
   sup: "cm-md-sup",
   sub: "cm-md-sub",
+  color: "cm-md-color",
 };
 
 class BulletWidget extends WidgetType {
@@ -133,7 +134,12 @@ function buildDecorations(view: EditorView): DecorationSet {
 
   for (const mark of plan.marks) {
     if (mark.to <= mark.from) continue;
-    ranges.push(Decoration.mark({ class: MARK_CLASS[mark.kind] }).range(mark.from, mark.to));
+    ranges.push(
+      Decoration.mark({
+        class: MARK_CLASS[mark.kind],
+        attributes: mark.kind === "color" && mark.color ? { style: `color: ${mark.color}` } : undefined,
+      }).range(mark.from, mark.to),
+    );
   }
 
   return Decoration.set(ranges, true);

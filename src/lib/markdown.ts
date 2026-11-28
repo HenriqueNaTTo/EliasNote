@@ -5,13 +5,26 @@ import { stripHtml } from "@/lib/utils";
 
 marked.setOptions({ gfm: true, breaks: true });
 
+// O editor de notas usa <span style="color: #hex"> para cor de texto. O DOMPurify
+// remove estilos por padrão; este hook libera somente a declaração `color` com
+// hex, descartando qualquer outra propriedade CSS.
+DOMPurify.addHook("uponSanitizeAttribute", (_node, data) => {
+  if (data.attrName !== "style") return;
+  const color = /(?:^|;)\s*color\s*:\s*(#[0-9a-f]{3,8})\s*(?:;|$)/i.exec(data.attrValue);
+  if (!color) {
+    data.keepAttr = false;
+    return;
+  }
+  data.attrValue = `color: ${color[1]}`;
+});
+
 export function renderMarkdown(source: string): string {
   if (!source || !source.trim()) return "";
   const html = marked.parse(source, { async: false }) as string;
   return DOMPurify.sanitize(html, {
-    ADD_ATTR: ["target", "rel", "class", "checked", "disabled", "type"],
+    ADD_ATTR: ["target", "rel", "class", "checked", "disabled", "type", "style"],
     FORBID_TAGS: ["script", "style", "iframe", "object", "embed", "form"],
-    FORBID_ATTR: ["onerror", "onload", "onclick", "style"],
+    FORBID_ATTR: ["onerror", "onload", "onclick"],
     // Permite links internos do EliasNote (notas/quadros importados do Obsidian).
     ALLOWED_URI_REGEXP:
       /^(?:(?:https?|mailto|tel|file|sms|data|blob|eliasnote):|[^a-z+.\-:]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
@@ -45,6 +58,7 @@ export type MarkdownAction =
   | "underline"
   | "sup"
   | "sub"
+  | "color"
   | "code"
   | "heading"
   | "bullet"
@@ -66,7 +80,21 @@ export interface TextSelectionResult {
   selectionEnd: number;
 }
 
-export function applyMarkdownAction(state: TextSelection, action: MarkdownAction): TextSelectionResult {
+export interface MarkdownActionOptions {
+  /** Cor em hex para a ação `color`. */
+  color?: string;
+}
+
+function normalizeColor(value: string | undefined): string {
+  const match = value ? /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim()) : null;
+  return match ? `#${match[1]}` : "#e5484d";
+}
+
+export function applyMarkdownAction(
+  state: TextSelection,
+  action: MarkdownAction,
+  options: MarkdownActionOptions = {},
+): TextSelectionResult {
   const { value, selectionStart, selectionEnd } = state;
   const selected = value.slice(selectionStart, selectionEnd);
   const before = value.slice(0, selectionStart);
@@ -135,6 +163,22 @@ export function applyMarkdownAction(state: TextSelection, action: MarkdownAction
       return wrap("<sup>", "</sup>", "2");
     case "sub":
       return wrap("<sub>", "</sub>", "2");
+    case "color": {
+      const color = normalizeColor(options.color);
+      const open = `<span style="color: ${color}">`;
+      if (selected) {
+        const existing = /<span\s+style="color:\s*#[0-9a-f]{3,8}">\s*$/i.exec(before);
+        if (existing && after.startsWith("</span>")) {
+          const start = before.length - existing[0].length;
+          return {
+            value: `${before.slice(0, start)}${open}${selected}${after}`,
+            selectionStart: start + open.length,
+            selectionEnd: start + open.length + selected.length,
+          };
+        }
+      }
+      return wrap(open, "</span>", "texto colorido");
+    }
     case "code":
       return selected.includes("\n")
         ? wrap("```\n", "\n```", "código")

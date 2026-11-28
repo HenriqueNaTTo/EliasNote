@@ -18,6 +18,15 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.8.0": {
+      title: "Color del texto en notas y ajustes de dibujo",
+      summary: "Correcciones del dibujo nativo y color para el contenido de las notas.",
+      changes: [
+        "Color del texto en las notas, con selector en la barra de formato, edición en vivo y exportación",
+        "Color de fondo y paleta libre en el dibujo nativo, conservados en la vista previa y en los archivos exportados",
+        "Correcciones en el lápiz, la inserción de texto y el historial del editor de dibujo",
+      ],
+    },
     "0.7.0": {
       title: "Dibujo nativo y notas con edición en vivo",
       summary: "Un motor de dibujo propio, edición de notas al estilo Obsidian y duplicación más clara.",

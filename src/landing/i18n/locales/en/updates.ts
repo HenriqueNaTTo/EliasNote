@@ -18,6 +18,15 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.8.0": {
+      title: "Text color in notes and drawing fixes",
+      summary: "Native drawing fixes plus text colors for note content.",
+      changes: [
+        "Text color in notes, with a picker in the formatting bar, live preview and exports",
+        "Background color and free color palette in native drawing, kept in previews and exported files",
+        "Fixes for the pen stroke, text insertion and drawing history",
+      ],
+    },
     "0.7.0": {
       title: "Native drawing and live-preview notes",
       summary: "An in-house drawing engine, Obsidian-style note editing and clearer duplication.",

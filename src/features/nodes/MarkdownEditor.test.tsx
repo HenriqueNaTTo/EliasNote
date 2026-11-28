@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -37,6 +37,25 @@ describe("editor de notas com live preview", () => {
     await user.click(screen.getByRole("button", { name: "Negrito" }));
     expect(onChange).toHaveBeenCalled();
     expect(String(onChange.mock.calls.at(-1)?.[0])).toContain("**negrito**");
+  });
+
+  it("aplica cor ao texto pela barra inferior e renderiza a cor no preview", () => {
+    const { onChange, container } = renderEditor("Texto");
+    fireEvent.change(screen.getByLabelText("Cor do texto"), {
+      target: { value: "#00ff00" },
+    });
+    expect(String(onChange.mock.calls.at(-1)?.[0])).toContain('<span style="color: #00ff00">');
+    expect(container.querySelector(".cm-md-color")).not.toBeNull();
+  });
+
+  it("colore o texto de uma linha inativa no preview", () => {
+    const { container } = renderEditor(
+      '<span style="color: #e5484d">vermelho</span>\n\nfim',
+    );
+    const colored = container.querySelector(".cm-md-color");
+    expect(colored).not.toBeNull();
+    expect(colored?.getAttribute("style")).toContain("color");
+    expect(colored?.textContent).toBe("vermelho");
   });
 
   it("conclui uma tarefa pelo checkbox do preview", async () => {

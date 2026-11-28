@@ -34,6 +34,7 @@ import {
   createSketch,
   createSketchStyle,
   duplicateElements,
+  sketchBackground,
   type SketchDocument,
   type SketchElement,
   type SketchStyle,
@@ -165,6 +166,21 @@ export function SketchDialog() {
         setHistoryCounts({ past: past.current.length, future: future.current.length });
       }
       const next: SketchDocument = { ...docRef.current, elements, updatedAt: Date.now() };
+      docRef.current = next;
+      setDoc(next);
+      scheduleSave();
+    },
+    [scheduleSave],
+  );
+
+  const setBackground = useCallback(
+    (background: string) => {
+      const current = docRef.current;
+      if (sketchBackground(current) === background) return;
+      past.current = [...past.current, current].slice(-80);
+      future.current = [];
+      setHistoryCounts({ past: past.current.length, future: future.current.length });
+      const next: SketchDocument = { ...current, background, updatedAt: Date.now() };
       docRef.current = next;
       setDoc(next);
       scheduleSave();
@@ -311,6 +327,7 @@ export function SketchDialog() {
   const canUndo = historyCounts.past > 0;
   const canRedo = historyCounts.future > 0;
   const selectedCount = selection.length;
+  const background = sketchBackground(doc);
 
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? undefined : handleClose())}>
@@ -507,6 +524,34 @@ export function SketchDialog() {
               </option>
             ))}
           </select>
+
+          <label
+            className="flex h-6 cursor-pointer items-center gap-1 rounded px-1 text-[10px] text-foreground/70 hover:bg-accent"
+            title="Cor personalizada do traço"
+          >
+            <span>Traço</span>
+            <input
+              type="color"
+              value={style.stroke}
+              onChange={(event) => applyStyle({ stroke: event.target.value })}
+              aria-label="Cor personalizada do traço"
+              className="h-5 w-7 cursor-pointer rounded border border-border bg-transparent p-0"
+            />
+          </label>
+
+          <label
+            className="flex h-6 cursor-pointer items-center gap-1 rounded px-1 text-[10px] text-foreground/70 hover:bg-accent"
+            title="Cor do fundo do quadro"
+          >
+            <span>Fundo</span>
+            <input
+              type="color"
+              value={background}
+              onChange={(event) => setBackground(event.target.value)}
+              aria-label="Cor do fundo do desenho"
+              className="h-5 w-7 cursor-pointer rounded border border-border bg-transparent p-0"
+            />
+          </label>
 
           <span className="mx-1 h-5 w-px bg-border" />
 

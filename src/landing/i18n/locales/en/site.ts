@@ -244,7 +244,7 @@ export const enSite: SiteContent = {
       "notas-live-preview": {
         title: "Live-preview notes",
         description:
-          "Headings, lists, tasks, bold, links and code blocks render instantly. Markup characters (###, **, - [ ]) only show where the cursor is, like in Obsidian.",
+          "Headings, lists, tasks, bold, links and code blocks render instantly, with text color from the bottom toolbar. Markup characters (###, **, - [ ]) only show where the cursor is, like in Obsidian.",
       },
       "tarefas-checklists": {
         title: "Tasks and checklists",
@@ -278,7 +278,7 @@ export const enSite: SiteContent = {
       "desenho-nativo": {
         title: "App drawing engine",
         description:
-          "Pen, lines, arrows, shapes and text in the app's own SVG editor — with palette, zoom, undo, dashed strokes, fill and export to PNG, SVG and PDF.",
+          "Pen, lines, arrows, shapes and text in the app's own SVG editor — with palette, free background color, zoom, undo, dashed strokes, fill and export to PNG, SVG and PDF.",
       },
       "mesclar-cenas": {
         title: "Merge scenes",
