@@ -5,7 +5,7 @@
 import type { AppSettings, Board, CanvasNode, ChecklistItem, CommentReply, Tab, Workspace } from "@/core/domain/types";
 import { DEFAULT_SETTINGS } from "@/core/domain/constants";
 import { sanitizeSketch } from "@/core/domain/sketch";
-import { uid } from "@/lib/utils";
+import { sanitizeHexColor, uid } from "@/lib/utils";
 import type { SerializedTemplate } from "./types";
 
 export const CURRENT_DATA_VERSION = 3;
@@ -54,6 +54,7 @@ export function migrateNode(raw: unknown, boardId: string): CanvasNode | null {
   if (typeof node.id !== "string" || typeof node.type !== "string") return null;
   const timestamp = number(node.createdAt, Date.now());
   const sketch = node.sketch ? sanitizeSketch(node.sketch) : null;
+  const backgroundColor = sanitizeHexColor(node.backgroundColor);
   const drawingEngine =
     node.drawingEngine === "native" || node.drawingEngine === "excalidraw"
       ? node.drawingEngine
@@ -75,6 +76,8 @@ export function migrateNode(raw: unknown, boardId: string): CanvasNode | null {
     h: Math.max(40, number(node.h, 160)),
     z: number(node.z, timestamp),
     color: (node.color as CanvasNode["color"]) ?? "none",
+    backgroundColor,
+    panel: Boolean(node.panel || backgroundColor),
     parentId: typeof node.parentId === "string" ? node.parentId : null,
     createdAt: timestamp,
     updatedAt: number(node.updatedAt, timestamp),

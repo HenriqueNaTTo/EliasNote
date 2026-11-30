@@ -1,11 +1,18 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { isTauriRuntime } from "@/core/persistence/adapter";
+import { openExternal } from "@/lib/platform";
 import { isNewerVersion } from "./version";
 
 export const REPOSITORY = "HenriqueNaTTo/EliasNote";
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
 export const RELEASES_PAGE = `https://github.com/${REPOSITORY}/releases`;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+export interface UpdateAsset {
+  name: string;
+  url: string;
+  size: number;
+}
 
 export interface UpdateInfo {
   /** Versão sem o prefixo `v`. */
@@ -15,9 +22,10 @@ export interface UpdateInfo {
   name: string;
   url: string;
   publishedAt: string | null;
+  assets: UpdateAsset[];
 }
 
-export type UpdateStatus = "idle" | "checking" | "up-to-date" | "available" | "error";
+export type UpdateStatus = "idle" | "checking" | "up-to-date" | "available" | "downloading" | "error";
 
 export interface UpdateState {
   status: UpdateStatus;
@@ -33,6 +41,11 @@ interface ReleasePayload {
   published_at?: string;
   draft?: boolean;
   prerelease?: boolean;
+  assets?: {
+    name?: string;
+    browser_download_url?: string;
+    size?: number;
+  }[];
 }
 
 let state: UpdateState = { status: "idle", currentVersion: null, info: null, error: null };
@@ -89,7 +102,41 @@ export async function fetchLatestRelease(): Promise<UpdateInfo | null> {
     name: payload.name?.trim() || tag,
     url: payload.html_url || RELEASES_PAGE,
     publishedAt: payload.published_at ?? null,
+    assets: (payload.assets ?? []).flatMap((asset) => {
+      const name = asset.name?.trim();
+      const url = asset.browser_download_url?.trim();
+      if (!name || !url) return [];
+      return [{ name, url, size: Number(asset.size) || 0 }];
+    }),
   };
+}
+
+export type UpdatePlatform = "windows" | "macos" | "linux";
+
+/** Detecta a plataforma pelo user agent; suficiente para escolher o instalador. */
+export function detectUpdatePlatform(
+  userAgent = typeof navigator !== "undefined" ? navigator.userAgent : "",
+): UpdatePlatform {
+  if (/windows/i.test(userAgent)) return "windows";
+  if (/macintosh|mac os x/i.test(userAgent)) return "macos";
+  return "linux";
+}
+
+/** Escolhe o instalador da release compatível com a plataforma atual. */
+export function selectInstallerAsset(
+  info: UpdateInfo,
+  platform: UpdatePlatform = detectUpdatePlatform(),
+): UpdateAsset | null {
+  const find = (...patterns: RegExp[]) =>
+    info.assets.find((asset) => patterns.some((pattern) => pattern.test(asset.name))) ?? null;
+
+  if (platform === "windows") {
+    return find(/setup\.exe$/i, /\.exe$/i) ?? find(/\.msi$/i);
+  }
+  if (platform === "macos") {
+    return find(/\.dmg$/i);
+  }
+  return find(/\.AppImage$/i) ?? find(/\.deb$/i) ?? find(/\.rpm$/i);
 }
 
 /** Consulta o GitHub e atualiza o estado global (uma requisição por vez). */
@@ -119,6 +166,47 @@ export async function checkForUpdates(options: { force?: boolean } = {}): Promis
   })();
 
   return inFlight;
+}
+
+let installInFlight: Promise<void> | null = null;
+
+/**
+ * Baixa o instalador da release atual e o abre com o programa padrão do sistema.
+ * No navegador (sem Tauri), abre o download direto no navegador.
+ */
+export async function installUpdate(): Promise<void> {
+  if (installInFlight) return installInFlight;
+  const info = state.info;
+  if (!info) throw new Error("Nenhuma atualização disponível.");
+  const asset = selectInstallerAsset(info);
+  if (!asset) {
+    throw new Error("Esta release não tem um instalador compatível com a plataforma atual.");
+  }
+
+  installInFlight = (async () => {
+    publish({ status: "downloading", error: null });
+    try {
+      if (isTauriRuntime()) {
+        const { invoke } = await import("@tauri-apps/api/core");
+        await invoke<string>("download_update_installer", {
+          tag: info.tag,
+          asset: asset.name,
+        });
+      } else {
+        await openExternal(asset.url);
+      }
+      publish({ status: "available", error: null });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      // Mantém a atualização disponível para o usuário tentar de novo.
+      publish({ status: "available", error: message });
+      throw error instanceof Error ? error : new Error(message);
+    } finally {
+      installInFlight = null;
+    }
+  })();
+
+  return installInFlight;
 }
 
 /** Estado da verificação (compartilhado entre todos os componentes). */

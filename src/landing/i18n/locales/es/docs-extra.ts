@@ -482,6 +482,10 @@ git push origin main --follow-tags`,
             kind: "text",
             text: "El workflow ejecuta `scripts/set-version.mjs` con la etiqueta antes de la build, así que los artefactos salen con la versión de la etiqueta aunque los manifiestos estén desactualizados en el commit.",
           },
+          {
+            kind: "text",
+            text: "En la app instalada, el botón **Actualizar** descarga el instalador de la plataforma (`.exe`/`.msi`, `.AppImage`/`.deb`/`.rpm` o `.dmg`) y lo abre automáticamente, sin visitar la página de la versión.",
+          },
         ],
       },
       {

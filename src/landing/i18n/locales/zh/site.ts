@@ -214,7 +214,7 @@ export const zhSite: SiteContent = {
       },
       "notas-live-preview": {
         title: "笔记实时预览",
-        description: "标题、列表、任务、粗体、链接和代码块即时渲染，可通过底部工具栏设置文字颜色，`###`、`**`、`- [ ]` 等标记只出现在光标所在位置，与 Obsidian 类似。",
+        description: "标题、列表、任务、粗体、链接和代码块即时渲染，可通过底部工具栏设置文字颜色，`###`、`**`、`- [ ]` 等标记只出现在光标所在位置，与 Obsidian 类似；右键点击文字可使用系统拼写建议。",
       },
       "tarefas-checklists": {
         title: "任务与清单",
@@ -225,8 +225,8 @@ export const zhSite: SiteContent = {
         description: "图片、视频和文件作为设备上的附件，带说明文字和灯箱预览，不上传到任何服务器。",
       },
       colunas: {
-        title: "智能列",
-        description: "把元素拖入、重新排序、折叠、调整大小，并连同子项一起移动整列。",
+        title: "智能列与彩色面板",
+        description: "把元素拖入、重新排序、折叠、调整大小，并连同子项一起移动整列；也可创建自定义背景色的面板。",
       },
       comentarios: {
         title: "本地评论",

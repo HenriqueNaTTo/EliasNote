@@ -244,7 +244,7 @@ export const ptSite: SiteContent = {
       "notas-live-preview": {
         title: "Edição ao vivo das notas",
         description:
-          "Títulos, listas, tarefas, negrito, links e blocos de código são renderizados na hora, com cor de texto pela barra inferior. Os caracteres de marcação (###, **, - [ ]) só aparecem onde o cursor está, como no Obsidian.",
+          "Títulos, listas, tarefas, negrito, links e blocos de código são renderizados na hora, com cor de texto pela barra inferior. Os caracteres de marcação (###, **, - [ ]) só aparecem onde o cursor está, como no Obsidian. Clique com o botão direito no texto para abrir as sugestões ortográficas do sistema.",
       },
       "tarefas-checklists": {
         title: "Tarefas e checklists",
@@ -257,9 +257,9 @@ export const ptSite: SiteContent = {
           "Imagens, vídeos e arquivos com anexo no dispositivo, legenda, lightbox e nenhum upload para servidores.",
       },
       colunas: {
-        title: "Colunas inteligentes",
+        title: "Colunas e painéis coloridos",
         description:
-          "Arraste elementos para dentro, reordene, recolha, redimensione e mova a coluna inteira com os filhos.",
+          "Arraste elementos para dentro, reordene, recolha, redimensione e mova a coluna inteira com os filhos. Crie painéis com fundo de cor personalizada.",
       },
       comentarios: {
         title: "Comentários locais",

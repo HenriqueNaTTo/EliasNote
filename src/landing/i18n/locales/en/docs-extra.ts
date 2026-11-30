@@ -482,6 +482,10 @@ git push origin main --follow-tags`,
             kind: "text",
             text: "The workflow runs `scripts/set-version.mjs` with the tag before the build, so the artifacts come out with the tag version even if the manifests are outdated in the commit.",
           },
+          {
+            kind: "text",
+            text: "In the installed app, the **Update** button downloads the platform installer (`.exe`/`.msi`, `.AppImage`/`.deb`/`.rpm` or `.dmg`) and opens it automatically, without a visit to the release page.",
+          },
         ],
       },
       {

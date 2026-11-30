@@ -12,6 +12,7 @@ import {
   MessageCircle,
   MousePointer2,
   MoveUpRight,
+  PanelsTopLeft,
   PenTool,
   Redo2,
   Square,
@@ -28,6 +29,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DEFAULT_PANEL_COLOR, PANEL_COLORS } from "@/core/domain/constants";
 import type { ToolId } from "@/core/domain/types";
 import { duplicateSelection } from "./duplicateSelection";
 import { viewportCenter } from "./viewportActions";
@@ -61,6 +63,9 @@ export function CanvasToolbar() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkTitle, setLinkTitle] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelTitle, setPanelTitle] = useState("Painel");
+  const [panelColor, setPanelColor] = useState(DEFAULT_PANEL_COLOR);
 
   const createNestedBoard = () => {
     if (!board) return;
@@ -83,6 +88,24 @@ export function CanvasToolbar() {
     setLinkOpen(false);
     setLinkTitle("");
     setLinkUrl("");
+  };
+
+  const createPanel = () => {
+    if (!board) return;
+    const center = viewportCenter();
+    addNode(
+      "column",
+      { x: Math.round(center.x - 160), y: Math.round(center.y - 210) },
+      {
+        title: panelTitle.trim() || "Painel",
+        w: 320,
+        h: 420,
+        fields: { panel: true, backgroundColor: panelColor, z: 0 },
+      },
+    );
+    setPanelOpen(false);
+    setPanelTitle("Painel");
+    setPanelColor(DEFAULT_PANEL_COLOR);
   };
 
   return (
@@ -124,6 +147,9 @@ export function CanvasToolbar() {
         </div>
         <span className="mx-0.5 h-6 w-px shrink-0 bg-border" />
         <div className="flex items-center gap-0.5">
+          <ToolbarAction label="Painel colorido" onClick={() => setPanelOpen(true)}>
+            <PanelsTopLeft className="h-4 w-4" />
+          </ToolbarAction>
           <ToolbarAction label="Quadro aninhado" onClick={createNestedBoard}>
             <LayoutDashboard className="h-4 w-4" />
           </ToolbarAction>
@@ -179,6 +205,83 @@ export function CanvasToolbar() {
             </Button>
             <Button onClick={submitLink} disabled={!linkUrl.trim()}>
               Adicionar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={panelOpen}
+        onOpenChange={(open) => {
+          setPanelOpen(open);
+          if (open) {
+            setPanelTitle("Painel");
+            setPanelColor(DEFAULT_PANEL_COLOR);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo painel colorido</DialogTitle>
+            <DialogDescription>
+              Crie um fundo colorido para agrupar notas, imagens e outros elementos.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground" htmlFor="panel-title">
+                Título
+              </label>
+              <Input
+                id="panel-title"
+                value={panelTitle}
+                onChange={(event) => setPanelTitle(event.target.value)}
+                placeholder="Painel"
+                autoFocus
+              />
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Cor do fundo</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PANEL_COLORS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-label={`Cor ${option.label}`}
+                    aria-pressed={panelColor === option.value}
+                    title={option.label}
+                    onClick={() => setPanelColor(option.value)}
+                    className={cn(
+                      "h-8 w-8 rounded-full border-2 shadow-sm transition-transform hover:scale-105",
+                      panelColor === option.value
+                        ? "border-foreground ring-2 ring-ring/30"
+                        : "border-transparent",
+                    )}
+                    style={{ backgroundColor: option.value }}
+                  />
+                ))}
+              </div>
+              <label className="flex items-center justify-between gap-2 pt-1 text-[11px] text-muted-foreground">
+                <span>Cor personalizada</span>
+                <input
+                  type="color"
+                  value={panelColor}
+                  onChange={(event) => setPanelColor(event.target.value)}
+                  aria-label="Cor personalizada do painel"
+                  className="h-6 w-10 cursor-pointer rounded border border-border bg-transparent p-0"
+                />
+              </label>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Arraste elementos para dentro do painel e altere a cor depois pelo inspector ou pelo cabeçalho.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setPanelOpen(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={createPanel} disabled={!board}>
+              Criar painel
             </Button>
           </DialogFooter>
         </DialogContent>

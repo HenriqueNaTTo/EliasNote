@@ -244,7 +244,7 @@ export const enSite: SiteContent = {
       "notas-live-preview": {
         title: "Live-preview notes",
         description:
-          "Headings, lists, tasks, bold, links and code blocks render instantly, with text color from the bottom toolbar. Markup characters (###, **, - [ ]) only show where the cursor is, like in Obsidian.",
+          "Headings, lists, tasks, bold, links and code blocks render instantly, with text color from the bottom toolbar. Markup characters (###, **, - [ ]) only show where the cursor is, like in Obsidian. Right-click the text for the system spelling suggestions.",
       },
       "tarefas-checklists": {
         title: "Tasks and checklists",
@@ -257,9 +257,9 @@ export const enSite: SiteContent = {
           "Images, videos and files with the attachment on the device, caption, lightbox and no upload to servers.",
       },
       colunas: {
-        title: "Smart columns",
+        title: "Columns and colored panels",
         description:
-          "Drag elements inside, reorder, collapse, resize and move the whole column with its children.",
+          "Drag elements inside, reorder, collapse, resize and move the whole column with its children. Create panels with a custom background color.",
       },
       comentarios: {
         title: "Local comments",

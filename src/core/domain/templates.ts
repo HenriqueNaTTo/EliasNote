@@ -538,6 +538,8 @@ export function boardToTemplatePayload(board: Board, name?: string): TemplatePay
 
   const fieldsOf = (node: CanvasNode): Partial<CanvasNode> => {
     const fields: Partial<CanvasNode> = { color: node.color };
+    if (node.backgroundColor) fields.backgroundColor = node.backgroundColor;
+    if (node.panel) fields.panel = true;
     if (node.title) fields.title = node.title;
     if (node.content) fields.content = node.content;
     if (node.description) fields.description = node.description;

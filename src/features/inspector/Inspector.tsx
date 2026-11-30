@@ -33,11 +33,11 @@ import type {
   NodeColor,
   Priority,
 } from "@/core/domain/types";
-import { COLOR_OPTIONS, CONNECTOR_COLORS, DEFAULT_SETTINGS, NODE_LABELS, PRIORITY_LABELS, nodeTexts } from "@/core/domain/constants";
+import { COLOR_OPTIONS, CONNECTOR_COLORS, DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS, NODE_LABELS, PRIORITY_LABELS, nodeTexts } from "@/core/domain/constants";
 import { parseRef, refForBoard, refForNode } from "@/core/domain/refs";
 import { boardStats } from "@/core/domain/tree";
 import { nodeDisplayTitle } from "@/core/search/search";
-import { cn, formatBytes, formatDate, timeAgo } from "@/lib/utils";
+import { cn, formatBytes, formatDate, sanitizeHexColor, timeAgo } from "@/lib/utils";
 import { AUTO_LANGUAGE, CODE_LANGUAGES, languageLabel, resolveLanguage } from "@/lib/code";
 import { toast } from "sonner";
 import { openExternal } from "@/lib/platform";
@@ -343,7 +343,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold">{nodeDisplayTitle(node)}</p>
           <p className="text-[10.5px] text-muted-foreground">
-            {NODE_LABELS[node.type]} · {node.w}×{node.h}
+            {node.panel ? "Painel" : NODE_LABELS[node.type]} · {node.w}×{node.h}
           </p>
         </div>
         {node.locked ? <Badge variant="outline">Bloqueado</Badge> : null}
@@ -405,7 +405,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
             <DrawingBackground node={node} sketch={node.sketch} />
           </>
         ) : null
-      ) : (
+      ) : node.type === "column" && (node.panel || node.backgroundColor) ? null : (
         <>
           <SectionTitle>Cor</SectionTitle>
           <ColorRow
@@ -756,8 +756,40 @@ function NodeSpecificPanel({
     case "column":
       return (
         <>
-          <SectionTitle>Coluna</SectionTitle>
-          <div className="flex items-center justify-between">
+          <SectionTitle>{node.panel ? "Painel" : "Coluna"}</SectionTitle>
+          <label className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-muted-foreground">Fundo colorido</span>
+            <input
+              type="color"
+              value={sanitizeHexColor(node.backgroundColor) ?? DEFAULT_PANEL_COLOR}
+              onChange={(event) =>
+                updateNode(
+                  node.id,
+                  { backgroundColor: event.target.value, panel: true },
+                  { label: "Cor do painel" },
+                )
+              }
+              aria-label="Cor do fundo do painel"
+              className="h-6 w-10 cursor-pointer rounded border border-border bg-transparent p-0"
+            />
+          </label>
+          {node.backgroundColor ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              className="mt-1 w-full justify-start text-muted-foreground"
+              onClick={() =>
+                updateNode(node.id, { backgroundColor: undefined, panel: false }, { label: "Remover fundo do painel" })
+              }
+            >
+              <X className="h-3 w-3" /> Remover fundo colorido
+            </Button>
+          ) : (
+            <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
+              Escolha uma cor para transformar esta coluna em um painel de fundo.
+            </p>
+          )}
+          <div className="mt-2 flex items-center justify-between">
             <span className="text-xs">Recolhida</span>
             <Switch
               checked={Boolean(node.collapsed)}

@@ -63,9 +63,14 @@ versão da tag mesmo que os manifestos estejam desatualizados no commit.
 
 Depois que a release é publicada, quem já tem o EliasNote instalado passa a ver o botão **Atualizar**
 no canto superior direito (ele consulta `https://api.github.com/repos/HenriqueNaTTo/EliasNote/releases/latest`
-ao abrir e a cada 6 horas). O clique abre a página da release no navegador; a verificação manual fica em
+ao abrir e a cada 6 horas). O clique escolhe o instalador da plataforma (`.exe`/`.msi` no Windows,
+`.AppImage`/`.deb`/`.rpm` no Linux e `.dmg` no macOS), baixa pelo `curl` do sistema para a pasta de
+downloads e abre o arquivo automaticamente. O download também pode ser iniciado em
 **Configurações → Sobre**, junto da versão instalada. Releases marcadas como pré-release não são
 oferecidas como atualização, porque a API `latest` só devolve a versão estável mais recente.
+
+O instalador continua sem assinatura de código; o Windows pode exibir o SmartScreen e o macOS pode
+pedir confirmação antes de abrir o `.dmg`. Esses avisos são do sistema operacional, não do updater.
 
 ## Disparo manual
 

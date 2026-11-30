@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, createEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { MarkdownEditor } from "./MarkdownEditor";
 
 function renderEditor(value: string, onChange = vi.fn()) {
@@ -46,6 +52,48 @@ describe("editor de notas com live preview", () => {
     });
     expect(String(onChange.mock.calls.at(-1)?.[0])).toContain('<span style="color: #00ff00">');
     expect(container.querySelector(".cm-md-color")).not.toBeNull();
+  });
+
+  it("deixa o menu nativo de ortografia abrir no clique direito", () => {
+    const onContextMenu = vi.fn();
+    const { container } = render(
+      <div onContextMenu={onContextMenu}>
+        <TooltipProvider>
+          <MarkdownEditor value="Texto com errro" onChange={vi.fn()} ariaLabel="Conteúdo da nota" />
+        </TooltipProvider>
+      </div>,
+    );
+    const editor = screen.getByRole("textbox", { name: "Conteúdo da nota" });
+    const event = createEvent.contextMenu(editor);
+    fireEvent(editor, event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(onContextMenu).not.toHaveBeenCalled();
+    expect(container.querySelector(".cm-content")?.getAttribute("spellcheck")).toBe("true");
+  });
+
+  it("não abre o menu de contexto do cartão dentro do editor", () => {
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <div>
+            <TooltipProvider>
+              <MarkdownEditor value="Texto com errro" onChange={vi.fn()} ariaLabel="Conteúdo da nota" />
+            </TooltipProvider>
+          </div>
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Menu do cartão</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+
+    const editor = screen.getByRole("textbox", { name: "Conteúdo da nota" });
+    const event = createEvent.contextMenu(editor);
+    fireEvent(editor, event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(screen.queryByText("Menu do cartão")).not.toBeInTheDocument();
   });
 
   it("colore o texto de uma linha inativa no preview", () => {

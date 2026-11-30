@@ -603,9 +603,12 @@ function ColumnScene() {
   return (
     <PreviewShell tab="Meu plano">
       <div className="landing-canvas absolute inset-0 p-2">
-        <div className="node-color-sky node-column absolute left-[5%] top-[5%] h-[78%] w-[54%] border p-1">
+        <div
+          className="node-panel absolute left-[5%] top-[5%] h-[78%] w-[54%] border p-1"
+          style={{ backgroundColor: "#2f5d3a", borderColor: "rgba(255,255,255,0.2)", color: "#f8fafc" }}
+        >
           <div className="flex items-center gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
             <span className="text-[5.5px] font-semibold">Meu plano</span>
             <span className="ml-auto text-[4px] opacity-50">3 itens</span>
           </div>
@@ -624,9 +627,9 @@ function ColumnScene() {
           <span className="mt-auto text-[4px] opacity-50">+ adicionar</span>
         </div>
         <div className="absolute right-[4%] top-[12%] w-[35%] border border-border bg-popover p-1 shadow-sm">
-          <p className="text-[4.5px] font-semibold">Coluna inteligente</p>
+          <p className="text-[4.5px] font-semibold">Painel colorido</p>
           <p className="mt-0.5 text-[4px] leading-relaxed text-muted-foreground">
-            Arraste itens para dentro, recolha ou mova a coluna inteira.
+            Fundo personalizado para agrupar notas, imagens e tarefas.
           </p>
           <span className="mt-1 inline-flex border border-primary/30 bg-primary/10 px-1 py-0.5 text-[4px] text-primary">
             arraste para dentro

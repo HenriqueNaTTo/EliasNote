@@ -244,7 +244,7 @@ export const esSite: SiteContent = {
       "notas-live-preview": {
         title: "Notas con edición en vivo",
         description:
-          "Títulos, listas, tareas, negrita, enlaces y bloques de código se renderizan al instante, con color de texto desde la barra inferior. Los caracteres de marcado (###, **, - [ ]) solo aparecen donde está el cursor, como en Obsidian.",
+          "Títulos, listas, tareas, negrita, enlaces y bloques de código se renderizan al instante, con color de texto desde la barra inferior. Los caracteres de marcado (###, **, - [ ]) solo aparecen donde está el cursor, como en Obsidian. Haz clic derecho en el texto para ver las sugerencias ortográficas del sistema.",
       },
       "tarefas-checklists": {
         title: "Tareas y listas de verificación",
@@ -257,9 +257,9 @@ export const esSite: SiteContent = {
           "Imágenes, videos y archivos con adjunto en el dispositivo, leyenda, vista ampliada y ninguna subida a servidores.",
       },
       colunas: {
-        title: "Columnas inteligentes",
+        title: "Columnas y paneles de color",
         description:
-          "Arrastra elementos dentro, reordena, contrae, redimensiona y mueve la columna entera con sus hijos.",
+          "Arrastra elementos dentro, reordena, contrae, redimensiona y mueve la columna entera con sus hijos. Crea paneles con fondo de color personalizado.",
       },
       comentarios: {
         title: "Comentarios locales",

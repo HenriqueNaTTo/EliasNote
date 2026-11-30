@@ -18,6 +18,16 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.9.0": {
+      title: "Atualização automática, painéis e ortografia",
+      summary: "O app baixa o instalador da nova versão, as notas corrigem ortografia e os elementos ganham painéis coloridos.",
+      changes: [
+        "O botão Atualizar baixa o instalador da plataforma e o abre automaticamente",
+        "Painéis coloridos com fundo personalizado, contraste automático e criação pela barra do canvas",
+        "Correção ortográfica nativa pelo clique direito nas notas e cor no texto",
+        "Ajustes no desenho nativo: caneta contínua, texto e cores de fundo",
+      ],
+    },
     "0.8.0": {
       title: "Cor no texto das notas e ajustes no desenho",
       summary: "Ajustes no desenho nativo e a possibilidade de colorir trechos das notas.",

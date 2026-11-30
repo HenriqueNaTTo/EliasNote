@@ -62,7 +62,7 @@ const FEATURES_PAGE: DocPage = {
           columns: ["Elemento", "Recursos"],
           caption: "Tipos de nós do EliasNote e o que cada um oferece",
           rows: [
-            ["Nota", "Markdown com barra de formatação, prévia, contagem de palavras, título e cores; o botão de expandir abre a nota em um editor grande"],
+            ["Nota", "Markdown com barra de formatação, prévia, contagem de palavras, título, cores e correção ortográfica nativa; o botão de expandir abre a nota em um editor grande"],
             ["Texto", "Texto livre direto no canvas, sem cartão: duplo clique escreve, cresce com o conteúdo e aceita cores"],
             ["Cartão", "Título, descrição, etiqueta e cores"],
             ["Tarefa", "Concluir, prioridade, prazo, Enter cria a próxima tarefa"],
@@ -71,7 +71,7 @@ const FEATURES_PAGE: DocPage = {
             ["Arquivo", "Nome, tipo, tamanho, download"],
             ["Link", "Título, descrição, URL e abertura no navegador padrão"],
             ["Quadro", "Subquadro real, estatísticas, prévia colorida e abertura em aba"],
-            ["Coluna", "Filhos arrastáveis, recolher, redimensionar, menu de criação rápida"],
+            ["Coluna", "Filhos arrastáveis, recolher, redimensionar, menu de criação rápida e fundo colorido personalizado para usar como painel"],
             ["Comentário", "Autor local, resolução, respostas e painel dedicado"],
             ["Desenho", "Excalidraw completo, miniatura, biblioteca de elementos, exportação"],
             [
@@ -968,6 +968,10 @@ git push origin main --follow-tags`,
         {
           kind: "text",
           text: "O workflow roda `scripts/set-version.mjs` com a tag antes do build, então os artefatos saem com a versão da tag mesmo que os manifestos estejam desatualizados no commit.",
+        },
+        {
+          kind: "text",
+          text: "No app instalado, o botão **Atualizar** baixa o instalador da plataforma (`.exe`/`.msi`, `.AppImage`/`.deb`/`.rpm` ou `.dmg`) e o abre automaticamente, sem exigir uma visita à página da release.",
         },
       ],
     },

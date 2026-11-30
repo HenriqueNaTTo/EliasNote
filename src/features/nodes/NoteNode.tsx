@@ -150,6 +150,7 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
             value={node.title ?? ""}
             onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar nota" })}
             onPointerDown={stopDrag}
+            onContextMenu={(event) => event.stopPropagation()}
             placeholder="Título da nota"
             className="node-input shrink-0 border-b border-current/10 pb-1.5 text-[15px] font-semibold placeholder:opacity-40"
           />

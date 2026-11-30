@@ -18,6 +18,16 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.9.0": {
+      title: "Automatic updates, panels and spelling",
+      summary: "The app downloads the new installer, notes get spelling suggestions and elements can sit on colored panels.",
+      changes: [
+        "The Update button downloads the platform installer and opens it automatically",
+        "Colored panels with a custom background, automatic contrast and creation from the canvas toolbar",
+        "Native spellcheck on right-click in notes, plus text color",
+        "Native drawing fixes for continuous pen strokes, text and background colors",
+      ],
+    },
     "0.8.0": {
       title: "Text color in notes and drawing fixes",
       summary: "Native drawing fixes plus text colors for note content.",

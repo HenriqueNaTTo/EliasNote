@@ -135,7 +135,7 @@ export function boardToMarkdown(board: Board, boards?: Record<string, Board>): s
 
   const columns = Object.values(board.nodes).filter((node) => node.type === "column");
   for (const column of columns) {
-    parts.push("", `## ${column.title ?? "Coluna"}`);
+    parts.push("", `## ${column.title ?? (column.panel ? "Painel" : "Coluna")}`);
     const children = Object.values(board.nodes)
       .filter((node) => node.parentId === column.id)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));

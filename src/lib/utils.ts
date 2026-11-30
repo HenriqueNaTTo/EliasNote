@@ -132,6 +132,13 @@ export function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T
   }
 }
 
+/** Normaliza uma cor hex (#rgb/#rrggbb) vinda de input/importação. */
+export function sanitizeHexColor(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());
+  return match ? `#${match[1].toLowerCase()}` : undefined;
+}
+
 export function plural(count: number, singular: string, pluralForm: string): string {
   return count === 1 ? singular : pluralForm;
 }

@@ -68,6 +68,18 @@ export const COLOR_DOT_CLASS: Record<NodeColor, string> = {
   slate: "bg-slate-400",
 };
 
+/** Cores sugeridas para painéis de fundo (sólidas, com texto claro). */
+export const PANEL_COLORS: { value: string; label: string }[] = [
+  { value: "#33415c", label: "Azul" },
+  { value: "#2f5d3a", label: "Verde" },
+  { value: "#5b4636", label: "Marrom" },
+  { value: "#5d3a4a", label: "Vinho" },
+  { value: "#475569", label: "Ardósia" },
+  { value: "#5a5a5a", label: "Cinza" },
+];
+
+export const DEFAULT_PANEL_COLOR = PANEL_COLORS[0].value;
+
 export const CONNECTOR_COLORS: Record<NodeColor, string> = {
   none: "hsl(var(--muted-foreground))",
   amber: "#d99e1b",

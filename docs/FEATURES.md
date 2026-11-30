@@ -19,7 +19,7 @@
 
 | Elemento | Recursos |
 | --- | --- |
-| Nota | Markdown com **edição ao vivo** (a marcação só aparece na linha ativa), barra de formatação, título e cores; blocos ``` de código ganham realce automático e o botão de expandir abre a nota em um editor modal |
+| Nota | Markdown com **edição ao vivo** (a marcação só aparece na linha ativa), barra de formatação, título, cores e correção ortográfica nativa no menu de contexto; blocos ``` de código ganham realce automático e o botão de expandir abre a nota em um editor modal |
 | Código | Bloco monoespaçado com realce (GDScript, C#, C/C++, shader GLSL/HLSL, Lua, Python, JS/TS, JSON, YAML, shell, XML), linguagem inferida pela extensão do título, cópia com um clique e edição inline |
 | Texto | Texto livre direto no canvas, sem cartão: duplo clique escreve, cresce com o conteúdo e aceita cores. Formatação por elemento com negrito, itálico, sublinhado, riscado, tamanho da fonte (10–96 px), família tipográfica (sans, serifa, mono) e alinhamento — pela barra flutuante ao selecionar ou pelo inspector |
 | Cartão | Título, descrição, etiqueta e cores |
@@ -29,7 +29,7 @@
 | Arquivo | Nome, tipo, tamanho, download |
 | Link | Título, descrição, URL e abertura no navegador padrão |
 | Quadro | Subquadro real, estatísticas, prévia colorida e abertura em aba |
-| Coluna | Filhos arrastáveis, recolher, redimensionar, menu de criação rápida |
+| Coluna | Filhos arrastáveis, recolher, redimensionar, menu de criação rápida e fundo colorido personalizado para usar como painel |
 | Comentário | Autor local, resolução, respostas e painel dedicado |
 | Desenho | Editor nativo do app (SVG) por padrão; cenas Excalidraw antigas continuam editáveis no editor original, com exportação |
 | Desenho em nota | Vincule um desenho à nota (botão de caneta no cabeçalho da nota); as miniaturas aparecem dentro do cartão e abrem o editor correspondente |
@@ -47,7 +47,7 @@
 
 ## Edição de notas
 
-- O markdown é renderizado enquanto você escreve: títulos, listas, tarefas clicáveis, negrito, itálico, riscado, código, links, citações, blocos cercados e cor do texto.
+- O markdown é renderizado enquanto você escreve: títulos, listas, tarefas clicáveis, negrito, itálico, riscado, código, links, citações, blocos cercados, cor do texto e correção ortográfica nativa pelo menu de contexto (clique direito).
 - Os caracteres de marcação (`###`, `**`, `- [ ]`, `` ` ``, `[texto](url)`) aparecem **somente na linha em que o cursor está**.
 - Barra inferior com negrito, itálico, riscado, sublinhado, sobrescrito, subscrito, código, tarefa, citação, título, lista, link e cor do texto.
 - O conteúdo permanece markdown puro; a leitura continua usando a mesma renderização sanitizada.
@@ -90,7 +90,7 @@
 - Exportação Markdown (colunas, tarefas, notas) e JSON (backup reimportável).
 - Importação de JSON de quadro/workspace/fragmento, Markdown, `.excalidraw` e anexos.
 - Importação de cofre Obsidian: hierarquia de pastas em quadros, notas com frontmatter/tags, wiki-links clicáveis com referências, anexos locais, `.canvas` (texto, links, arquivos, grupos e arestas) e `.excalidraw`.
-- Atualizações: o app consulta a última release do GitHub ao abrir (e a cada 6 h); quando existe versão mais nova, aparece o botão **Atualizar** no topo direito, que abre a página da release. Em **Configurações → Sobre** há a versão instalada e a verificação manual.
+- Atualizações: o app consulta a última release do GitHub ao abrir (e a cada 6 h); quando existe versão mais nova, o botão **Atualizar** no topo direito baixa o instalador compatível com a plataforma e o abre automaticamente, sem passar pela página da release. Em **Configurações → Sobre** há a versão instalada, a verificação manual e o mesmo download.
 
 ## Obsidian
 

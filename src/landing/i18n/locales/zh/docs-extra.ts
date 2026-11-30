@@ -482,6 +482,10 @@ git push origin main --follow-tags`,
             kind: "text",
             text: "工作流在构建前用标签运行 `scripts/set-version.mjs`，所以即使提交中的清单版本落后，产物依然带标签版本。",
           },
+          {
+            kind: "text",
+            text: "安装后的应用点击 **更新** 会下载当前平台的安装程序（`.exe`/`.msi`、`.AppImage`/`.deb`/`.rpm` 或 `.dmg`）并自动打开，无需访问发布页。",
+          },
         ],
       },
       {

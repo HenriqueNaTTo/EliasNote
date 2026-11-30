@@ -2,6 +2,7 @@ use base64::{engine::general_purpose::STANDARD, Engine as _};
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 use tauri::{Manager, State};
+use tauri_plugin_opener::OpenerExt;
 
 mod db;
 mod vault;
@@ -121,6 +122,95 @@ fn clear_all(state: State<'_, AppState>) -> Result<(), String> {
     state.db()?.clear_all()
 }
 
+const UPDATE_DOWNLOAD_BASE: &str = "https://github.com/HenriqueNaTTo/EliasNote/releases/download";
+const UPDATE_ASSET_EXTENSIONS: [&str; 6] = [".exe", ".msi", ".dmg", ".AppImage", ".deb", ".rpm"];
+
+fn validate_update_component(value: &str, label: &str) -> Result<(), String> {
+    if value.is_empty()
+        || value.len() > 128
+        || !value
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || matches!(character, '.' | '-' | '_'))
+    {
+        return Err(format!("{label} do atualizador inválido"));
+    }
+    Ok(())
+}
+
+/// Baixa o instalador da release e o abre com o aplicativo padrão do sistema.
+#[tauri::command]
+async fn download_update_installer(
+    app: tauri::AppHandle,
+    tag: String,
+    asset: String,
+) -> Result<String, String> {
+    validate_update_component(&tag, "tag")?;
+    validate_update_component(&asset, "arquivo")?;
+    if !UPDATE_ASSET_EXTENSIONS
+        .iter()
+        .any(|extension| asset.ends_with(extension))
+    {
+        return Err("extensão de instalador não permitida".to_string());
+    }
+
+    let url = format!("{UPDATE_DOWNLOAD_BASE}/{tag}/{asset}");
+    let directory = app
+        .path()
+        .download_dir()
+        .or_else(|_| app.path().temp_dir())
+        .map_err(|error| format!("pasta de download indisponível: {error}"))?;
+    std::fs::create_dir_all(&directory)
+        .map_err(|error| format!("não foi possível criar a pasta de download: {error}"))?;
+    let path = directory.join(&asset);
+
+    // curl acompanha o redirecionamento do GitHub para o CDN e grava direto no
+    // disco, sem carregar o instalador inteiro na memória do processo.
+    let output = std::process::Command::new("curl")
+        .arg("--fail")
+        .arg("--location")
+        .arg("--silent")
+        .arg("--show-error")
+        .arg("--max-time")
+        .arg("600")
+        .arg("--user-agent")
+        .arg("EliasNote updater")
+        .arg("--output")
+        .arg(&path)
+        .arg(&url)
+        .output()
+        .map_err(|error| format!("não foi possível executar o curl: {error}"))?;
+    if !output.status.success() {
+        let detail = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        let detail = detail.chars().take(500).collect::<String>();
+        let _ = std::fs::remove_file(&path);
+        return Err(if detail.is_empty() {
+            "o download do instalador falhou".to_string()
+        } else {
+            format!("o download do instalador falhou: {detail}")
+        });
+    }
+    let size = std::fs::metadata(&path)
+        .map_err(|error| format!("não foi possível conferir o instalador: {error}"))?
+        .len();
+    if size == 0 {
+        return Err("o instalador recebido está vazio".to_string());
+    }
+
+    #[cfg(unix)]
+    {
+        if asset.ends_with(".AppImage") {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))
+                .map_err(|error| format!("não foi possível tornar o AppImage executável: {error}"))?;
+        }
+    }
+
+    app.opener()
+        .open_path(path.to_string_lossy().to_string(), None::<&str>)
+        .map_err(|error| format!("instalador baixado, mas não foi possível abri-lo: {error}"))?;
+    Ok(path.to_string_lossy().to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -151,7 +241,8 @@ pub fn run() {
             backup_create,
             backup_read,
             backup_delete,
-            clear_all
+            clear_all,
+            download_update_installer
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o EliasNote");

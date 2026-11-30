@@ -4,6 +4,7 @@ import {
   Download,
   HardDrive,
   Keyboard,
+  Loader2,
   Palette,
   RotateCcw,
   Save,
@@ -22,8 +23,7 @@ import { downloadText } from "@/core/media/attachments";
 import { suggestedFilename } from "@/features/export/boardExport";
 import { SHORTCUTS, comboFromEvent, findShortcutConflicts, formatCombo } from "@/lib/hotkeys";
 import { cn, formatBytes } from "@/lib/utils";
-import { checkForUpdates, getUpdateState, resolveAppVersion, useUpdate } from "@/features/update/updateService";
-import { openExternal } from "@/lib/platform";
+import { checkForUpdates, getUpdateState, installUpdate, resolveAppVersion, useUpdate } from "@/features/update/updateService";
 import type { AccentColor, AppSettings, CanvasTexture, ThemeMode } from "@/core/domain/types";
 import { AppMark } from "@/components/brand/AppMark";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -639,6 +639,7 @@ function AboutSection({ totals }: { totals: { boards: number; nodes: number; wor
   const { status, info, currentVersion } = useUpdate();
   const [version, setVersion] = useState<string | null>(currentVersion);
   const [checking, setChecking] = useState(false);
+  const downloading = status === "downloading";
 
   useEffect(() => {
     let active = true;
@@ -650,6 +651,20 @@ function AboutSection({ totals }: { totals: { boards: number; nodes: number; wor
     };
   }, []);
 
+  const download = () => {
+    void installUpdate()
+      .then(() => {
+        toast.success("Instalador baixado", {
+          description: "O instalador foi aberto. Siga as etapas para atualizar o EliasNote.",
+        });
+      })
+      .catch((error) => {
+        toast.error("Não foi possível baixar a atualização", {
+          description: error instanceof Error ? error.message : String(error),
+        });
+      });
+  };
+
   const verify = async () => {
     setChecking(true);
     try {
@@ -657,8 +672,8 @@ function AboutSection({ totals }: { totals: { boards: number; nodes: number; wor
       const next = getUpdateState();
       if (next.status === "available" && next.info) {
         toast.success(`Nova versão v${next.info.version} disponível`, {
-          description: "Abra a release no GitHub para baixar o instalador.",
-          action: { label: "Abrir", onClick: () => void openExternal(next.info?.url ?? "") },
+          description: "Baixe o instalador direto pelo botão Atualizar.",
+          action: { label: "Baixar", onClick: download },
         });
       } else if (next.status === "up-to-date") {
         toast.success("Você está na versão mais recente", {
@@ -687,16 +702,27 @@ function AboutSection({ totals }: { totals: { boards: number; nodes: number; wor
           </p>
         </div>
         <div className="ml-auto shrink-0">
-          {status === "available" && info ? (
+          {info && (status === "available" || downloading) ? (
             <Button
               size="xs"
               className="gap-1.5"
-              onClick={() => void openExternal(info.url)}
+              disabled={downloading}
+              onClick={download}
             >
-              <Download className="h-3 w-3" /> Atualizar para v{info.version}
+              {downloading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Download className="h-3 w-3" />
+              )}
+              {downloading ? "Baixando…" : `Atualizar para v${info.version}`}
             </Button>
           ) : (
-            <Button size="xs" variant="outline" onClick={() => void verify()} disabled={checking || status === "checking"}>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => void verify()}
+              disabled={checking || status === "checking"}
+            >
               <RotateCcw className={cn("h-3 w-3", (checking || status === "checking") && "animate-spin")} />
               {checking || status === "checking" ? "Verificando…" : "Verificar atualizações"}
             </Button>

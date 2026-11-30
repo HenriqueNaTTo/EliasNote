@@ -551,6 +551,14 @@
   background-color: var(--node-tint-strong);
   border-color: var(--node-border);
 }
+/* Painel colorido: coluna com fundo sólido escolhido pelo usuário. */
+.node-panel {
+  box-shadow: inset 0 3px 0 0 rgb(255 255 255 / 0.08);
+}
+.node-panel .text-muted-foreground {
+  color: currentColor;
+  opacity: 0.72;
+}
 /* Texto avulso: sem cartão, com realce sutil de área editável. */
 .node-text {
   color: var(--node-ink);

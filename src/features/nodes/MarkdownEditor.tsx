@@ -170,6 +170,12 @@ export function MarkdownEditor({
       data-no-drag
       data-wheel-scroll
       onPointerDown={(event) => event.stopPropagation()}
+      onContextMenu={(event) => {
+        // O cartão do canvas tem um menu de contexto próprio. Dentro do editor,
+        // deixamos o menu nativo do WebView abrir para usar as sugestões
+        // ortográficas do sistema, sem o preventDefault do menu do elemento.
+        event.stopPropagation();
+      }}
       style={{ "--note-editor-size": `${fontSize}px` } as CSSProperties}
       className={cn(
         "note-live-editor group/note-editor relative flex h-full min-h-0 flex-col",

@@ -18,6 +18,16 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.9.0": {
+      title: "Actualización automática, paneles y ortografía",
+      summary: "La app descarga el instalador, las notas corrigen ortografía y los elementos pueden estar en paneles de color.",
+      changes: [
+        "El botón Actualizar descarga el instalador de la plataforma y lo abre automáticamente",
+        "Paneles de color con fondo personalizado, contraste automático y creación desde la barra del canvas",
+        "Corrección ortográfica nativa con clic derecho en las notas, además del color del texto",
+        "Ajustes en el dibujo nativo: trazo continuo, texto y colores de fondo",
+      ],
+    },
     "0.8.0": {
       title: "Color del texto en notas y ajustes de dibujo",
       summary: "Correcciones del dibujo nativo y color para el contenido de las notas.",
