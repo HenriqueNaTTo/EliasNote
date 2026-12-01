@@ -170,7 +170,7 @@ describe("landing page do EliasNote", () => {
 
     await openDocsPage();
     expect(screen.getByRole("heading", { level: 1, name: /documentação inteira/i })).toBeInTheDocument();
-    expect(screen.getByText("6 de 6 páginas")).toBeInTheDocument();
+    expect(screen.getByText("9 de 9 páginas")).toBeInTheDocument();
 
     const card = screen.getByText("docs/ARCHITECTURE.md").closest("button");
     expect(card).not.toBeNull();
@@ -189,6 +189,13 @@ describe("landing page do EliasNote", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Atalhos" })).toBeInTheDocument();
     expect(screen.getByText("Busca global")).toBeInTheDocument();
+  });
+
+  it("abre a nova página de primeiros passos pela URL", () => {
+    window.history.replaceState(null, "", "#documentacao/primeiros-passos");
+    renderSite();
+    expect(screen.getByRole("heading", { level: 1, name: "Primeiros passos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Antes de instalar" })).toBeInTheDocument();
   });
 
   it("valida os campos e gera uma issue pré-preenchida no GitHub", () => {

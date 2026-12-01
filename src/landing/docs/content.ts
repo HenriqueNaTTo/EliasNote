@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Boxes, FolderTree, Keyboard, LayoutGrid, Rocket, Terminal } from "lucide-react";
+import { Boxes, Compass, FolderTree, Keyboard, LayoutGrid, LifeBuoy, Rocket, ShieldCheck, Terminal } from "lucide-react";
 import type { DocId, DocSectionContent } from "@/landing/i18n/types";
 
 /**
@@ -19,6 +19,327 @@ export interface DocPage {
   sections: DocSectionContent[];
 }
 
+const GETTING_STARTED_PAGE: DocPage = {
+  id: "primeiros-passos",
+  title: "Primeiros passos",
+  shortTitle: "Primeiros passos",
+  icon: Compass,
+  file: "GETTING-STARTED.md",
+  summary:
+    "Da instalação ao primeiro quadro: requisitos, instaladores, tour da interface, atalhos essenciais e onde ficam seus dados.",
+  sections: [
+    {
+      id: "antes-de-instalar",
+      title: "Antes de instalar",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "O app é **local-first**: funciona offline, não pede conta e grava tudo no seu dispositivo.",
+            "Windows precisa do WebView2; macOS usa o WebView do sistema e Linux precisa do WebKitGTK 4.1.",
+            "Os instaladores não são assinados: o Windows pode exibir SmartScreen e o macOS pode pedir confirmação.",
+          ],
+        },
+        {
+          kind: "table",
+          columns: ["Plataforma", "Instalador", "Observação"],
+          rows: [
+            [
+              "Windows 10/11",
+              "`.exe` do assistente ou `.msi`",
+              "O `.exe` instala por usuário em `%LOCALAPPDATA%\\EliasNote`, sem UAC",
+            ],
+            ["macOS", "`.dmg` universal", "Intel e Apple Silicon"],
+            ["Linux", "`.AppImage`, `.deb` ou `.rpm`", "WebKitGTK 4.1"],
+          ],
+        },
+      ],
+    },
+    {
+      id: "instalar",
+      title: "Instalar",
+      blocks: [
+        {
+          kind: "list",
+          ordered: true,
+          items: [
+            "Baixe o instalador da release mais recente no GitHub.",
+            "No Windows, prefira o assistente visual; o `.msi` serve para instalação silenciosa.",
+            "No macOS, arraste o app para Aplicativos; se o Gatekeeper bloquear, libere em Privacidade e Segurança.",
+            "No Linux, dê permissão de execução ao AppImage ou instale o `.deb`/`.rpm`.",
+          ],
+        },
+        {
+          kind: "note",
+          text: "Se o macOS disser que o app está danificado, rode `xattr -dr com.apple.quarantine /Applications/EliasNote.app`.",
+        },
+      ],
+    },
+    {
+      id: "primeiro-quadro",
+      title: "Seu primeiro quadro",
+      blocks: [
+        {
+          kind: "list",
+          ordered: true,
+          items: [
+            "Crie um quadro com `Mod+Shift+N` ou pelo **+** da barra lateral.",
+            "Pressione `N` para criar uma nota e escreva em Markdown; a formatação aparece enquanto você digita.",
+            "Crie uma coluna com `Mod+Shift+K` e arraste a nota para dentro.",
+            "Use `T` para tarefas e `L` para checklists; o painel de tarefas (`Mod+Shift+P`) reúne tudo.",
+            "Adicione um painel colorido como fundo e conecte elementos com a ferramenta `R`.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "atalhos-essenciais",
+      title: "Atalhos essenciais",
+      blocks: [
+        {
+          kind: "shortcuts",
+          items: [
+            { action: "Busca global", keys: [["Mod", "K"]] },
+            { action: "Novo quadro", keys: [["Mod", "Shift", "N"]] },
+            { action: "Nova nota", keys: [["N"]] },
+            { action: "Nova coluna", keys: [["Mod", "Shift", "K"]] },
+            { action: "Salvar agora", keys: [["Mod", "S"]] },
+            { action: "Enquadrar quadro", keys: [["Shift", "1"]] },
+          ],
+        },
+        {
+          kind: "text",
+          text: "A lista completa, incluindo o editor de desenho, está na página **Atalhos**.",
+        },
+      ],
+    },
+    {
+      id: "proximos-passos",
+      title: "Próximos passos",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "Conheça todos os elementos e fluxos em **Funcionalidades**.",
+            "Traga um cofre do Obsidian em **Importar do Obsidian**.",
+            "Entenda autosave, backups e privacidade em **Dados e privacidade**.",
+          ],
+        },
+        {
+          kind: "note",
+          text: "A documentação completa também está no repositório, em `docs/`; o site resume os mesmos guias.",
+        },
+      ],
+    },
+  ],
+};
+
+const DATA_PRIVACY_PAGE: DocPage = {
+  id: "dados-privacidade",
+  title: "Dados e privacidade",
+  shortTitle: "Dados e privacidade",
+  icon: ShieldCheck,
+  file: "DATA-AND-PRIVACY.md",
+  summary:
+    "Onde ficam quadros e anexos, como funcionam autosave e backups, o que sai da máquina e como remover seus dados.",
+  sections: [
+    {
+      id: "onde-ficam",
+      title: "Onde ficam os dados",
+      blocks: [
+        {
+          kind: "text",
+          text: "O EliasNote é local-first: quadros, anexos, configurações e backups ficam no seu dispositivo. Não há conta, servidor de sincronização nem telemetria.",
+        },
+        {
+          kind: "table",
+          columns: ["Plataforma", "Pasta de dados"],
+          rows: [
+            ["Windows", "`%APPDATA%\\com.eliasnote.desktop\\`"],
+            ["macOS", "`~/Library/Application Support/com.eliasnote.desktop/`"],
+            ["Linux", "`~/.local/share/com.eliasnote.desktop/`"],
+            ["Navegador", "IndexedDB `eliasnote`"],
+          ],
+        },
+        {
+          kind: "list",
+          items: [
+            "O SQLite guarda documentos, configurações e snapshots; os bytes dos anexos ficam em `attachments/`.",
+            "No navegador, as object stores são `documents`, `attachments` e `backups`.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "autosave-e-backups",
+      title: "Autosave e backups",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "O autosave grava apenas os quadros alterados, com debounce padrão de 700 ms.",
+            "Backups manuais ficam em **Backups** (`Mod+Shift+B`); os automáticos usam intervalo e retenção configuráveis.",
+            "Restaurar substitui o estado atual e limpa o histórico: não há undo automático.",
+            "Para levar tudo para outra máquina, feche o app e copie a pasta de dados inteira.",
+          ],
+        },
+        {
+          kind: "note",
+          tone: "warning",
+          text: "Snapshots e exportações JSON não incluem os bytes dos anexos. Guarde a pasta `attachments/` junto do backup.",
+        },
+      ],
+    },
+    {
+      id: "privacidade-e-rede",
+      title: "Privacidade e rede",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "Nenhum quadro, anexo ou comentário é enviado a servidores.",
+            "O app consulta a API de releases do GitHub ao abrir e a cada 6 horas.",
+            "Links externos só são abertos quando você clica; a importação do Obsidian é totalmente local.",
+          ],
+        },
+        {
+          kind: "table",
+          columns: ["Chamada", "Quando acontece"],
+          rows: [
+            ["API de releases do GitHub", "Ao abrir e a cada 6 horas"],
+            ["Download do instalador", "Ao clicar em **Atualizar**"],
+            ["Link externo", "Ao abrir um link no canvas"],
+          ],
+        },
+      ],
+    },
+    {
+      id: "apagar-e-recuperar",
+      title: "Apagar e recuperar",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "Feche o app antes de copiar, mover ou apagar a pasta de dados.",
+            "O desinstalador do Windows preserva `%APPDATA%` por padrão, com opção explícita de apagar os dados.",
+            "No navegador, limpe os dados do site; não há botão universal de “apagar tudo”.",
+          ],
+        },
+        {
+          kind: "text",
+          text: "Para falhas de gravação, restauração ou anexos ausentes, consulte **Solução de problemas**.",
+        },
+      ],
+    },
+  ],
+};
+
+const TROUBLESHOOTING_PAGE: DocPage = {
+  id: "solucao-problemas",
+  title: "Solução de problemas",
+  shortTitle: "Solução de problemas",
+  icon: LifeBuoy,
+  file: "TROUBLESHOOTING.md",
+  summary:
+    "Sintomas e correções por área: instalação, canvas, notas, importação, dados, atualização e diagnóstico.",
+  sections: [
+    {
+      id: "instalacao-e-abertura",
+      title: "Instalação e abertura",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "**Instalador não abre no Windows:** baixe novamente e confirme **Mais informações → Executar assim mesmo**.",
+            "**App em branco:** instale/repare o WebView2 e confira o console em desenvolvimento.",
+            "**macOS diz que o app está danificado:** remova a quarentena com `xattr -dr com.apple.quarantine`.",
+            "**Linux não inicia:** dê `chmod +x` no AppImage e instale as dependências do WebKitGTK.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "canvas-e-notas",
+      title: "Canvas e notas",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "**Atalhos de uma letra não funcionam:** o foco está em um campo de texto; clique no canvas ou pressione `Esc`.",
+            "**Painel não move os elementos:** o comportamento é intencional; só entram os elementos totalmente contidos.",
+            "**Ortografia não aparece:** clique com o botão direito dentro do texto da nota, não no cartão.",
+            "**Marcação não some:** ela aparece na linha ativa e é ocultada apenas fora dela.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "importacao-e-exportacao",
+      title: "Importação e exportação",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "**Nada foi encontrado no cofre:** selecione a raiz que contém os `.md`.",
+            "**Faltam imagens:** use `![[...]]` ou caminhos relativos válidos; ative os anexos não referenciados.",
+            "**JSON importa sem imagens:** o JSON não embute anexos; reimporte os arquivos.",
+            "**PNG em branco:** enquadre o quadro e tente novamente com escala 2x.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "dados-e-backups",
+      title: "Dados e backups",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "**Falha ao salvar:** verifique espaço em disco, permissões e outra instância aberta.",
+            "**Backup não restaura anexos:** mantenha a pasta `attachments/` junto do backup.",
+            "**Restauração substituiu o estado:** o histórico é limpo; escolha um snapshot anterior.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "atualizacao-e-release",
+      title: "Atualização e release",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "**Botão Atualizar não aparece:** a versão é a mais recente ou a API do GitHub está indisponível.",
+            "**Download falha:** confirme `curl`, conexão com o GitHub e espaço em disco.",
+            "**Release sem instalador:** veja o job `build` e use **Re-run failed jobs**.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "diagnostico",
+      title: "Diagnóstico",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "Confira o rodapé da sidebar para ver o armazenamento e o estado do autosave.",
+            "Abra o console do WebView em desenvolvimento para erros de CSP ou comandos `invoke`.",
+            "Inclua sistema, versão, passos e mensagem de erro ao abrir uma issue.",
+          ],
+        },
+        {
+          kind: "code",
+          title: "terminal",
+          code: `npm run typecheck
+npm test
+npm run build`,
+        },
+      ],
+    },
+  ],
+};
+
 const FEATURES_PAGE: DocPage = {
   id: "funcionalidades",
   title: "Funcionalidades",
@@ -26,7 +347,7 @@ const FEATURES_PAGE: DocPage = {
   icon: LayoutGrid,
   file: "FEATURES.md",
   summary:
-    "O inventário completo do que já está pronto: canvas, elementos, Excalidraw, organização, busca, produtividade e limites declarados.",
+    "O inventário completo do que já está pronto: canvas, elementos, desenho nativo, notas com live preview, organização, busca, produtividade e limites declarados.",
   sections: [
     {
       id: "canvas-e-organizacao",
@@ -62,7 +383,7 @@ const FEATURES_PAGE: DocPage = {
           columns: ["Elemento", "Recursos"],
           caption: "Tipos de nós do EliasNote e o que cada um oferece",
           rows: [
-            ["Nota", "Markdown com barra de formatação, prévia, contagem de palavras, título, cores e correção ortográfica nativa; o botão de expandir abre a nota em um editor grande"],
+            ["Nota", "Markdown com edição ao vivo, barra de formatação, cor do texto, título e correção ortográfica nativa; o botão de expandir abre a nota em um editor grande"],
             ["Texto", "Texto livre direto no canvas, sem cartão: duplo clique escreve, cresce com o conteúdo e aceita cores"],
             ["Cartão", "Título, descrição, etiqueta e cores"],
             ["Tarefa", "Concluir, prioridade, prazo, Enter cria a próxima tarefa"],
@@ -74,7 +395,7 @@ const FEATURES_PAGE: DocPage = {
             ["Coluna", "Filhos arrastáveis, recolher, redimensionar, menu de criação rápida"],
             ["Painel", "Fundo colorido independente, sempre atrás dos elementos; mover o painel move os elementos totalmente dentro dele"],
             ["Comentário", "Autor local, resolução, respostas e painel dedicado"],
-            ["Desenho", "Excalidraw completo, miniatura, biblioteca de elementos, exportação"],
+            ["Desenho", "Editor nativo em SVG por padrão, com prévia vetorial e exportação PNG/SVG/PDF; cenas Excalidraw antigas continuam editáveis"],
             [
               "Desenho em nota",
               "Vincule um desenho à nota (botão de caneta no cabeçalho da nota); as miniaturas aparecem dentro do cartão e abrem o editor",
@@ -84,22 +405,22 @@ const FEATURES_PAGE: DocPage = {
       ],
     },
     {
-      id: "excalidraw",
-      title: "Excalidraw",
+      id: "desenho",
+      title: "Desenho",
       hint: "features/drawing",
       blocks: [
         {
           kind: "list",
           items: [
-            "Editor em tela cheia aberto por duplo clique, botão do nó ou atalho `D`.",
-            "Todas as ferramentas do Excalidraw: seleção, formas, linhas, setas, escrita manual, texto, imagem, borracha, moldura, laser, biblioteca e links.",
-            "Salvamento automático da cena (elementos, app state serializável e arquivos) com debounce.",
-            "Miniatura PNG gerada de forma adiada para manter o canvas leve.",
-            "Biblioteca de elementos persistida localmente e importável/exportável em `.excalidrawlib` pela própria biblioteca.",
-            "Exportação do desenho em PNG, SVG e PDF.",
-            "Importação de arquivos `.excalidraw` por arraste ou pelo diálogo de importação.",
-            "**Mesclagem de cenas** pelo menu **Cena**: colar do clipboard, importar um `.excalidraw` ou mesclar outro desenho do workspace (inclusive importado do Obsidian).",
-            "A mesclagem gera novos IDs, remapeia textos/containers, setas/bindings, grupos e imagens, e desloca a cena para não sobrepor o conteúdo existente.",
+            "O editor nativo do app abre em tela cheia por duplo clique, botão do nó ou atalho `D`.",
+            "Ferramentas: selecionar, mover tela, caneta, linha, seta, retângulo, elipse, losango, texto e borracha.",
+            "Estilo: cor do traço, preenchimento, espessura, tracejado e cor de fundo; aplique à seleção.",
+            "Seleção com clique/Shift+clique, arraste para mover, `Delete` para apagar e `Mod+D` para duplicar; `Shift+Enter` quebra linha no texto.",
+            "Zoom/pan por roda, `Mod+roda`, botões e `1`/`?` para enquadrar; histórico próprio com `Mod+Z`/`Mod+Shift+Z`.",
+            "Salvamento automático com debounce e prévia vetorial no canvas; exportação PNG, SVG e PDF.",
+            "Cenas Excalidraw antigas e arquivos `.excalidraw` importados continuam no editor Excalidraw, com biblioteca local e exportação.",
+            "**Mesclagem de cenas** pelo menu **Cena**: clipboard, arquivo `.excalidraw` ou outro desenho do workspace, com remapeamento de IDs, bindings, grupos e imagens.",
+            "Cada desenho guarda em `drawingEngine` qual editor usar; o editor nativo oferece **Abrir no Excalidraw**.",
           ],
         },
       ],
@@ -226,7 +547,7 @@ const SHORTCUTS_PAGE: DocPage = {
   icon: Keyboard,
   file: "SHORTCUTS.md",
   summary:
-    "Todos os atalhos do app, separados por navegação, criação, canvas e arquivo. Cada combinação pode ser remapeada em Configurações → Atalhos.",
+    "Todos os atalhos do app por contexto — navegação, criação, canvas, editor de desenho e arquivo — com observações sobre remapeamento.",
   sections: [
     {
       id: "navegacao",
@@ -262,7 +583,7 @@ const SHORTCUTS_PAGE: DocPage = {
             { action: "Novo checklist", keys: [["L"]] },
             { action: "Nova coluna", keys: [["Mod", "Shift", "K"]] },
             { action: "Novo quadro", keys: [["Mod", "Shift", "N"]] },
-            { action: "Novo desenho Excalidraw", keys: [["D"]] },
+            { action: "Novo desenho", keys: [["D"]] },
             { action: "Novo comentário", keys: [["M"]] },
             { action: "Novo subquadro na árvore", keys: [["Menu do quadro", "Novo subquadro"]] },
           ],
@@ -296,6 +617,31 @@ const SHORTCUTS_PAGE: DocPage = {
       ],
     },
     {
+      id: "desenho-nativo",
+      title: "Editor de desenho nativo",
+      blocks: [
+        {
+          kind: "shortcuts",
+          items: [
+            { action: "Selecionar", keys: [["V"]] },
+            { action: "Mover tela", keys: [["H"]] },
+            { action: "Caneta", keys: [["P"]] },
+            { action: "Linha", keys: [["L"]] },
+            { action: "Seta", keys: [["A"]] },
+            { action: "Retângulo", keys: [["R"]] },
+            { action: "Elipse", keys: [["O"]] },
+            { action: "Losango", keys: [["D"]] },
+            { action: "Texto", keys: [["T"]] },
+            { action: "Borracha", keys: [["E"]] },
+          ],
+        },
+        {
+          kind: "note",
+          text: "`Delete` apaga a seleção, `Mod+D` duplica, `Mod+Z`/`Mod+Shift+Z` desfazem e refazem, e `1` ou `?` enquadram o desenho. `Shift+Enter` quebra linha no texto.",
+        },
+      ],
+    },
+    {
       id: "arquivo",
       title: "Arquivo",
       blocks: [
@@ -317,7 +663,7 @@ const SHORTCUTS_PAGE: DocPage = {
       blocks: [
         {
           kind: "text",
-          text: "`Mod` representa `Ctrl` no Windows/Linux e `⌘` no macOS. Todos os atalhos podem ser remapeados em **Configurações → Atalhos**, com detecção de conflitos e restauração dos padrões.",
+          text: "`Mod` representa `Ctrl` no Windows/Linux e `⌘` no macOS. Atalhos globais podem ser remapeados em **Configurações → Atalhos**, com detecção de conflitos e restauração dos padrões; os atalhos internos do editor de desenho e do Excalidraw são fixos.",
         },
         {
           kind: "list",
@@ -452,7 +798,7 @@ const OBSIDIAN_PAGE: DocPage = {
         {
           kind: "list",
           items: [
-            "A pasta é lida pelo seletor local do sistema (`webkitdirectory`); nada é enviado à rede.",
+            "A pasta é lida pelo seletor nativo do sistema no desktop (ou `webkitdirectory` no navegador); nada é enviado à rede.",
             "Anexos são copiados para o armazenamento local do EliasNote (SQLite/IndexedDB), mantendo o cofre intacto.",
             "Links internos abrem dentro do app; links externos (`http`, `mailto`) abrem no navegador padrão.",
           ],
@@ -485,7 +831,7 @@ const ARCHITECTURE_PAGE: DocPage = {
   icon: Boxes,
   file: "ARCHITECTURE.md",
   summary:
-    "Como o app é montado: camadas com dependência unidirecional, modelo de domínio, store com histórico, renderização do canvas, persistência e backend Tauri.",
+    "Como o app é montado: camadas, domínio (incluindo painéis e desenho nativo), store, renderização do canvas, persistência e backend Tauri.",
   sections: [
     {
       id: "visao-geral",
@@ -521,6 +867,7 @@ components/ui → primitivas visuais`,
             "`CanvasNode` é um registro tipado com um discriminante `type` e campos opcionais específicos (`content`, `items`, `attachmentId`, `scene`, `references`, etc.). Essa escolha mantém atualizações e migrações simples; as fábricas garantem os campos obrigatórios por tipo.",
             "Colunas não contêm filhos em árvore DOM: os filhos têm `parentId = column.id` e posições recalculadas por `layoutColumnNodes`. O canvas renderiza todos os nós como elementos irmãos, o que simplifica culling, seleção e z-order.",
             "`Connector` referencia elementos (`nodeId`) ou pontos livres. A geometria (`anchorPoint`, `connectorGeometry`) é recalculada no render, então mover um elemento reposiciona a seta automaticamente.",
+            "Painéis são um tipo de nó independente (`panel`), sem filhos e renderizados antes de tudo; mover o painel move apenas os nós totalmente contidos.",
             "Referências usam o formato `node:<id>` / `board:<id>`. Backlinks são derivados por varredura (sem índice persistido), com custo linear por consulta.",
           ],
         },
@@ -576,7 +923,7 @@ components/ui → primitivas visuais`,
             "`renderOrder` ordena por `z` e insere os filhos imediatamente após a coluna, evitando `z-index` fracionário.",
             "`visibleNodes` faz culling por interseção com o viewport + margem. Com 5.000 elementos, apenas algumas dezenas são montadas (teste dedicado).",
             "`CanvasNodeView` é memoizado e só recebe `node`, `zoom` e flags; arraste/resize usam listeners globais com transação, sem re-render extra por frame além do necessário.",
-            "Nós de desenho não montam o Excalidraw: usam a miniatura PNG armazenada na cena; o editor completo é carregado sob demanda (`React.lazy`).",
+            "Desenhos nativos usam prévia SVG; cenas Excalidraw usam miniatura PNG. Os editores completos são carregados sob demanda.",
             "Drops de arquivos são roteados por alvo: notas criam anexos e referências; quadros aninhados usam `addNode` com `boardId` e recebem os elementos no quadro filho.",
             "O editor Excalidraw expõe o menu `Cena`, que usa `mergeExcalidrawScenes` para remapear elementos, bindings, grupos e arquivos antes de `updateScene`/`addFiles`.",
           ],
@@ -680,7 +1027,7 @@ const DEVELOPMENT_PAGE: DocPage = {
   icon: Terminal,
   file: "DEVELOPMENT.md",
   summary:
-    "Requisitos, comandos, assistente de instalação, ambiente de testes, verificação do backend Rust e solução de problemas do ambiente local.",
+    "Ambiente local, comandos, testes, backend Rust, assistente de instalação e convenções para evoluir o app.",
   sections: [
     {
       id: "requisitos",
@@ -828,7 +1175,7 @@ git push origin main --follow-tags`,
       blocks: [
         {
           kind: "text",
-          text: "O backend foi verificado neste ambiente com Rust 1.100 (MSVC):",
+          text: "O backend foi verificado neste ambiente com Rust 1.77.2+ (MSVC):",
         },
         {
           kind: "code",
@@ -913,7 +1260,7 @@ const RELEASE_PAGE: DocPage = {
   icon: Rocket,
   file: "RELEASE.md",
   summary:
-    "O caminho de uma versão: workflow do GitHub Actions, matriz de plataformas, instalador personalizado do Windows, assistente visual e problemas comuns.",
+    "O caminho completo de uma versão: script único, workflow, matriz de plataformas, instaladores e updater.",
   sections: [
     {
       id: "pre-requisitos",
@@ -936,10 +1283,9 @@ const RELEASE_PAGE: DocPage = {
         {
           kind: "code",
           title: "terminal",
-          code: `npm run version:set 0.2.0          # sincroniza package.json, tauri.conf.json e Cargo.toml
-git commit -am "chore: release v0.2.0"
-git tag v0.2.0
-git push origin main --follow-tags`,
+          code: `npm run release -- "feat: descrição da mudança"
+npm run release -- "feat: recurso novo" --minor
+npm run release -- --dry-run`,
         },
         {
           kind: "text",
@@ -1144,9 +1490,12 @@ npm run setup:dev       # só a interface, com npm run dev em outro terminal`,
 };
 
 export const DOC_PAGES: readonly DocPage[] = [
+  GETTING_STARTED_PAGE,
   FEATURES_PAGE,
   SHORTCUTS_PAGE,
   OBSIDIAN_PAGE,
+  DATA_PRIVACY_PAGE,
+  TROUBLESHOOTING_PAGE,
   ARCHITECTURE_PAGE,
   DEVELOPMENT_PAGE,
   RELEASE_PAGE,

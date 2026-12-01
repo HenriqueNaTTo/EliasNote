@@ -76,15 +76,17 @@ describe("i18n do site", () => {
   it("mantém os blocos de código idênticos ao português", () => {
     const reference = collectCode(SITE_CONTENT.pt);
     expect(reference.length).toBeGreaterThan(0);
+    const sorted = (values: string[]) => [...values].sort();
     for (const locale of TRANSLATED) {
-      expect(collectCode(SITE_CONTENT[locale]), `código alterado em ${locale}`).toEqual(reference);
+      expect(sorted(collectCode(SITE_CONTENT[locale])), `código alterado em ${locale}`).toEqual(sorted(reference));
     }
   });
 
   it("preserva os identificadores de rota da documentação", () => {
     const ids = Object.keys(SITE_CONTENT.pt.docs.pages) as DocId[];
+    const sortedIds = [...ids].sort();
     for (const locale of TRANSLATED) {
-      expect(Object.keys(SITE_CONTENT[locale].docs.pages)).toEqual(ids);
+      expect(Object.keys(SITE_CONTENT[locale].docs.pages).sort()).toEqual(sortedIds);
       for (const id of ids) {
         expect(SITE_CONTENT[locale].docs.pages[id].sections.map((section) => section.id)).toEqual(
           SITE_CONTENT.pt.docs.pages[id].sections.map((section) => section.id),

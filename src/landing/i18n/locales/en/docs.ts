@@ -6,7 +6,7 @@ export const enDocs: DocsContent = {
     eyebrow: "Documentation",
     title: "The entire documentation, inside the site.",
     description:
-      "Six pages covering the product, the shortcuts, the Obsidian import, the architecture, the development environment and version publishing — in the same visual language as the app.",
+      "Nine pages covering getting started, features, shortcuts, Obsidian, data and privacy, troubleshooting, architecture, development and releases — in the same visual language as the app.",
     searchLabel: "Filter documentation pages",
     searchPlaceholder: "Filter by topic or technical term",
     count: "{count} of {total} pages",
@@ -25,18 +25,18 @@ export const enDocs: DocsContent = {
     trails: [
       {
         title: "I want to use the app",
-        description: "Understand the product, the elements and the keyboard combinations before your first board.",
-        pages: ["funcionalidades", "atalhos"],
+        description: "Install it, understand the elements and learn the keyboard combinations before your first board.",
+        pages: ["primeiros-passos", "funcionalidades", "atalhos"],
       },
       {
-        title: "I want to bring my Obsidian",
-        description: "See what gets converted, how the hierarchy becomes boards and which limits exist.",
-        pages: ["obsidian", "funcionalidades"],
+        title: "I want to import and protect my data",
+        description: "Bring your Obsidian vault, understand backups and privacy, and know where to look when something fails.",
+        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "I want to contribute or publish",
-        description: "Local environment, tests, Rust backend, architecture and the path of a new version.",
-        pages: ["desenvolvimento", "arquitetura", "release"],
+        description: "Architecture, local environment, tests, Rust backend and the path of a new version.",
+        pages: ["arquitetura", "desenvolvimento", "release"],
       },
     ],
   },
@@ -61,7 +61,7 @@ export const enDocs: DocsContent = {
       title: "Features",
       shortTitle: "Features",
       summary:
-        "The complete inventory of what is already done: canvas, elements, Excalidraw, organization, search, productivity and declared limits.",
+        "The complete inventory of what is ready: canvas, elements, native drawing, live-preview notes, organization, search, productivity and declared limits.",
       sections: [
         {
           id: "canvas-e-organizacao",
@@ -97,7 +97,7 @@ export const enDocs: DocsContent = {
               columns: ["Element", "Capabilities"],
               caption: "EliasNote node types and what each one offers",
               rows: [
-                ["Note", "Markdown with a formatting bar, preview, word count, title and colors; the expand button opens the note in a large editor"],
+                ["Note", "Markdown with live preview, a formatting bar, text color, title and native spellcheck; the expand button opens the note in a large editor"],
                 ["Text", "Free text directly on the canvas, no card: double-click to write, it grows with the content and accepts colors"],
                 ["Card", "Title, description, label and colors"],
                 ["Task", "Complete, priority, due date, Enter creates the next task"],
@@ -109,7 +109,7 @@ export const enDocs: DocsContent = {
                 ["Column", "Draggable children, collapse, resize, quick-create menu"],
                 ["Panel", "Independent colored background, always behind elements; moving the panel moves only the elements fully inside it"],
                 ["Comment", "Local author, resolution, replies and a dedicated panel"],
-                ["Drawing", "Full Excalidraw, thumbnail, element library, export"],
+                ["Drawing", "Native SVG editor by default, with vector preview and PNG/SVG/PDF export; legacy Excalidraw scenes remain editable"],
                 [
                   "Drawing in a note",
                   "Link a drawing to the note (pen button in the note header); the thumbnails appear inside the card and open the editor",
@@ -119,22 +119,22 @@ export const enDocs: DocsContent = {
           ],
         },
         {
-          id: "excalidraw",
-          title: "Excalidraw",
+          id: "desenho",
+          title: "Drawing",
           hint: "features/drawing",
           blocks: [
             {
               kind: "list",
               items: [
-                "Full-screen editor opened by double-click, the node button or the `D` shortcut.",
-                "Every Excalidraw tool: selection, shapes, lines, arrows, freehand writing, text, image, eraser, frame, laser, library and links.",
-                "Automatic saving of the scene (elements, serializable app state and files) with debounce.",
-                "PNG thumbnail generated with a delay to keep the canvas light.",
-                "Element library persisted locally and importable/exportable as `.excalidrawlib` from the library itself.",
-                "Export of the drawing as PNG, SVG and PDF.",
-                "Import of `.excalidraw` files by dragging or through the import dialog.",
-                "**Scene merging** through the **Scene** menu: paste from the clipboard, import an `.excalidraw` or merge another drawing from the workspace (including one imported from Obsidian).",
-                "Merging generates new IDs, remaps texts/containers, arrows/bindings, groups and images, and shifts the scene so it does not overlap the existing content.",
+                "The native editor opens full screen on double-click, through the node button or with the `D` shortcut.",
+                "Tools: select, hand, pen, line, arrow, rectangle, ellipse, diamond, text and eraser.",
+                "Style: stroke color, fill, width, dashed line and background color; apply it to the selection.",
+                "Select with click/Shift+click, drag to move, `Delete` to erase and `Mod+D` to duplicate; `Shift+Enter` adds a line in text.",
+                "Zoom/pan with the wheel, `Mod+wheel`, buttons and `1`/`?` to fit; its own history with `Mod+Z`/`Mod+Shift+Z`.",
+                "Automatic saving with debounce and a vector preview on the canvas; export to PNG, SVG and PDF.",
+                "Legacy Excalidraw scenes and imported `.excalidraw` files stay in the Excalidraw editor, with a local library and export.",
+                "**Scene merging** through the **Scene** menu: clipboard, an `.excalidraw` file or another workspace drawing, remapping IDs, bindings, groups and images.",
+                "Each drawing stores `drawingEngine` to choose the editor; the native editor offers **Open in Excalidraw**.",
               ],
             },
           ],
@@ -257,7 +257,7 @@ export const enDocs: DocsContent = {
       title: "Shortcuts",
       shortTitle: "Shortcuts",
       summary:
-        "Every shortcut in the app, separated by navigation, creation, canvas and file. Each combination can be remapped in Settings → Shortcuts.",
+        "Every shortcut by context — navigation, creation, canvas, native drawing and file — with notes on remapping.",
       sections: [
         {
           id: "navegacao",
@@ -293,7 +293,7 @@ export const enDocs: DocsContent = {
                 { action: "New checklist", keys: [["L"]] },
                 { action: "New column", keys: [["Mod", "Shift", "K"]] },
                 { action: "New board", keys: [["Mod", "Shift", "N"]] },
-                { action: "New Excalidraw drawing", keys: [["D"]] },
+                { action: "New drawing", keys: [["D"]] },
                 { action: "New comment", keys: [["M"]] },
                 { action: "New subboard in the tree", keys: [["Board menu", "New subboard"]] },
               ],
@@ -327,6 +327,31 @@ export const enDocs: DocsContent = {
           ],
         },
         {
+          id: "desenho-nativo",
+          title: "Native drawing editor",
+          blocks: [
+            {
+              kind: "shortcuts",
+              items: [
+                { action: "Select", keys: [["V"]] },
+                { action: "Hand", keys: [["H"]] },
+                { action: "Pen", keys: [["P"]] },
+                { action: "Line", keys: [["L"]] },
+                { action: "Arrow", keys: [["A"]] },
+                { action: "Rectangle", keys: [["R"]] },
+                { action: "Ellipse", keys: [["O"]] },
+                { action: "Diamond", keys: [["D"]] },
+                { action: "Text", keys: [["T"]] },
+                { action: "Eraser", keys: [["E"]] },
+              ],
+            },
+            {
+              kind: "note",
+              text: "`Delete` removes the selection, `Mod+D` duplicates, `Mod+Z`/`Mod+Shift+Z` undo and redo, and `1` or `?` fits the drawing. `Shift+Enter` adds a line in text.",
+            },
+          ],
+        },
+        {
           id: "arquivo",
           title: "File",
           blocks: [
@@ -348,7 +373,7 @@ export const enDocs: DocsContent = {
           blocks: [
             {
               kind: "text",
-              text: "`Mod` stands for `Ctrl` on Windows/Linux and `⌘` on macOS. Every shortcut can be remapped in **Settings → Shortcuts**, with conflict detection and restoration of the defaults.",
+              text: "`Mod` stands for `Ctrl` on Windows/Linux and `⌘` on macOS. Global shortcuts can be remapped in **Settings → Shortcuts**, with conflict detection and restoration of the defaults; the native drawing and Excalidraw editor shortcuts are fixed.",
             },
             {
               kind: "list",
@@ -479,7 +504,7 @@ export const enDocs: DocsContent = {
             {
               kind: "list",
               items: [
-                "The folder is read by the system's local picker (`webkitdirectory`); nothing is sent over the network.",
+                "The folder is read by the system's native picker on desktop (or `webkitdirectory` in the browser); nothing is sent over the network.",
                 "Attachments are copied into EliasNote's local storage (SQLite/IndexedDB), keeping the vault intact.",
                 "Internal links open inside the app; external links (`http`, `mailto`) open in the default browser.",
               ],

@@ -1,123 +1,264 @@
 # Funcionalidades
 
+Este é o guia funcional do EliasNote: o que existe, para que serve e como usar. O aplicativo é organizado em **workspaces → quadros → elementos**, com colunas para layout, painéis para contexto visual e conectores para relações.
+
+> **Atalhos:** `Mod` = `Ctrl` no Windows/Linux e `⌘` no macOS. A referência completa está em [Atalhos](SHORTCUTS.md).
+
+## Visão geral
+
+| Área | O que resolve |
+| --- | --- |
+| **Canvas** | Organizar ideias no espaço, com zoom, seleção, camadas, colunas, painéis e subquadros. |
+| **Escrita** | Notas em Markdown com edição ao vivo, texto livre, cartões, código com realce, tarefas e checklists. |
+| **Desenho** | Diagramas e esboços no motor nativo do app; cenas Excalidraw antigas continuam editáveis. |
+| **Conexões** | Setas, referências bidirecionais, etiquetas e comentários locais. |
+| **Encontrar** | Busca global, filtro por etiqueta, painel de tarefas e modo apresentação. |
+| **Dados** | Autosave local, backups, exportação/importação e migração de cofres Obsidian. |
+
 ## Canvas e organização
 
-- Canvas infinito com pan por roda do mouse, trackpad, botão do meio, ferramenta mão ou barra de espaço.
-- Zoom por `Ctrl/Cmd + roda`, pinch, botões, menu de porcentagem (25%–200%) e atalhos.
-- Enquadrar quadro (`Shift+1`), zoom 100% (`Ctrl/Cmd+0`), minimapa clicável e arrastável.
-- Encaixe opcional em grade com tamanhos 8/16/24/32 px.
-- Seleção múltipla por arraste, Shift+clique, `Ctrl/Cmd+A`, mover com setas (Shift = 10 px) e alinhadores no inspector.
-- Duplicar, trazer para frente, enviar para trás, bloquear, ocultar e excluir com desfazer.
-- Mover ou copiar a seleção para outro quadro pelo menu de contexto: colunas vão com os itens, subquadros acompanham o cartão e o conteúdo entra centralizado no destino.
-- Arraste a seleção até um cartão de quadro no canvas ou até a linha do quadro na árvore lateral para mover (segure `Alt` no canvas para copiar); o destino reage ao arraste e pulsa ao receber os elementos.
-- Duplo clique em área vazia cria uma nota; duplo clique em um elemento abre o editor correspondente. O botão de expandir no cartão abre a nota em um modal grande para editar título e Markdown.
-- Arraste arquivos do sistema para o canvas: imagens, vídeos, arquivos, Markdown (vira nota), `.excalidraw` (vira desenho) e JSON (importa elementos).
-- Arraste imagens/arquivos para uma **nota**: o anexo é salvo localmente, a miniatura aparece dentro do cartão e o elemento fica ao lado com referência bidirecional.
-- Arraste arquivos para um **quadro aninhado**: eles entram diretamente no quadro filho (com aviso), sem duplicar no quadro atual.
+### Navegação e zoom
+
+- **Pan:** roda do mouse, trackpad, botão do meio, ferramenta mão (`H`) ou barra de espaço temporária.
+- **Zoom:** `Mod + roda` (no ponteiro), pinch no trackpad, botões no canto inferior direito e presets de 25% a 200%. O zoom contínuo vai de **10% a 300%**.
+- **Enquadrar:** `Shift+1` ou o botão de enquadrar. O enquadramento considera apenas elementos visíveis.
+- **Minimapa:** clicável e arrastável, pode ser ocultado nas configurações.
+- **Grade:** textura de pontos, grade ou canvas liso; encaixe opcional em 8, 16, 24 ou 32 px.
+
+### Seleção e edição
+
+- **Seleção múltipla:** arraste uma caixa no vazio, use `Shift+clique` ou `Mod+A`.
+- **Mover:** arraste a seleção ou use as setas (1 px; `Shift` = 10 px).
+- **Alinhar e distribuir:** com dois ou mais elementos selecionados, o inspector oferece alinhamento à esquerda/centro/direita e topo/meio/base; com três ou mais, distribuição horizontal/vertical.
+- **Duplicar:** `Mod+D`.
+- **Excluir:** `Delete` ou `Backspace`, com confirmação configurável.
+- **Camadas:** trazer para frente e enviar para trás pelo inspector ou menu de contexto.
+- **Bloquear e ocultar:** preserve a posição de um elemento ou retire-o da visão sem apagar.
+- **Desfazer/refazer:** `Mod+Z` e `Mod+Shift+Z` (ou `Ctrl+Y`); um arraste inteiro conta como uma entrada.
+
+### Colunas
+
+Colunas são containers de layout. Elas organizam os elementos verticalmente e mantêm o espaçamento quando o conteúdo muda.
+
+- Arraste elementos para dentro de uma coluna ou use o menu **Adicionar à coluna**.
+- Reordene os filhos arrastando-os dentro da coluna.
+- Recolha a coluna para economizar espaço; os filhos continuam no quadro, mas não são renderizados.
+- Redimensione a coluna; o conteúdo é reposicionado.
+- Mover a coluna move todos os filhos.
+- Excluir a coluna exclui os itens dela (com desfazer).
+
+### Painéis
+
+Painéis são **fundos coloridos independentes**, não containers. Use para separar áreas do quadro (por exemplo, “Referências”, “Sprint atual” ou “Ideias descartadas”).
+
+- O painel fica **sempre atrás** dos demais elementos, independentemente da ordem z.
+- Ele não tem filhos: os elementos “sobre” o painel continuam soltos no quadro.
+- Ao mover o painel, o app move junto os elementos **totalmente contidos** na área dele. Elementos parcialmente sobrepostos não são movidos.
+- O mesmo vale para mover o painel pelas setas ou pelos campos X/Y do inspector.
+- A cor pode ser trocada no inspector; o painel aceita bloqueio, ocultação, redimensionamento e exclusão como qualquer elemento.
+- Painéis antigos (colunas com a opção “painel”) são convertidos automaticamente na migração; os ex-filhos são desanexados e mantêm a posição.
+
+### Quadros, workspaces e abas
+
+- **Workspaces** separam contextos grandes (por exemplo, “Pessoal” e “Estúdio”). Crie, renomeie e exclua pelo seletor da barra lateral.
+- **Quadros** são canvases independentes. A árvore lateral permite criar, renomear, aninhar, reordenar, duplicar e excluir.
+- **Subquadros** podem ser criados pelo botão **+** no cabeçalho, pela barra inferior, pelo inspector, pela árvore ou por um cartão de quadro.
+- **Abas** mantêm vários quadros abertos; feche pelo botão, com clique do meio ou `Mod+W`.
+- **Mover/copiar entre quadros:** arraste a seleção até um cartão de quadro no canvas ou até a linha do quadro na árvore. Segure `Alt` no canvas para copiar em vez de mover. O destino pulsa ao receber os elementos.
+
+### Arrastar e soltar arquivos
+
+| Você solta… | O que acontece |
+| --- | --- |
+| Imagem, vídeo ou arquivo | Cria um nó de mídia com anexo local. |
+| Arquivo `.md` | Cria uma nota com título extraído do primeiro `#`. |
+| Arquivo `.excalidraw` | Cria um desenho editável no editor Excalidraw. |
+| JSON do EliasNote | Importa quadro, workspace ou fragmento de elementos. |
+| Arquivo sobre uma **nota** | Anexa ao armazenamento local, cria o nó de mídia ao lado e adiciona uma referência bidirecional. |
+| Arquivo sobre um **quadro aninhado** | Envia o arquivo diretamente para o quadro filho. |
 
 ## Elementos
 
-| Elemento | Recursos |
-| --- | --- |
-| Nota | Markdown com **edição ao vivo** (a marcação só aparece na linha ativa), barra de formatação, título, cores e correção ortográfica nativa no menu de contexto; blocos ``` de código ganham realce automático e o botão de expandir abre a nota em um editor modal |
-| Código | Bloco monoespaçado com realce (GDScript, C#, C/C++, shader GLSL/HLSL, Lua, Python, JS/TS, JSON, YAML, shell, XML), linguagem inferida pela extensão do título, cópia com um clique e edição inline |
-| Texto | Texto livre direto no canvas, sem cartão: duplo clique escreve, cresce com o conteúdo e aceita cores. Formatação por elemento com negrito, itálico, sublinhado, riscado, tamanho da fonte (10–96 px), família tipográfica (sans, serifa, mono) e alinhamento — pela barra flutuante ao selecionar ou pelo inspector |
-| Cartão | Título, descrição, etiqueta e cores |
-| Tarefa | Concluir, prioridade, prazo, Enter cria a próxima tarefa |
-| Checklist | Itens editáveis, progresso, adicionar/remover, concluir |
-| Imagem / Vídeo | Anexo local, legenda, preenchimento/conter, lightbox |
-| Arquivo | Nome, tipo, tamanho, download |
-| Link | Título, descrição, URL e abertura no navegador padrão |
-| Quadro | Subquadro real, estatísticas, prévia colorida e abertura em aba |
-| Coluna | Filhos arrastáveis, recolher, redimensionar, menu de criação rápida |
-| Painel | Fundo colorido independente, sempre atrás dos elementos; mover o painel move os elementos totalmente dentro dele |
-| Comentário | Autor local, resolução, respostas e painel dedicado |
-| Desenho | Editor nativo do app (SVG) por padrão; cenas Excalidraw antigas continuam editáveis no editor original, com exportação |
-| Desenho em nota | Vincule um desenho à nota (botão de caneta no cabeçalho da nota); as miniaturas aparecem dentro do cartão e abrem o editor correspondente |
+| Elemento | Melhor para | Recursos |
+| --- | --- | --- |
+| **Nota** | Texto estruturado, documentação e ideias longas | Markdown com edição ao vivo, barra de formatação, cor do texto, título, correção ortográfica nativa e modal de edição ampliado |
+| **Texto** | Rótulos, títulos e anotações soltas | Texto direto no canvas, sem cartão; cresce com o conteúdo; negrito, itálico, sublinhado, riscado, tamanho (8–96 px), fonte e alinhamento |
+| **Código** | Snippets de GDScript, C#, shader, JSON etc. | Realce sob demanda, linguagem automática pela extensão do título, cópia com um clique e edição inline |
+| **Cartão** | Ideias curtas e blocos de conteúdo | Título, descrição, etiqueta e cor |
+| **Tarefa** | Itens acionáveis com prazo | Concluir, prioridade, prazo e `Enter` para criar a próxima |
+| **Checklist** | Listas de verificação | Itens editáveis, progresso, adicionar/remover e concluir |
+| **Imagem / Vídeo** | Referências visuais | Anexo local, legenda, preenchimento/conter e lightbox |
+| **Arquivo** | Documentos e binários | Nome, tipo, tamanho, download e substituição do anexo |
+| **Link** | Referências externas | Título, descrição, URL e abertura no navegador padrão |
+| **Quadro** | Subquadros reais | Estatísticas, prévia colorida e abertura em aba |
+| **Coluna** | Organização vertical | Filhos arrastáveis, recolher, redimensionar e menu de criação rápida |
+| **Painel** | Contexto visual | Fundo colorido independente, sempre atrás; move os elementos totalmente contidos |
+| **Comentário** | Revisão local | Autor, resolução, respostas e painel dedicado |
+| **Desenho** | Diagramas e esboços | Motor nativo em SVG; cenas Excalidraw antigas continuam editáveis |
+| **Desenho vinculado** | Ilustrar uma nota | Botão de caneta no cabeçalho da nota; a miniatura aparece dentro do cartão e abre o editor correspondente |
 
-## Desenho nativo
+## Escrever e formatar
 
-- Editor em tela cheia aberto por duplo clique, botão do nó ou atalho `D`.
-- Ferramentas: selecionar, mover tela, caneta livre, linha, seta, retângulo, elipse, losango, texto e borracha.
-- Paleta de traço, preenchimento, espessura, traço tracejado e cor de fundo do quadro escolhida livremente com um seletor de cor; o estilo pode ser aplicado à seleção.
-- Seleção com clique/Shift+clique, arraste para mover, `Delete` para apagar e `Ctrl/Cmd+D` para duplicar; texto aceita múltiplas linhas (`Shift+Enter`).
-- Zoom e pan por roda/`Ctrl/Cmd + roda`, botões de zoom e “enquadrar”.
-- Histórico próprio (`Ctrl/Cmd+Z` e `Ctrl/Cmd+Shift+Z`) e salvamento automático no elemento do quadro.
-- Exportação em PNG, SVG e PDF; a prévia no canvas é vetorial (sem raster).
-- Desenhos Excalidraw antigos e arquivos `.excalidraw` importados continuam no editor Excalidraw; cada desenho guarda qual editor usar.
+### Notas
 
-## Edição de notas
+A nota é o elemento mais completo para texto. O conteúdo é Markdown puro, renderizado enquanto você escreve:
 
-- O markdown é renderizado enquanto você escreve: títulos, listas, tarefas clicáveis, negrito, itálico, riscado, código, links, citações, blocos cercados, cor do texto e correção ortográfica nativa pelo menu de contexto (clique direito).
-- Os caracteres de marcação (`###`, `**`, `- [ ]`, `` ` ``, `[texto](url)`) aparecem **somente na linha em que o cursor está**.
-- Barra inferior com negrito, itálico, riscado, sublinhado, sobrescrito, subscrito, código, tarefa, citação, título, lista, link e cor do texto.
-- O conteúdo permanece markdown puro; a leitura continua usando a mesma renderização sanitizada.
+- títulos, listas, listas numeradas, tarefas clicáveis, citações e linhas horizontais;
+- negrito, itálico, riscado, código inline e blocos cercados com realce;
+- links, imagens Markdown e cores de texto;
+- correção ortográfica nativa no menu de contexto (clique direito);
+- barra de formatação no rodapé do editor;
+- botão de expandir para editar em um modal grande.
 
-## Excalidraw
+Os marcadores (`###`, `**`, `- [ ]`, crases e colchetes de link) ficam visíveis **somente na linha em que o cursor está**. Nas demais, o texto aparece formatado. O conteúdo salvo continua sendo Markdown; a leitura usa a mesma renderização sanitizada.
 
-- Continua disponível para cenas criadas antes do editor nativo e para arquivos `.excalidraw` importados.
-- Editor em tela cheia aberto pelo desenho marcado como Excalidraw (menu do inspector/cartão).
-- Todas as ferramentas do Excalidraw: seleção, formas, linhas, setas, escrita manual, texto, imagem, borracha, moldura, laser, biblioteca e links.
-- Salvamento automático do cena (elementos, app state serializável e arquivos) com debounce.
-- Miniatura PNG gerada de forma adiada para manter o canvas leve.
-- Biblioteca de elementos persistida localmente e importável/exportável em `.excalidrawlib` pela própria biblioteca.
-- Exportação do desenho em PNG, SVG e PDF.
-- Importação de arquivos `.excalidraw` por arraste ou pelo diálogo de importação.
-- **Mesclagem de cenas** pelo menu **Cena**: colar do clipboard, importar um `.excalidraw` ou mesclar outro desenho do workspace (inclusive importado do Obsidian).
-- A mesclagem gera novos IDs, remapeia textos/containers, setas/bindings, grupos e imagens, e desloca a cena para não sobrepor o conteúdo existente.
+> **Cor do texto:** a barra de formatação grava `<span style="color: #hex">…</span>`. O sanitizador preserva apenas a declaração `color` em hexadecimal e remove qualquer outro CSS.
 
-## Quadros, workspaces e abas
+### Texto livre
 
-- Múltiplos workspaces com criação, renomeação e exclusão.
-- Árvore lateral com expansão, arraste para aninhar, mover para a raiz, renomear, duplicar e excluir.
-- Abas independentes por quadro, com fechamento por botão, clique do meio e `Ctrl/Cmd+W`.
-- Subquadros recursivos criados pela barra, pelo inspector, pela árvore ou pelo atalho.
+O nó de texto não tem cartão: o conteúdo fica direto sobre o canvas, como uma etiqueta. Dê duplo clique para escrever. O elemento cresce verticalmente com o texto, e a formatação vale para o elemento inteiro:
 
-## Busca e referências
+- `Mod+B`, `Mod+I`, `Mod+U`, `Mod+Shift+X` para negrito, itálico, sublinhado e riscado;
+- `Mod+=` / `Mod+-` para aumentar ou diminuir a fonte;
+- família tipográfica sans, serifa ou mono;
+- alinhamento à esquerda, centro ou direita;
+- cor do elemento pela paleta.
 
-- Busca global em todos os workspaces com pontuação por campo e filtros por tipo.
-- Resultados mostram trecho, tipo e caminho do quadro; Enter abre e centraliza o elemento.
-- Painel de tarefas (`Ctrl/Cmd+Shift+P`) reúne tarefas de todos os quadros e workspaces, com prazos, prioridade, agrupamento por urgência, busca e conclusão sem sair da lista.
-- Etiquetas editáveis no inspector com sugestões do quadro, chips removíveis e deduplicação; o filtro por etiqueta no canvas mantém colunas de contexto e não altera os dados.
-- Modo apresentação (`Ctrl/Cmd+Shift+F`) esconde sidebar, topbar, inspector e controles, enquadra o quadro e navega pela árvore do workspace com setas ou botões; é somente leitura e restaura abas/viewports ao sair.
-- Referências bidirecionais: adicione quadros ou elementos em `Refs`; backlinks listam quem aponta para o item atual.
+### Cartões e código
 
-## Produtividade
+- **Cartão:** título, descrição e etiqueta. Bom para uma ideia que ainda não merece uma nota.
+- **Código:** linguagem inferida pela extensão do título (`.gd`, `.cs`, `.cpp`, `.glsl`, `.py`, `.ts`, `.json`, `.yaml`, `.sh`, `.xml` etc.) ou escolhida no inspector. O realce é carregado sob demanda e limitado a 40.000 caracteres por bloco; acima disso o conteúdo é exibido como texto puro.
 
-- Undo/redo com agrupamento inteligente; `Ctrl/Cmd+Z` e `Ctrl/Cmd+Shift+Z` (ou `Ctrl+Y`).
-- Templates embutidos: brainstorm, projeto, kanban, ata de reunião, pesquisa, moodboard, semana, roteiro, retrospectiva e a categoria **Jogo** (GDD, design de nível, sistemas e mecânicas, sprint de jogo) com snippets de GDScript, JSON e shader.
-- Salvar o quadro atual como modelo reutilizável (payload serializável, persiste entre sessões).
-- Exportação PNG/PDF do quadro inteiro com enquadramento automático e restauração do zoom.
-- Exportação Markdown (colunas, tarefas, notas) e JSON (backup reimportável).
-- Importação de JSON de quadro/workspace/fragmento, Markdown, `.excalidraw` e anexos.
-- Importação de cofre Obsidian: hierarquia de pastas em quadros, notas com frontmatter/tags, wiki-links clicáveis com referências, anexos locais, `.canvas` (texto, links, arquivos, grupos e arestas) e `.excalidraw`.
-- Atualizações: o app consulta a última release do GitHub ao abrir (e a cada 6 h); quando existe versão mais nova, o botão **Atualizar** no topo direito baixa o instalador compatível com a plataforma e o abre automaticamente, sem passar pela página da release. Em **Configurações → Sobre** há a versão instalada, a verificação manual e o mesmo download.
+### Tarefas e checklists
 
-## Obsidian
+- **Tarefa:** clique no quadrado para concluir; `Enter` no título cria a próxima tarefa abaixo. Prioridade e prazo ficam no inspector e aparecem no cartão.
+- **Checklist:** itens individuais, progresso `concluídos/total`, adicionar pelo campo inferior e remover pelo ícone de lixeira.
+- **Painel de tarefas:** `Mod+Shift+P` reúne tarefas de todos os quadros e workspaces, agrupadas por atraso, hoje, próximos 7 dias e depois. É possível concluir sem sair da lista e abrir o elemento no canvas.
 
-O menu **Arquivo → Cofre do Obsidian** (ou **Importar → Importar cofre do Obsidian**) cria um workspace novo a partir de uma pasta de cofre, sem modificar o original. No desktop, usa o seletor nativo de pastas; tudo roda localmente e a importação inteira é uma única entrada de undo.
+## Mídia e links
 
-- Pastas viram quadros aninhados; notas viram notas Markdown posicionadas em grade.
-- `[[Nota]]`, `[[Nota|alias]]` e `[[Nota#Título]]` viram links internos clicáveis + referências bidirecionais.
-- `![[imagem]]`, links Markdown relativos e anexos são salvos localmente e viram nós de mídia referenciados.
-- `.canvas` vira um subquadro com nós e conectores; grupos viram colunas.
-- `.excalidraw` vira desenho editável.
-- Limitações: plugins/temas/Dataview não são executados, transclusões viram links, grupos reorganizam os itens. Detalhes em [docs/OBSIDIAN.md](docs/OBSIDIAN.md).
+- Imagens, vídeos e arquivos são copiados para o armazenamento local; o nó guarda o `attachmentId`, não o caminho original.
+- Imagens têm legenda, ajuste **cover/contain** e lightbox; vídeos usam o player nativo do WebView.
+- Arquivos mostram nome, tipo e tamanho, com download e substituição.
+- Links abrem no navegador padrão; o endereço é normalizado (por exemplo, `exemplo.com` vira `https://…`).
+- A nota pode exibir miniaturas de até quatro mídias vinculadas, incluindo desenhos nativos.
 
-## Dados e configurações
+## Desenho
 
-- Visual inspirado no Milanote: canvas cinza neutro, cartões brancos, notas coloridas sem cabeçalho, quadros em tiles coloridos, colunas transparentes, conectores finos com rótulos escuros e cantos retos em toda a interface.
-- Painel lateral direito (inspector) redimensionável por arraste na borda, com largura salva entre sessões, duplo clique para restaurar e encolhimento automático em janelas estreitas.
-- Autosave incremental com indicador de status, armazenamento identificado (SQLite/IndexedDB).
-- Backups automáticos por intervalo configurável e manuais, com retenção e restauração.
-- Tema claro/escuro/sistema, cor de destaque, textura do canvas, densidade, escala de UI, sombra dos elementos, minimapa e rótulos de conectores.
-- Atalhos totalmente remapeáveis com detecção de conflitos e restauração dos padrões.
-- Anexos locais, armazenamento por dispositivo, nenhum upload.
+### Motor nativo
+
+O editor de desenho do EliasNote é próprio, em SVG, e abre em tela cheia:
+
+- **Ferramentas:** selecionar, mover tela, caneta livre, linha, seta, retângulo, elipse, losango, texto e borracha.
+- **Estilo:** cor do traço, preenchimento, espessura, tracejado e opacidade; aplicar à seleção.
+- **Seleção:** clique ou `Shift+clique`, arraste para mover, `Delete` para apagar, `Mod+D` para duplicar.
+- **Texto:** clique com a ferramenta texto, digite e confirme; `Shift+Enter` cria uma nova linha.
+- **Navegação:** roda rola a tela, `Mod+roda` dá zoom no ponteiro, botões e `1`/`?` enquadram o desenho.
+- **Histórico:** `Mod+Z` e `Mod+Shift+Z` (ou `Ctrl+Y`), com até 80 estados.
+- **Salvamento:** automático com debounce de 700 ms e gravação ao fechar.
+- **Exportação:** PNG, SVG e PDF.
+- **Prévia:** o canvas mostra um SVG vetorial, sem raster.
+
+### Excalidraw e cenas antigas
+
+Cenas criadas antes do motor nativo e arquivos `.excalidraw` importados continuam no editor Excalidraw:
+
+- todas as ferramentas do Excalidraw, biblioteca local e links;
+- salvamento automático da cena (elementos, app state e arquivos);
+- miniatura PNG gerada de forma adiada para manter o canvas leve;
+- exportação PNG, SVG e PDF;
+- mesclagem de cenas pelo menu **Cena** (clipboard, arquivo `.excalidraw` ou outro desenho do workspace), com remapeamento de IDs, bindings, grupos e imagens;
+- cada desenho guarda em `drawingEngine` qual editor deve ser usado. O editor nativo oferece **Abrir no Excalidraw** para converter o elemento.
+
+### Desenho vinculado à nota
+
+Com uma nota selecionada, clique no ícone de caneta no cabeçalho. O app cria um desenho ao lado, adiciona a referência e abre o editor. A miniatura fica dentro da nota e abre o editor correspondente.
+
+## Conectar, referenciar e comentar
+
+### Conectores
+
+- Ferramenta conector (`R`): clique em um elemento e arraste até outro.
+- Tipos: curva, reta ou cotovelo.
+- Opções: rótulo, cor, tracejado e setas nas duas pontas.
+- A geometria é recalculada no render; mover os elementos reposiciona a seta.
+
+### Referências e backlinks
+
+- A aba **Refs** do inspector adiciona referências a quadros ou elementos.
+- O formato é `node:<id>` ou `board:<id>`.
+- Backlinks são derivados por varredura: mostram quem aponta para o item atual, sem índice persistido.
+- Links internos importados do Obsidian usam o mesmo mecanismo.
+
+### Etiquetas
+
+- Etiquetas por elemento, com sugestões das etiquetas já usadas no quadro.
+- Normalização sem `#`, sem espaços duplicados e com limite de 40 caracteres; comparação sem diferenciar maiúsculas.
+- O filtro por etiqueta no canvas é uma visão temporária: mantém as colunas de contexto e não altera os dados.
+
+### Comentários
+
+- Comentário local com autor (configurável em **Configurações → Geral**), conteúdo e status de resolução.
+- Respostas encadeadas no painel do inspector.
+- Pensado para revisão pessoal ou handoff; não há colaboração em rede.
+
+## Encontrar, filtrar e apresentar
+
+- **Busca global (`Mod+K`):** pesquisa títulos, notas, tarefas, checklists, links, comentários, etiquetas e quadros em todos os workspaces. Os resultados mostram trecho, tipo e caminho; `Enter` abre e centraliza o elemento.
+- **Filtro por etiqueta:** no topo do canvas, escolha uma etiqueta para isolar o contexto.
+- **Painel de tarefas (`Mod+Shift+P`):** visão global com prazos, prioridade, agrupamento e conclusão.
+- **Modo apresentação (`Mod+Shift+F`):** esconde sidebar, topbar, inspector e controles, enquadra o quadro e navega pela árvore do workspace com `←`/`→` ou `PageUp`/`PageDown`. É somente leitura e restaura abas/viewports ao sair com `Esc`.
+
+## Exportar, importar e migrar
+
+| Formato | O que gera | Quando usar |
+| --- | --- | --- |
+| **PNG** | Imagem do quadro inteiro, em 1x/2x/3x, com ou sem fundo | Compartilhar ou colar em documentação |
+| **PDF** | Documento de página única | Imprimir ou arquivar |
+| **Markdown** | Texto estruturado com colunas, tarefas e notas | Levar conteúdo para outro editor |
+| **JSON** | Backup completo e reimportável do quadro | Arquivar ou transferir entre instalações |
+| **SVG** | Vetor de um desenho nativo ou Excalidraw | Editar em ferramenta vetorial |
+| **`.excalidraw`** | Cena editável | Intercâmbio com o Excalidraw |
+
+- **Importação:** JSON de quadro/workspace/fragmento, Markdown, `.excalidraw` e anexos individuais.
+- **Cofre Obsidian:** cria um workspace novo com pastas, notas, canvas, desenhos, anexos e links; veja [Importar do Obsidian](OBSIDIAN.md).
+- **Exportar workspace:** disponível em **Configurações → Dados** para um JSON com todos os quadros do workspace.
+- **Exportar desenho:** no editor nativo ou no inspector, conforme o motor do desenho.
+
+## Aparência e experiência
+
+- Tema claro, escuro ou sistema.
+- Seis cores de destaque.
+- Textura do canvas: pontos, grade ou lisa.
+- Densidade confortável ou compacta.
+- Escala da interface.
+- Sombras dos elementos, minimapa e rótulos de conectores.
+- Inspector redimensionável (largura lembrada) e recolhível.
+- Atalhos totalmente remapeáveis, com detecção de conflito e restauração dos padrões.
+
+## Dados, backups e atualizações
+
+- **Autosave incremental:** grava apenas os quadros alterados, com debounce configurável (padrão 700 ms).
+- **Armazenamento:** SQLite no desktop e IndexedDB no navegador; o rodapé da sidebar mostra qual está ativo.
+- **Backups:** automáticos por intervalo (desativado, 10, 20, 30 ou 60 min) e manuais; retenção configurável; restauração pelo painel **Backups**.
+- **Atualizações:** o app consulta a última release estável ao abrir e a cada 6 horas. O botão **Atualizar** baixa o instalador da plataforma e o abre; **Configurações → Sobre** tem a verificação manual e a versão instalada.
+- **Privacidade:** nenhum quadro, anexo ou comentário é enviado a servidores. As únicas chamadas de rede são a API de releases do GitHub, o download do instalador e links externos abertos por você.
 
 ## Limites conhecidos
 
-- Não há autenticação, colaboração, servidor ou sincronização (por design).
-- Links abrem no navegador padrão; o conteúdo do app permanece offline.
-- O editor Excalidraw carrega sob demanda (~4,6 MB comprimido) na primeira abertura; o editor nativo não carrega essa biblioteca.
-- A exportação de imagem captura a área enquadrada do canvas; para quadros muito grandes use escala 2x/3x.
+- Não há conta, colaboração em tempo real, servidor ou sincronização entre dispositivos.
 - O histórico de undo/redo é por sessão e não é persistido.
+- O editor Excalidraw carrega sob demanda (~4,6 MB comprimido) na primeira abertura; o editor nativo não carrega essa biblioteca.
+- A exportação de imagem captura a área enquadrada; quadros muito grandes podem exigir escala 2x/3x.
+- O filtro por etiqueta é uma visão temporária, não uma alteração nos dados.
+- A importação do Obsidian não executa plugins, temas, Dataview ou transclusões; veja as limitações em [OBSIDIAN.md](OBSIDIAN.md).
+- Arquivos de texto acima de 8 MB e cofres acima de 20.000 arquivos têm tratamento limitado na importação.
+- Atualizações e instaladores não são assinados digitalmente; o sistema operacional pode exibir avisos.
+
+## Ver também
+
+- [Primeiros passos](GETTING-STARTED.md) — instalação e primeiro quadro.
+- [Atalhos](SHORTCUTS.md) — referência de teclas.
+- [Importar do Obsidian](OBSIDIAN.md) — migração de cofres.
+- [Dados e privacidade](DATA-AND-PRIVACY.md) — armazenamento, backups e exportação.
+- [Solução de problemas](TROUBLESHOOTING.md) — erros comuns.

@@ -1,11 +1,19 @@
 import type { DocId, DocPageContent } from "@/landing/i18n/types";
 
-export const enDocsExtra: Pick<Record<DocId, DocPageContent>, "arquitetura" | "desenvolvimento" | "release"> = {
+export const enDocsExtra: Pick<
+  Record<DocId, DocPageContent>,
+  | "primeiros-passos"
+  | "dados-privacidade"
+  | "solucao-problemas"
+  | "arquitetura"
+  | "desenvolvimento"
+  | "release"
+> = {
   arquitetura: {
     title: "Architecture",
     shortTitle: "Architecture",
     summary:
-      "How the app is put together: layers with one-way dependencies, the domain model, the store with history, canvas rendering, persistence and the Tauri backend.",
+      "How the app is put together: layers, the domain (including panels and native drawing), the store, canvas rendering, persistence and the Tauri backend.",
     sections: [
       {
         id: "visao-geral",
@@ -41,6 +49,7 @@ components/ui → primitivas visuais`,
               "`CanvasNode` is a typed record with a `type` discriminant and type-specific optional fields (`content`, `items`, `attachmentId`, `scene`, `references`, etc.). This choice keeps updates and migrations simple; the factories guarantee the required fields per type.",
               "Columns do not hold children in a DOM tree: children have `parentId = column.id` and positions recalculated by `layoutColumnNodes`. The canvas renders every node as a sibling element, which simplifies culling, selection and z-order.",
               "`Connector` references elements (`nodeId`) or free points. The geometry (`anchorPoint`, `connectorGeometry`) is recalculated at render time, so moving an element repositions the arrow automatically.",
+              "Panels are an independent node type (`panel`), with no children and rendered before everything else; moving a panel moves only the nodes fully inside it.",
               "References use the `node:<id>` / `board:<id>` format. Backlinks are derived by scanning (no persisted index), with linear cost per query.",
             ],
           },
@@ -96,7 +105,7 @@ components/ui → primitivas visuais`,
               "`renderOrder` sorts by `z` and inserts children right after the column, avoiding fractional `z-index`.",
               "`visibleNodes` culls by intersection with the viewport plus a margin. With 5,000 elements, only a few dozen are mounted (dedicated test).",
               "`CanvasNodeView` is memoized and only receives `node`, `zoom` and flags; drag/resize use global listeners with a transaction, with no extra re-render per frame beyond what is needed.",
-              "Drawing nodes do not mount Excalidraw: they use the PNG thumbnail stored in the scene; the full editor is loaded on demand (`React.lazy`).",
+              "Native drawings use an SVG preview; Excalidraw scenes use a PNG thumbnail. The full editors load on demand.",
               "File drops are routed by target: notes create attachments and references; nested boards use `addNode` with `boardId` and receive the elements in the child board.",
               "The Excalidraw editor exposes the `Scene` menu, which uses `mergeExcalidrawScenes` to remap elements, bindings, groups and files before `updateScene`/`addFiles`.",
             ],
@@ -196,7 +205,7 @@ components/ui → primitivas visuais`,
     title: "Development",
     shortTitle: "Development",
     summary:
-      "Requirements, commands, the install wizard, the test environment, Rust backend verification and troubleshooting of the local environment.",
+      "Local environment, commands, tests, Rust backend, the installation wizard and conventions for evolving the app.",
     sections: [
       {
         id: "requisitos",
@@ -344,7 +353,7 @@ git push origin main --follow-tags`,
         blocks: [
           {
             kind: "text",
-            text: "The backend was verified in this environment with Rust 1.100 (MSVC):",
+            text: "The backend was verified in this environment with Rust 1.77.2+ (MSVC):",
           },
           {
             kind: "code",
@@ -425,7 +434,7 @@ target-dir = "F:/cargo-target/eliasnote"`,
     title: "Release",
     shortTitle: "Release",
     summary:
-      "The path of a version: the GitHub Actions workflow, the platform matrix, the customized Windows installer, the visual wizard and common problems.",
+      "The complete path of a version: one command, workflow, platform matrix, installers and updater.",
     sections: [
       {
         id: "pre-requisitos",
@@ -448,10 +457,9 @@ target-dir = "F:/cargo-target/eliasnote"`,
           {
             kind: "code",
             title: "terminal",
-            code: `npm run version:set 0.2.0          # sincroniza package.json, tauri.conf.json e Cargo.toml
-git commit -am "chore: release v0.2.0"
-git tag v0.2.0
-git push origin main --follow-tags`,
+            code: `npm run release -- "feat: descrição da mudança"
+npm run release -- "feat: recurso novo" --minor
+npm run release -- --dry-run`,
           },
           {
             kind: "text",
@@ -649,6 +657,315 @@ npm run setup:dev       # só a interface, com npm run dev em outro terminal`,
               "**macOS “app is damaged”:** unsigned build; allow it with `xattr -dr com.apple.quarantine /Applications/EliasNote.app` or sign/notarize with a certificate.",
               "**You do not want to publish:** run the workflow on a fork/branch or temporarily remove the `push.tags` trigger.",
             ],
+          },
+        ],
+      },
+    ],
+  },
+  "primeiros-passos": {
+    title: "Getting started",
+    shortTitle: "Getting started",
+    summary:
+      "From installation to the first board: requirements, installers, a tour of the interface, essential shortcuts and where your data lives.",
+    sections: [
+      {
+        id: "antes-de-instalar",
+        title: "Before installing",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "The app is **local-first**: it works offline, asks for no account and stores everything on your device.",
+              "Windows needs WebView2; macOS uses the system WebView and Linux needs WebKitGTK 4.1.",
+              "The installers are not signed: Windows may show SmartScreen and macOS may ask for confirmation.",
+            ],
+          },
+          {
+            kind: "table",
+            columns: ["Platform", "Installer", "Note"],
+            rows: [
+              [
+                "Windows 10/11",
+                "`.exe` wizard or `.msi`",
+                "The `.exe` installs per user in `%LOCALAPPDATA%\\EliasNote`, without UAC",
+              ],
+              ["macOS", "Universal `.dmg`", "Intel and Apple Silicon"],
+              ["Linux", "`.AppImage`, `.deb` or `.rpm`", "WebKitGTK 4.1"],
+            ],
+          },
+        ],
+      },
+      {
+        id: "instalar",
+        title: "Install",
+        blocks: [
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Download the installer from the latest GitHub release.",
+              "On Windows, prefer the visual wizard; the `.msi` is for silent installation.",
+              "On macOS, drag the app into Applications; if Gatekeeper blocks it, allow it in Privacy & Security.",
+              "On Linux, make the AppImage executable or install the `.deb`/`.rpm`.",
+            ],
+          },
+          {
+            kind: "note",
+            text: "If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/EliasNote.app`.",
+          },
+        ],
+      },
+      {
+        id: "primeiro-quadro",
+        title: "Your first board",
+        blocks: [
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Create a board with `Mod+Shift+N` or the **+** button in the sidebar.",
+              "Press `N` to create a note and write in Markdown; formatting appears as you type.",
+              "Create a column with `Mod+Shift+K` and drag the note into it.",
+              "Use `T` for tasks and `L` for checklists; the task panel (`Mod+Shift+P`) gathers everything.",
+              "Add a colored panel as a background and connect elements with the `R` tool.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "atalhos-essenciais",
+        title: "Essential shortcuts",
+        blocks: [
+          {
+            kind: "shortcuts",
+            items: [
+              { action: "Global search", keys: [["Mod", "K"]] },
+              { action: "New board", keys: [["Mod", "Shift", "N"]] },
+              { action: "New note", keys: [["N"]] },
+              { action: "New column", keys: [["Mod", "Shift", "K"]] },
+              { action: "Save now", keys: [["Mod", "S"]] },
+              { action: "Frame the board", keys: [["Shift", "1"]] },
+            ],
+          },
+          {
+            kind: "text",
+            text: "The complete list, including the drawing editor, is on the **Shortcuts** page.",
+          },
+        ],
+      },
+      {
+        id: "proximos-passos",
+        title: "Next steps",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "See every element and flow in **Features**.",
+              "Bring an Obsidian vault in **Import an Obsidian vault**.",
+              "Understand autosave, backups and privacy in **Data and privacy**.",
+            ],
+          },
+          {
+            kind: "note",
+            text: "The full documentation also lives in the repository under `docs/`; the site summarizes the same guides.",
+          },
+        ],
+      },
+    ],
+  },
+  "dados-privacidade": {
+    title: "Data and privacy",
+    shortTitle: "Data and privacy",
+    summary:
+      "Where boards and attachments live, how autosave and backups work, what leaves your machine and how to remove your data.",
+    sections: [
+      {
+        id: "onde-ficam",
+        title: "Where the data lives",
+        blocks: [
+          {
+            kind: "text",
+            text: "EliasNote is local-first: boards, attachments, settings and backups stay on your device. There is no account, sync server or telemetry.",
+          },
+          {
+            kind: "table",
+            columns: ["Platform", "Data folder"],
+            rows: [
+              ["Windows", "`%APPDATA%\\com.eliasnote.desktop\\`"],
+              ["macOS", "`~/Library/Application Support/com.eliasnote.desktop/`"],
+              ["Linux", "`~/.local/share/com.eliasnote.desktop/`"],
+              ["Browser", "IndexedDB `eliasnote`"],
+            ],
+          },
+          {
+            kind: "list",
+            items: [
+              "SQLite stores documents, settings and snapshots; attachment bytes live in `attachments/`.",
+              "In the browser, the object stores are `documents`, `attachments` and `backups`.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "autosave-e-backups",
+        title: "Autosave and backups",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "Autosave writes only the boards that changed, with a 700 ms debounce by default.",
+              "Manual backups live in **Backups** (`Mod+Shift+B`); automatic ones use a configurable interval and retention.",
+              "Restoring replaces the current state and clears history: there is no automatic undo.",
+              "To move everything to another machine, close the app and copy the whole data folder.",
+            ],
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "Snapshots and JSON exports do not include attachment bytes. Keep the `attachments/` folder with the backup.",
+          },
+        ],
+      },
+      {
+        id: "privacidade-e-rede",
+        title: "Privacy and network",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "No board, attachment or comment is sent to a server.",
+              "The app checks the GitHub releases API on startup and every 6 hours.",
+              "External links open only when you click them; the Obsidian import is fully local.",
+            ],
+          },
+          {
+            kind: "table",
+            columns: ["Call", "When it happens"],
+            rows: [
+              ["GitHub releases API", "On startup and every 6 hours"],
+              ["Installer download", "When you click **Update**"],
+              ["External link", "When you open a link on the canvas"],
+            ],
+          },
+        ],
+      },
+      {
+        id: "apagar-e-recuperar",
+        title: "Removing and recovering",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "Close the app before copying, moving or deleting the data folder.",
+              "The Windows uninstaller keeps `%APPDATA%` by default, with an explicit option to delete the data.",
+              "In the browser, clear the site data; there is no universal “delete everything” button.",
+            ],
+          },
+          {
+            kind: "text",
+            text: "For save, restore or missing-attachment failures, see **Troubleshooting**.",
+          },
+        ],
+      },
+    ],
+  },
+  "solucao-problemas": {
+    title: "Troubleshooting",
+    shortTitle: "Troubleshooting",
+    summary:
+      "Symptoms and fixes by area: installation, canvas, notes, import, data, updates and diagnostics.",
+    sections: [
+      {
+        id: "instalacao-e-abertura",
+        title: "Installation and startup",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**The installer does not open on Windows:** download it again and confirm **More info → Run anyway**.",
+              "**Blank app:** install/repair WebView2 and check the console in development.",
+              "**macOS says the app is damaged:** remove the quarantine with `xattr -dr com.apple.quarantine`.",
+              "**Linux does not start:** run `chmod +x` on the AppImage and install the WebKitGTK dependencies.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "canvas-e-notas",
+        title: "Canvas and notes",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**Single-letter shortcuts do not work:** focus is in a text field; click the canvas or press `Esc`.",
+              "**The panel does not move elements:** this is intentional; only elements fully inside it move.",
+              "**Spellcheck does not appear:** right-click inside the note text, not on the card.",
+              "**Markup does not hide:** it stays visible on the active line and is hidden elsewhere.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "importacao-e-exportacao",
+        title: "Import and export",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**Nothing was found in the vault:** select the root that contains the `.md` files.",
+              "**Images are missing:** use `![[...]]` or valid relative paths; enable unreferenced attachments.",
+              "**JSON imports without images:** JSON does not embed attachments; import the files again.",
+              "**Blank PNG:** frame the board and try again at 2x scale.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "dados-e-backups",
+        title: "Data and backups",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**Save failed:** check disk space, permissions and whether another instance is open.",
+              "**A backup does not restore attachments:** keep the `attachments/` folder with the backup.",
+              "**Restoring replaced the state:** history is cleared; choose an earlier snapshot.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "atualizacao-e-release",
+        title: "Updates and release",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**The Update button does not appear:** the version is current or the GitHub API is unavailable.",
+              "**Download fails:** check `curl`, the GitHub connection and disk space.",
+              "**Release is missing an installer:** check the `build` job and use **Re-run failed jobs**.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "diagnostico",
+        title: "Diagnostics",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "Check the sidebar footer for the storage type and autosave status.",
+              "Open the WebView console in development for CSP or `invoke` command errors.",
+              "Include the system, version, steps and error message when opening an issue.",
+            ],
+          },
+          {
+            kind: "code",
+            title: "terminal",
+            code: `npm run typecheck
+npm test
+npm run build`,
           },
         ],
       },

@@ -147,7 +147,7 @@ export function BackupsDialog() {
         open={Boolean(restoreId)}
         onOpenChange={(value) => (value ? undefined : setRestoreId(null))}
         title="Restaurar este backup?"
-        description="O estado atual será substituído pelo snapshot. Um backup do estado atual não é criado automaticamente — você pode desfazer a restauração pelo histórico se ainda estiver na sessão."
+        description="O estado atual será substituído pelo snapshot. A restauração limpa o histórico e não cria um backup automático do estado atual — crie um backup antes se precisar voltar."
         confirmLabel="Restaurar"
         onConfirm={() => void restore()}
       />

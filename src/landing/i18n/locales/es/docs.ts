@@ -6,7 +6,7 @@ export const esDocs: DocsContent = {
     eyebrow: "Documentación",
     title: "Toda la documentación, dentro del sitio.",
     description:
-      "Seis páginas que cubren el producto, los atajos, la importación de Obsidian, la arquitectura, el entorno de desarrollo y la publicación de versiones — con el mismo aspecto de la app.",
+      "Nueve páginas que cubren primeros pasos, funciones, atajos, Obsidian, datos y privacidad, solución de problemas, arquitectura, desarrollo y release — con el mismo aspecto de la app.",
     searchLabel: "Filtrar páginas de la documentación",
     searchPlaceholder: "Filtrar por tema o término técnico",
     count: "{count} de {total} páginas",
@@ -27,20 +27,20 @@ export const esDocs: DocsContent = {
       {
         title: "Voy a usar la app",
         description:
-          "Entiende el producto, los elementos y las combinaciones de teclado antes del primer tablero.",
-        pages: ["funcionalidades", "atalhos"],
+          "Instálala, entiende los elementos y aprende las combinaciones de teclado antes del primer tablero.",
+        pages: ["primeiros-passos", "funcionalidades", "atalhos"],
       },
       {
-        title: "Voy a traer mi Obsidian",
+        title: "Voy a importar y proteger mis datos",
         description:
-          "Mira qué se convierte, cómo la jerarquía se transforma en tableros y qué límites existen.",
-        pages: ["obsidian", "funcionalidades"],
+          "Trae tu cofre de Obsidian, entiende las copias y la privacidad y sabe dónde buscar cuando algo falla.",
+        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "Voy a contribuir o publicar",
         description:
-          "Entorno local, pruebas, backend de Rust, arquitectura y el camino de una nueva versión.",
-        pages: ["desenvolvimento", "arquitetura", "release"],
+          "Arquitectura, entorno local, pruebas, backend de Rust y el camino de una nueva versión.",
+        pages: ["arquitetura", "desenvolvimento", "release"],
       },
     ],
   },
@@ -65,7 +65,7 @@ export const esDocs: DocsContent = {
       title: "Funciones",
       shortTitle: "Funciones",
       summary:
-        "El inventario completo de lo que ya está listo: canvas, elementos, Excalidraw, organización, búsqueda, productividad y límites declarados.",
+        "El inventario completo de lo que ya está listo: canvas, elementos, dibujo nativo, notas con vista previa en vivo, organización, búsqueda, productividad y límites declarados.",
       sections: [
         {
           id: "canvas-e-organizacao",
@@ -101,7 +101,7 @@ export const esDocs: DocsContent = {
               columns: ["Elemento", "Recursos"],
               caption: "Tipos de nodo de EliasNote y qué ofrece cada uno",
               rows: [
-                ["Nota", "Markdown con barra de formato, vista previa, recuento de palabras, título y colores; el botón de expandir abre la nota en un editor grande"],
+                ["Nota", "Markdown con edición en vivo, barra de formato, color del texto, título y corrección ortográfica nativa; el botón de expandir abre la nota en un editor grande"],
                 ["Texto", "Texto libre directamente en el canvas, sin tarjeta: doble clic escribe, crece con el contenido y acepta colores"],
                 ["Tarjeta", "Título, descripción, etiqueta y colores"],
                 ["Tarea", "Completar, prioridad, fecha límite, Enter crea la siguiente tarea"],
@@ -113,7 +113,7 @@ export const esDocs: DocsContent = {
                 ["Columna", "Hijos arrastrables, plegar, redimensionar, menú de creación rápida"],
                 ["Panel", "Fondo de color independiente, siempre detrás de los elementos; mover el panel mueve solo los elementos totalmente dentro"],
                 ["Comentario", "Autor local, resolución, respuestas y panel dedicado"],
-                ["Dibujo", "Excalidraw completo, miniatura, biblioteca de elementos, exportación"],
+                ["Dibujo", "Editor nativo en SVG por defecto, con vista previa vectorial y exportación PNG/SVG/PDF; las escenas Excalidraw antiguas siguen siendo editables"],
                 [
                   "Dibujo en nota",
                   "Vincula un dibujo a la nota (botón de lápiz en la cabecera de la nota); las miniaturas aparecen dentro de la tarjeta y abren el editor",
@@ -123,22 +123,22 @@ export const esDocs: DocsContent = {
           ],
         },
         {
-          id: "excalidraw",
-          title: "Excalidraw",
+          id: "desenho",
+          title: "Dibujo",
           hint: "features/drawing",
           blocks: [
             {
               kind: "list",
               items: [
-                "Editor a pantalla completa abierto con doble clic, el botón del nodo o el atajo `D`.",
-                "Todas las herramientas de Excalidraw: selección, formas, líneas, flechas, escritura a mano, texto, imagen, borrador, marco, láser, biblioteca y enlaces.",
-                "Guardado automático de la escena (elementos, app state serializable y archivos) con debounce.",
-                "Miniatura PNG generada de forma diferida para mantener ligero el canvas.",
-                "Biblioteca de elementos persistida localmente e importable/exportable en `.excalidrawlib` desde la propia biblioteca.",
-                "Exportación del dibujo en PNG, SVG y PDF.",
-                "Importación de archivos `.excalidraw` por arrastre o desde el diálogo de importación.",
-                "**Fusión de escenas** desde el menú **Escena**: pegar del portapapeles, importar un `.excalidraw` o fusionar otro dibujo del workspace (incluido uno importado de Obsidian).",
-                "La fusión genera nuevos IDs, remapea textos y contenedores, flechas y bindings, grupos e imágenes, y desplaza la escena para no solaparse con el contenido existente.",
+                "El editor nativo se abre a pantalla completa con doble clic, el botón del nodo o el atajo `D`.",
+                "Herramientas: seleccionar, mano, lápiz, línea, flecha, rectángulo, elipse, rombo, texto y borrador.",
+                "Estilo: color del trazo, relleno, grosor, línea discontinua y color de fondo; aplícalo a la selección.",
+                "Selección con clic/Shift+clic, arrastre para mover, `Delete` para borrar y `Mod+D` para duplicar; `Shift+Enter` añade una línea en el texto.",
+                "Zoom/pan con la rueda, `Mod+rueda`, botones y `1`/`?` para encuadrar; historial propio con `Mod+Z`/`Mod+Shift+Z`.",
+                "Guardado automático con debounce y vista previa vectorial en el canvas; exportación a PNG, SVG y PDF.",
+                "Las escenas Excalidraw antiguas y los archivos `.excalidraw` importados siguen en el editor Excalidraw, con biblioteca local y exportación.",
+                "**Fusión de escenas** desde el menú **Escena**: portapapeles, un archivo `.excalidraw` u otro dibujo del workspace, remapeando IDs, bindings, grupos e imágenes.",
+                "Cada dibujo guarda `drawingEngine` para elegir el editor; el editor nativo ofrece **Abrir en Excalidraw**.",
               ],
             },
           ],
@@ -261,7 +261,7 @@ export const esDocs: DocsContent = {
       title: "Atajos",
       shortTitle: "Atajos",
       summary:
-        "Todos los atajos de la app, separados por navegación, creación, canvas y archivo. Cada combinación se puede reasignar en Ajustes → Atajos.",
+        "Todos los atajos por contexto — navegación, creación, canvas, dibujo nativo y archivo — con notas sobre la reasignación.",
       sections: [
         {
           id: "navegacao",
@@ -297,7 +297,7 @@ export const esDocs: DocsContent = {
                 { action: "Nuevo checklist", keys: [["L"]] },
                 { action: "Nueva columna", keys: [["Mod", "Shift", "K"]] },
                 { action: "Nuevo tablero", keys: [["Mod", "Shift", "N"]] },
-                { action: "Nuevo dibujo Excalidraw", keys: [["D"]] },
+                { action: "Nuevo dibujo", keys: [["D"]] },
                 { action: "Nuevo comentario", keys: [["M"]] },
                 { action: "Nuevo subtablero en el árbol", keys: [["Menú del tablero", "Nuevo subtablero"]] },
               ],
@@ -331,6 +331,31 @@ export const esDocs: DocsContent = {
           ],
         },
         {
+          id: "desenho-nativo",
+          title: "Editor de dibujo nativo",
+          blocks: [
+            {
+              kind: "shortcuts",
+              items: [
+                { action: "Seleccionar", keys: [["V"]] },
+                { action: "Mano", keys: [["H"]] },
+                { action: "Lápiz", keys: [["P"]] },
+                { action: "Línea", keys: [["L"]] },
+                { action: "Flecha", keys: [["A"]] },
+                { action: "Rectángulo", keys: [["R"]] },
+                { action: "Elipse", keys: [["O"]] },
+                { action: "Rombo", keys: [["D"]] },
+                { action: "Texto", keys: [["T"]] },
+                { action: "Borrador", keys: [["E"]] },
+              ],
+            },
+            {
+              kind: "note",
+              text: "`Delete` borra la selección, `Mod+D` duplica, `Mod+Z`/`Mod+Shift+Z` deshacen y rehacen, y `1` o `?` encuadran el dibujo. `Shift+Enter` añade una línea en el texto.",
+            },
+          ],
+        },
+        {
           id: "arquivo",
           title: "Archivo",
           blocks: [
@@ -352,7 +377,7 @@ export const esDocs: DocsContent = {
           blocks: [
             {
               kind: "text",
-              text: "`Mod` representa `Ctrl` en Windows/Linux y `⌘` en macOS. Todos los atajos se pueden reasignar en **Ajustes → Atajos**, con detección de conflictos y restauración de los valores por defecto.",
+              text: "`Mod` representa `Ctrl` en Windows/Linux y `⌘` en macOS. Los atajos globales se pueden reasignar en **Ajustes → Atajos**, con detección de conflictos y restauración de los valores por defecto; los atajos internos del editor de dibujo y de Excalidraw son fijos.",
             },
             {
               kind: "list",
@@ -483,7 +508,7 @@ export const esDocs: DocsContent = {
             {
               kind: "list",
               items: [
-                "La carpeta se lee con el selector local del sistema (`webkitdirectory`); nada se envía a la red.",
+                "La carpeta se lee con el selector nativo del sistema en escritorio (o `webkitdirectory` en el navegador); nada se envía a la red.",
                 "Los adjuntos se copian al almacenamiento local de EliasNote (SQLite/IndexedDB), manteniendo el cofre intacto.",
                 "Los enlaces internos se abren dentro de la app; los enlaces externos (`http`, `mailto`) se abren en el navegador predeterminado.",
               ],

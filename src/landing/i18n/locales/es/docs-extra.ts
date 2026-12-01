@@ -1,11 +1,19 @@
 import type { DocId, DocPageContent } from "@/landing/i18n/types";
 
-export const esDocsExtra: Pick<Record<DocId, DocPageContent>, "arquitetura" | "desenvolvimento" | "release"> = {
+export const esDocsExtra: Pick<
+  Record<DocId, DocPageContent>,
+  | "primeiros-passos"
+  | "dados-privacidade"
+  | "solucao-problemas"
+  | "arquitetura"
+  | "desenvolvimento"
+  | "release"
+> = {
   arquitetura: {
     title: "Arquitectura",
     shortTitle: "Arquitectura",
     summary:
-      "Cómo está montada la app: capas con dependencia unidireccional, modelo de dominio, store con historial, renderizado del canvas, persistencia y backend Tauri.",
+      "Cómo está montada la app: capas, dominio (incluidos paneles y dibujo nativo), store, renderizado del canvas, persistencia y backend Tauri.",
     sections: [
       {
         id: "visao-geral",
@@ -41,6 +49,7 @@ components/ui → primitivas visuais`,
               "`CanvasNode` es un registro tipado con un discriminante `type` y campos opcionales específicos (`content`, `items`, `attachmentId`, `scene`, `references`, etc.). Esta elección mantiene simples las actualizaciones y las migraciones; las factorías garantizan los campos obligatorios de cada tipo.",
               "Las columnas no contienen hijos en un árbol DOM: los hijos tienen `parentId = column.id` y posiciones recalculadas por `layoutColumnNodes`. El canvas renderiza todos los nodos como elementos hermanos, lo que simplifica el culling, la selección y el z-order.",
               "`Connector` referencia elementos (`nodeId`) o puntos libres. La geometría (`anchorPoint`, `connectorGeometry`) se recalcula en el render, así que mover un elemento reposiciona la flecha automáticamente.",
+              "Los paneles son un tipo de nodo independiente (`panel`), sin hijos y renderizados antes que todo; mover un panel mueve solo los nodos totalmente contenidos.",
               "Las referencias usan el formato `node:<id>` / `board:<id>`. Los backlinks se derivan por barrido (sin índice persistido), con coste lineal por consulta.",
             ],
           },
@@ -96,7 +105,7 @@ components/ui → primitivas visuais`,
               "`renderOrder` ordena por `z` e inserta los hijos justo después de la columna, evitando `z-index` fraccionario.",
               "`visibleNodes` hace culling por intersección con el viewport + margen. Con 5.000 elementos solo se montan unas decenas (prueba dedicada).",
               "`CanvasNodeView` está memoizado y solo recibe `node`, `zoom` y flags; arrastre y resize usan listeners globales con transacción, sin re-render extra por frame más allá de lo necesario.",
-              "Los nodos de dibujo no montan Excalidraw: usan la miniatura PNG guardada en la escena; el editor completo se carga bajo demanda (`React.lazy`).",
+              "Los dibujos nativos usan vista previa SVG; las escenas Excalidraw usan miniatura PNG. Los editores completos se cargan bajo demanda.",
               "Los drops de archivos se enrutan por destino: las notas crean adjuntos y referencias; los tableros anidados usan `addNode` con `boardId` y reciben los elementos en el tablero hijo.",
               "El editor Excalidraw expone el menú `Escena`, que usa `mergeExcalidrawScenes` para remapear elementos, bindings, grupos y archivos antes de `updateScene`/`addFiles`.",
             ],
@@ -196,7 +205,7 @@ components/ui → primitivas visuais`,
     title: "Desarrollo",
     shortTitle: "Desarrollo",
     summary:
-      "Requisitos, comandos, asistente de instalación, entorno de pruebas, verificación del backend de Rust y solución de problemas del entorno local.",
+      "Entorno local, comandos, pruebas, backend de Rust, asistente de instalación y convenciones para evolucionar la app.",
     sections: [
       {
         id: "requisitos",
@@ -344,7 +353,7 @@ git push origin main --follow-tags`,
         blocks: [
           {
             kind: "text",
-            text: "El backend se verificó en este entorno con Rust 1.100 (MSVC):",
+            text: "El backend se verificó en este entorno con Rust 1.77.2+ (MSVC):",
           },
           {
             kind: "code",
@@ -425,7 +434,7 @@ target-dir = "F:/cargo-target/eliasnote"`,
     title: "Release",
     shortTitle: "Release",
     summary:
-      "El camino de una versión: workflow de GitHub Actions, matriz de plataformas, instalador personalizado de Windows, asistente visual y problemas habituales.",
+      "El camino completo de una versión: un comando, workflow, matriz de plataformas, instaladores y updater.",
     sections: [
       {
         id: "pre-requisitos",
@@ -448,10 +457,9 @@ target-dir = "F:/cargo-target/eliasnote"`,
           {
             kind: "code",
             title: "terminal",
-            code: `npm run version:set 0.2.0          # sincroniza package.json, tauri.conf.json e Cargo.toml
-git commit -am "chore: release v0.2.0"
-git tag v0.2.0
-git push origin main --follow-tags`,
+            code: `npm run release -- "feat: descrição da mudança"
+npm run release -- "feat: recurso novo" --minor
+npm run release -- --dry-run`,
           },
           {
             kind: "text",
@@ -649,6 +657,315 @@ npm run setup:dev       # só a interface, com npm run dev em outro terminal`,
               "**macOS “app is damaged”:** build sin firma; libérala con `xattr -dr com.apple.quarantine /Applications/EliasNote.app` o fírmala y notarízala con un certificado.",
               "**No quieres publicar:** ejecuta el workflow en un fork o una rama, o elimina temporalmente el disparador `push.tags`.",
             ],
+          },
+        ],
+      },
+    ],
+  },
+  "primeiros-passos": {
+    title: "Primeros pasos",
+    shortTitle: "Primeros pasos",
+    summary:
+      "De la instalación al primer tablero: requisitos, instaladores, recorrido por la interfaz, atajos esenciales y dónde viven tus datos.",
+    sections: [
+      {
+        id: "antes-de-instalar",
+        title: "Antes de instalar",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "La app es **local-first**: funciona sin conexión, no pide cuenta y guarda todo en tu dispositivo.",
+              "Windows necesita WebView2; macOS usa el WebView del sistema y Linux necesita WebKitGTK 4.1.",
+              "Los instaladores no están firmados: Windows puede mostrar SmartScreen y macOS puede pedir confirmación.",
+            ],
+          },
+          {
+            kind: "table",
+            columns: ["Plataforma", "Instalador", "Nota"],
+            rows: [
+              [
+                "Windows 10/11",
+                "`.exe` del asistente o `.msi`",
+                "El `.exe` instala por usuario en `%LOCALAPPDATA%\\EliasNote`, sin UAC",
+              ],
+              ["macOS", "`.dmg` universal", "Intel y Apple Silicon"],
+              ["Linux", "`.AppImage`, `.deb` o `.rpm`", "WebKitGTK 4.1"],
+            ],
+          },
+        ],
+      },
+      {
+        id: "instalar",
+        title: "Instalar",
+        blocks: [
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Descarga el instalador de la release más reciente en GitHub.",
+              "En Windows, prefiere el asistente visual; el `.msi` sirve para la instalación silenciosa.",
+              "En macOS, arrastra la app a Aplicaciones; si Gatekeeper la bloquea, libérala en Privacidad y Seguridad.",
+              "En Linux, da permiso de ejecución al AppImage o instala el `.deb`/`.rpm`.",
+            ],
+          },
+          {
+            kind: "note",
+            text: "Si macOS dice que la app está dañada, ejecuta `xattr -dr com.apple.quarantine /Applications/EliasNote.app`.",
+          },
+        ],
+      },
+      {
+        id: "primeiro-quadro",
+        title: "Tu primer tablero",
+        blocks: [
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Crea un tablero con `Mod+Shift+N` o con el botón **+** de la barra lateral.",
+              "Pulsa `N` para crear una nota y escribe en Markdown; el formato aparece mientras escribes.",
+              "Crea una columna con `Mod+Shift+K` y arrastra la nota dentro.",
+              "Usa `T` para tareas y `L` para listas; el panel de tareas (`Mod+Shift+P`) lo reúne todo.",
+              "Añade un panel de color como fondo y conecta elementos con la herramienta `R`.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "atalhos-essenciais",
+        title: "Atajos esenciales",
+        blocks: [
+          {
+            kind: "shortcuts",
+            items: [
+              { action: "Búsqueda global", keys: [["Mod", "K"]] },
+              { action: "Nuevo tablero", keys: [["Mod", "Shift", "N"]] },
+              { action: "Nueva nota", keys: [["N"]] },
+              { action: "Nueva columna", keys: [["Mod", "Shift", "K"]] },
+              { action: "Guardar ahora", keys: [["Mod", "S"]] },
+              { action: "Encuadrar tablero", keys: [["Shift", "1"]] },
+            ],
+          },
+          {
+            kind: "text",
+            text: "La lista completa, incluido el editor de dibujo, está en la página **Atajos**.",
+          },
+        ],
+      },
+      {
+        id: "proximos-passos",
+        title: "Siguientes pasos",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "Conoce todos los elementos y flujos en **Funciones**.",
+              "Trae un cofre de Obsidian en **Importar un cofre de Obsidian**.",
+              "Entiende el autoguardado, las copias y la privacidad en **Datos y privacidad**.",
+            ],
+          },
+          {
+            kind: "note",
+            text: "La documentación completa también está en el repositorio, en `docs/`; el sitio resume las mismas guías.",
+          },
+        ],
+      },
+    ],
+  },
+  "dados-privacidade": {
+    title: "Datos y privacidad",
+    shortTitle: "Datos y privacidad",
+    summary:
+      "Dónde viven los tableros y adjuntos, cómo funcionan el autoguardado y las copias, qué sale de tu equipo y cómo borrar tus datos.",
+    sections: [
+      {
+        id: "onde-ficam",
+        title: "Dónde viven los datos",
+        blocks: [
+          {
+            kind: "text",
+            text: "EliasNote es local-first: tableros, adjuntos, ajustes y copias se quedan en tu dispositivo. No hay cuenta, servidor de sincronización ni telemetría.",
+          },
+          {
+            kind: "table",
+            columns: ["Plataforma", "Carpeta de datos"],
+            rows: [
+              ["Windows", "`%APPDATA%\\com.eliasnote.desktop\\`"],
+              ["macOS", "`~/Library/Application Support/com.eliasnote.desktop/`"],
+              ["Linux", "`~/.local/share/com.eliasnote.desktop/`"],
+              ["Navegador", "IndexedDB `eliasnote`"],
+            ],
+          },
+          {
+            kind: "list",
+            items: [
+              "SQLite guarda documentos, ajustes y snapshots; los bytes de los adjuntos viven en `attachments/`.",
+              "En el navegador, las object stores son `documents`, `attachments` y `backups`.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "autosave-e-backups",
+        title: "Autoguardado y copias",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "El autoguardado escribe solo los tableros que cambiaron, con un debounce de 700 ms por defecto.",
+              "Las copias manuales están en **Copias** (`Mod+Shift+B`); las automáticas usan intervalo y retención configurables.",
+              "Restaurar sustituye el estado actual y limpia el historial: no hay deshacer automático.",
+              "Para llevarlo todo a otro equipo, cierra la app y copia la carpeta de datos completa.",
+            ],
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "Los snapshots y las exportaciones JSON no incluyen los bytes de los adjuntos. Guarda la carpeta `attachments/` junto con la copia.",
+          },
+        ],
+      },
+      {
+        id: "privacidade-e-rede",
+        title: "Privacidad y red",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "Ningún tablero, adjunto o comentario se envía a un servidor.",
+              "La app consulta la API de releases de GitHub al abrirse y cada 6 horas.",
+              "Los enlaces externos solo se abren cuando haces clic; la importación de Obsidian es totalmente local.",
+            ],
+          },
+          {
+            kind: "table",
+            columns: ["Llamada", "Cuándo ocurre"],
+            rows: [
+              ["API de releases de GitHub", "Al abrir y cada 6 horas"],
+              ["Descarga del instalador", "Al pulsar **Actualizar**"],
+              ["Enlace externo", "Al abrir un enlace del canvas"],
+            ],
+          },
+        ],
+      },
+      {
+        id: "apagar-e-recuperar",
+        title: "Borrar y recuperar",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "Cierra la app antes de copiar, mover o borrar la carpeta de datos.",
+              "El desinstalador de Windows conserva `%APPDATA%` por defecto, con una opción explícita para borrar los datos.",
+              "En el navegador, borra los datos del sitio; no hay un botón universal de «borrar todo».",
+            ],
+          },
+          {
+            kind: "text",
+            text: "Para fallos de guardado, restauración o adjuntos ausentes, consulta **Solución de problemas**.",
+          },
+        ],
+      },
+    ],
+  },
+  "solucao-problemas": {
+    title: "Solución de problemas",
+    shortTitle: "Solución de problemas",
+    summary:
+      "Síntomas y soluciones por área: instalación, canvas, notas, importación, datos, actualización y diagnóstico.",
+    sections: [
+      {
+        id: "instalacao-e-abertura",
+        title: "Instalación y apertura",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**El instalador no se abre en Windows:** descárgalo de nuevo y confirma **Más información → Ejecutar de todos modos**.",
+              "**App en blanco:** instala o repara WebView2 y revisa la consola en desarrollo.",
+              "**macOS dice que la app está dañada:** quita la cuarentena con `xattr -dr com.apple.quarantine`.",
+              "**Linux no arranca:** ejecuta `chmod +x` en el AppImage e instala las dependencias de WebKitGTK.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "canvas-e-notas",
+        title: "Canvas y notas",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**Los atajos de una letra no funcionan:** el foco está en un campo de texto; haz clic en el canvas o pulsa `Esc`.",
+              "**El panel no mueve los elementos:** es intencional; solo se mueven los elementos totalmente contenidos.",
+              "**No aparece la ortografía:** haz clic derecho dentro del texto de la nota, no en la tarjeta.",
+              "**El marcado no se oculta:** se mantiene en la línea activa y se oculta fuera de ella.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "importacao-e-exportacao",
+        title: "Importación y exportación",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**No se encontró nada en el cofre:** selecciona la raíz que contiene los `.md`.",
+              "**Faltan imágenes:** usa `![[...]]` o rutas relativas válidas; activa los adjuntos no referenciados.",
+              "**El JSON no incluye imágenes:** el JSON no embebe adjuntos; vuelve a importar los archivos.",
+              "**PNG en blanco:** encuadra el tablero y prueba de nuevo con escala 2x.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "dados-e-backups",
+        title: "Datos y copias",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**Error al guardar:** revisa el espacio en disco, los permisos y si hay otra instancia abierta.",
+              "**La copia no restaura adjuntos:** guarda la carpeta `attachments/` junto con la copia.",
+              "**La restauración sustituyó el estado:** el historial se limpia; elige un snapshot anterior.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "atualizacao-e-release",
+        title: "Actualización y release",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "**No aparece el botón Actualizar:** la versión es la más reciente o la API de GitHub no está disponible.",
+              "**La descarga falla:** comprueba `curl`, la conexión con GitHub y el espacio en disco.",
+              "**La release no tiene instalador:** revisa el job `build` y usa **Re-run failed jobs**.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "diagnostico",
+        title: "Diagnóstico",
+        blocks: [
+          {
+            kind: "list",
+            items: [
+              "Revisa el pie de la barra lateral para ver el almacenamiento y el estado del autoguardado.",
+              "Abre la consola del WebView en desarrollo para errores de CSP o de comandos `invoke`.",
+              "Incluye sistema, versión, pasos y mensaje de error al abrir una issue.",
+            ],
+          },
+          {
+            kind: "code",
+            title: "terminal",
+            code: `npm run typecheck
+npm test
+npm run build`,
           },
         ],
       },

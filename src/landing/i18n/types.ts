@@ -31,7 +31,16 @@ export type PlatformId = string;
 
 export type DataPathId = string;
 
-export type DocId = "funcionalidades" | "atalhos" | "obsidian" | "arquitetura" | "desenvolvimento" | "release";
+export type DocId =
+  | "primeiros-passos"
+  | "funcionalidades"
+  | "atalhos"
+  | "obsidian"
+  | "dados-privacidade"
+  | "solucao-problemas"
+  | "arquitetura"
+  | "desenvolvimento"
+  | "release";
 
 /** Sub-abas internas de Documentação: as páginas em si ou o histórico de releases. */
 export type DocsView = "pages" | "updates";

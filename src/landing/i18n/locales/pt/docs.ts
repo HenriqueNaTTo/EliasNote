@@ -13,7 +13,7 @@ export const ptDocs: DocsContent = {
     eyebrow: "Documentação",
     title: "A documentação inteira, dentro do site.",
     description:
-      "Seis páginas cobrindo o produto, os atalhos, a importação do Obsidian, a arquitetura, o ambiente de desenvolvimento e a publicação de versões — no mesmo visual do app.",
+      "Nove páginas cobrindo primeiros passos, funcionalidades, atalhos, Obsidian, dados e privacidade, solução de problemas, arquitetura, desenvolvimento e release — no mesmo visual do app.",
     searchLabel: "Filtrar páginas da documentação",
     searchPlaceholder: "Filtrar por assunto ou termo técnico",
     count: "{count} de {total} páginas",
@@ -32,18 +32,18 @@ export const ptDocs: DocsContent = {
     trails: [
       {
         title: "Vou usar o app",
-        description: "Entenda o produto, os elementos e as combinações de teclado antes do primeiro quadro.",
-        pages: ["funcionalidades", "atalhos"],
+        description: "Instale, entenda os elementos e aprenda as combinações de teclado antes do primeiro quadro.",
+        pages: ["primeiros-passos", "funcionalidades", "atalhos"],
       },
       {
-        title: "Vou trazer meu Obsidian",
-        description: "Veja o que é convertido, como a hierarquia vira quadros e quais limites existem.",
-        pages: ["obsidian", "funcionalidades"],
+        title: "Vou importar e proteger meus dados",
+        description: "Traga seu cofre do Obsidian, entenda backups e privacidade e saiba onde procurar quando algo falhar.",
+        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "Vou contribuir ou publicar",
-        description: "Ambiente local, testes, backend Rust, arquitetura e o caminho de uma nova versão.",
-        pages: ["desenvolvimento", "arquitetura", "release"],
+        description: "Arquitetura, ambiente local, testes, backend Rust e o caminho de uma nova versão.",
+        pages: ["arquitetura", "desenvolvimento", "release"],
       },
     ],
   },

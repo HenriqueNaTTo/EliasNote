@@ -6,7 +6,7 @@ export const zhDocs: DocsContent = {
     eyebrow: "文档",
     title: "完整文档，就在网站里。",
     description:
-      "六个页面覆盖产品、快捷键、Obsidian 导入、架构、开发环境与版本发布——沿用与应用一致的视觉语言。",
+      "九个页面覆盖入门、功能、快捷键、Obsidian、数据与隐私、故障排查、架构、开发环境与版本发布——沿用与应用一致的视觉语言。",
     searchLabel: "筛选文档页面",
     searchPlaceholder: "按主题或技术关键词筛选",
     count: "{count} / {total} 页",
@@ -24,18 +24,18 @@ export const zhDocs: DocsContent = {
     trails: [
       {
         title: "我要使用应用",
-        description: "在第一个画板之前，先了解产品、元素和快捷键组合。",
-        pages: ["funcionalidades", "atalhos"],
+        description: "安装应用、了解元素，并在第一个画板之前掌握快捷键。",
+        pages: ["primeiros-passos", "funcionalidades", "atalhos"],
       },
       {
-        title: "我要导入 Obsidian",
-        description: "看看哪些内容会被转换、目录如何变成画板，以及存在哪些限制。",
-        pages: ["obsidian", "funcionalidades"],
+        title: "我要导入并保护数据",
+        description: "导入 Obsidian 仓库，了解备份与隐私，并知道出问题时该去哪里查找。",
+        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "我要参与开发或发布",
-        description: "本地环境、测试、Rust 后端、架构，以及发布新版本的流程。",
-        pages: ["desenvolvimento", "arquitetura", "release"],
+        description: "架构、本地环境、测试、Rust 后端，以及发布新版本的流程。",
+        pages: ["arquitetura", "desenvolvimento", "release"],
       },
     ],
   },
@@ -60,7 +60,7 @@ export const zhDocs: DocsContent = {
       title: "功能",
       shortTitle: "功能",
       summary:
-        "已经完成的能力清单：画布、元素、Excalidraw、组织方式、搜索、效率工具，以及公开声明的限制。",
+        "已完成能力的完整清单：画布、元素、原生绘图、实时预览笔记、组织方式、搜索、效率工具，以及公开声明的限制。",
       sections: [
         {
           id: "canvas-e-organizacao",
@@ -96,7 +96,7 @@ export const zhDocs: DocsContent = {
               columns: ["元素", "能力"],
               caption: "EliasNote 的节点类型及其提供的功能",
               rows: [
-                ["笔记", "Markdown，带格式工具栏、预览、字数统计、标题和颜色；展开按钮可在大型编辑器中打开笔记"],
+                ["笔记", "Markdown，带实时编辑、格式工具栏、文字颜色、标题和原生拼写检查；展开按钮可在大型编辑器中打开笔记"],
                 ["文本", "直接在画布上的自由文本，没有卡片：双击输入，随内容增长并可设颜色"],
                 ["卡片", "标题、描述、标签和颜色"],
                 ["任务", "完成、优先级、截止日期，回车创建下一个任务"],
@@ -108,29 +108,29 @@ export const zhDocs: DocsContent = {
                 ["列", "可拖动子项、折叠、调整大小、快速创建菜单"],
                 ["面板", "独立的彩色背景，始终位于元素后方；移动面板时只带动完全位于其中的元素"],
                 ["评论", "本地作者、解决状态、回复和检查器内的独立面板"],
-                ["绘图", "完整的 Excalidraw、缩略图、元素库和导出"],
+                ["绘图", "默认使用原生 SVG 编辑器，提供矢量预览和 PNG/SVG/PDF 导出；旧 Excalidraw 场景仍可编辑"],
                 ["笔记内绘图", "把绘图关联到笔记（笔记标题栏上的画笔按钮）；缩略图显示在卡片内并打开编辑器"],
               ],
             },
           ],
         },
         {
-          id: "excalidraw",
-          title: "Excalidraw",
+          id: "desenho",
+          title: "绘图",
           hint: "features/drawing",
           blocks: [
             {
               kind: "list",
               items: [
-                "双击、节点按钮或快捷键 `D` 打开全屏编辑器。",
-                "Excalidraw 的全部工具：选择、形状、线条、箭头、手绘、文本、图片、橡皮、画框、激光笔、元素库和链接。",
-                "带防抖的自动保存（元素、可序列化的 app state 和文件）。",
-                "PNG 缩略图延迟生成，让画布保持轻量。",
-                "元素库保存在本地，可直接导入/导出 `.excalidrawlib`。",
-                "可把绘图导出为 PNG、SVG 和 PDF。",
-                "通过拖放或导入对话框导入 `.excalidraw` 文件。",
-                "通过**场景**菜单**合并场景**：粘贴剪贴板内容、导入 `.excalidraw`，或合并工作区中的另一个绘图（包括从 Obsidian 导入的）。",
-                "合并会生成新 ID，重映射文本/容器、箭头/绑定、分组和图片，并整体偏移以避免覆盖现有内容。",
+                "原生编辑器通过双击、节点按钮或 `D` 快捷键全屏打开。",
+                "工具：选择、移动画布、画笔、线条、箭头、矩形、椭圆、菱形、文字和橡皮。",
+                "样式：描边颜色、填充、粗细、虚线和背景色；可应用到选区。",
+                "点击/Shift+点击选择，拖动移动，`Delete` 删除，`Mod+D` 复制；文字中 `Shift+Enter` 换行。",
+                "滚轮平移、`Mod+滚轮` 缩放，按钮或 `1`/`?` 适应内容；独立历史记录支持 `Mod+Z`/`Mod+Shift+Z`。",
+                "带防抖的自动保存，画布上显示矢量预览；可导出 PNG、SVG 和 PDF。",
+                "旧 Excalidraw 场景和导入的 `.excalidraw` 文件仍使用 Excalidraw 编辑器，保留本地元素库和导出。",
+                "通过**场景**菜单**合并场景**：剪贴板、`.excalidraw` 文件或工作区中的另一个绘图，并重映射 ID、绑定、分组和图片。",
+                "每个绘图用 `drawingEngine` 决定编辑器；原生编辑器提供 **在 Excalidraw 中打开**。",
               ],
             },
           ],
@@ -253,7 +253,7 @@ export const zhDocs: DocsContent = {
       title: "快捷键",
       shortTitle: "快捷键",
       summary:
-        "应用中的所有快捷键，分为导航、创建、画布和文件四类。每个组合都可以在 设置 → 快捷键 中重新映射。",
+        "按场景整理的全部快捷键——导航、创建、画布、原生绘图和文件——并说明如何重新映射。",
       sections: [
         {
           id: "navegacao",
@@ -289,7 +289,7 @@ export const zhDocs: DocsContent = {
                 { action: "新建清单", keys: [["L"]] },
                 { action: "新建列", keys: [["Mod", "Shift", "K"]] },
                 { action: "新建画板", keys: [["Mod", "Shift", "N"]] },
-                { action: "新建 Excalidraw 绘图", keys: [["D"]] },
+                { action: "新建绘图", keys: [["D"]] },
                 { action: "新建评论", keys: [["M"]] },
                 { action: "在树中新建子画板", keys: [["画板菜单", "新建子画板"]] },
               ],
@@ -323,6 +323,31 @@ export const zhDocs: DocsContent = {
           ],
         },
         {
+          id: "desenho-nativo",
+          title: "原生绘图编辑器",
+          blocks: [
+            {
+              kind: "shortcuts",
+              items: [
+                { action: "选择", keys: [["V"]] },
+                { action: "移动画布", keys: [["H"]] },
+                { action: "画笔", keys: [["P"]] },
+                { action: "线条", keys: [["L"]] },
+                { action: "箭头", keys: [["A"]] },
+                { action: "矩形", keys: [["R"]] },
+                { action: "椭圆", keys: [["O"]] },
+                { action: "菱形", keys: [["D"]] },
+                { action: "文字", keys: [["T"]] },
+                { action: "橡皮", keys: [["E"]] },
+              ],
+            },
+            {
+              kind: "note",
+              text: "`Delete` 删除选区，`Mod+D` 复制，`Mod+Z`/`Mod+Shift+Z` 撤销和重做，`1` 或 `?` 适应绘图。文字中 `Shift+Enter` 换行。",
+            },
+          ],
+        },
+        {
           id: "arquivo",
           title: "文件",
           blocks: [
@@ -344,7 +369,7 @@ export const zhDocs: DocsContent = {
           blocks: [
             {
               kind: "text",
-              text: "`Mod` 表示 Windows/Linux 上的 `Ctrl`，以及 macOS 上的 `⌘`。所有快捷键都可以在 **设置 → 快捷键** 中重新映射，带冲突检测和恢复默认。",
+              text: "`Mod` 表示 Windows/Linux 上的 `Ctrl`，以及 macOS 上的 `⌘`。全局快捷键可在 **设置 → 快捷键** 中重新映射，支持冲突检测和恢复默认；原生绘图和 Excalidraw 编辑器内部的快捷键是固定的。",
             },
             {
               kind: "list",
@@ -469,7 +494,7 @@ export const zhDocs: DocsContent = {
             {
               kind: "list",
               items: [
-                "文件夹由系统本地选择器读取（`webkitdirectory`）；不会向网络发送任何内容。",
+                "桌面端用系统原生选择器读取文件夹（浏览器中用 `webkitdirectory`）；不会向网络发送任何内容。",
                 "附件被复制到 EliasNote 的本地存储（SQLite/IndexedDB），仓库保持完整。",
                 "内部链接在应用内打开；外部链接（`http`、`mailto`）在默认浏览器中打开。",
               ],

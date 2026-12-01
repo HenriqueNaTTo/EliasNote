@@ -1,187 +1,229 @@
 # Release
 
-As versões do EliasNote são publicadas por um workflow do GitHub Actions
-(`.github/workflows/release.yml`), que gera os instaladores do Tauri e os anexa a uma
-release do GitHub.
+O EliasNote publica releases pelo GitHub Actions: um push de tag `v*` dispara checks, cria a release e compila instaladores para Windows, Linux e macOS. O site (Vercel) é publicado pelo push na `main`.
 
-## Pré-requisitos (uma vez)
+## Pré-requisitos
 
-- Repositório no GitHub com Actions habilitado (padrão).
-- Nenhum secret extra: o workflow usa o `GITHUB_TOKEN` embutido com permissão `contents: write`.
-- Assinatura de código é opcional. Sem certificados, o Windows exibe o aviso do SmartScreen e o
-  macOS bloqueia o app até a liberação manual (veja *Problemas comuns*).
+- Repositório no GitHub com Actions habilitado.
+- `GITHUB_TOKEN` ou `GH_TOKEN` recomendado para elevar o limite da API durante o acompanhamento. Sem token, o script pode aguardar a janela de limite ou interromper o acompanhamento — a release e o push já terão acontecido.
+- Nenhum secret extra: o workflow usa o `GITHUB_TOKEN` embutido com `contents: write`.
+- Assinatura de código é opcional. Sem certificados, o Windows exibe SmartScreen e o macOS bloqueia o app até liberação manual.
 
-## Publicar uma versão
-
-Um comando faz tudo (checks, bump, commit, tag, push e acompanhamento do workflow):
+## Publicar com um comando
 
 ```bash
 npm run release -- "feat: descrição da mudança"
-npm run release -- "feat: recurso novo" --minor   # incremento minor
-npm run release -- --version 1.0.0                # versão explícita
-npm run release -- --dry-run                      # só mostra o plano, sem alterar nada
+npm run release -- "feat: recurso novo" --minor
+npm run release -- --version 1.0.0
+npm run release -- --dry-run
 ```
 
-O script `scripts/release.mjs` valida branch/sincronia/conflitos, roda `typecheck`, `npm test`,
-`npm run build` e `npm run build:site` (mais `cargo check --locked` quando há arquivos Rust alterados),
-sincroniza a versão nos manifestos/site/`Cargo.lock`, cria o commit e a tag `vX.Y.Z`, empurra
-`main --follow-tags` e acompanha o run do GitHub até o fim, listando os assets da release.
-Use `--skip-checks` / `--skip-cargo` só em emergências e defina `GITHUB_TOKEN` para elevar o limite
-da API do GitHub. Sem token, se o limite estourar o script espera a janela e retoma; se não conseguir
-acompanhar, avisa e termina sem falhar (a release e o push já aconteceram).
+O script `scripts/release.mjs`:
 
-**Fluxo manual** (equivalente, para quando precisar quebrar em etapas):
+1. valida branch (`main` por padrão), sincronia com `origin`, conflitos e tags existentes;
+2. avisa se mudou código do app sem mudar nada em `src/landing`;
+3. roda `typecheck`, `npm test`, `npm run build` e `npm run build:site`;
+4. roda `cargo check --locked` em `src-tauri` e `setup/src-tauri` quando há `.rs`/`Cargo.toml` alterado;
+5. sincroniza a versão nos manifestos, site e `Cargo.lock`;
+6. roda `typecheck` novamente com a versão nova;
+7. faz `git add -A` + commit, cria a tag anotada `vX.Y.Z`, empurra `main --follow-tags`;
+8. acompanha o workflow da tag até o fim e lista os assets.
+
+> **Atenção:** o script usa `git add -A`. Revise `git status` antes de rodar; arquivos não rastreados também entram no commit.
+
+### Opções
+
+| Opção | Efeito |
+| --- | --- |
+| `--patch` | Incremento de patch (padrão) |
+| `--minor` | Incremento de minor |
+| `--major` | Incremento de major |
+| `--version x.y.z` | Versão explícita (sobrepõe o incremento) |
+| `--branch <nome>` | Branch de push (padrão `main`) |
+| `--dry-run` | Mostra o plano sem alterar nada |
+| `--skip-checks` | Pula typecheck/testes/build (emergência) |
+| `--skip-cargo` | Pula `cargo check` (emergência) |
+| `--no-watch` | Não acompanha o workflow |
+| `--timeout <min>` | Tempo máximo de acompanhamento (padrão 45) |
+| `-m`, `--message` | Mensagem do commit |
+
+Use `--skip-checks`/`--skip-cargo` somente quando o CI já validou a mudança ou quando o ambiente local impede o build. A release ainda passa pelos checks do workflow.
+
+## Fluxo manual
+
+Equivalente, para quebrar em etapas:
 
 ```bash
-npm run version:set 0.2.0          # sincroniza manifestos, site (APP_VERSION) e Cargo.lock
-git commit -am "chore: release v0.2.0"
-git tag v0.2.0
+npm run version:set 0.9.4
+git add -A
+git commit -m "chore: release v0.9.4"
+git tag -a v0.9.4 -m "EliasNote v0.9.4"
 git push origin main --follow-tags
 ```
 
-O push da tag `v*` dispara o workflow:
+A tag `v*` dispara o workflow. O workflow roda `set-version.mjs` com a tag antes do build, então os artefatos saem com a versão da tag mesmo que os manifestos estejam desatualizados.
 
-| Job | O que faz |
-| --- | --- |
-| `checks` | `npm ci`, `npm run typecheck`, `npm test` e `npm run build` (ubuntu-22.04) |
-| `release` | Gera as notas via API de `generate-notes`, cria a release da tag (ou reaproveita a existente) |
-| `build` | Matriz **Windows** (`.msi` WiX pelo `tauri-action` + `.exe` do assistente visual), **Linux** (`.AppImage`, `.deb`, `.rpm`) e **macOS** (`.dmg` universal), enviando os instaladores para a release |
-| `summary` | Publica um resumo do resultado no job summary |
+### O que `version:set` altera
 
-Os instaladores aparecem em **Releases → vX.Y.Z**. Para publicar como rascunho, rode
-`gh release edit vX.Y.Z --draft` antes de divulgar (ou crie a release manualmente e reexecute apenas
-o job `build`).
+- `package.json`
+- `src-tauri/tauri.conf.json`
+- `src-tauri/Cargo.toml`
+- `setup/src-tauri/tauri.conf.json`
+- `setup/src-tauri/Cargo.toml`
+- `src/landing/site.ts` (`APP_VERSION`)
+- `src-tauri/Cargo.lock` (pacote `eliasnote`)
+- `setup/src-tauri/Cargo.lock` (pacote `eliasnote-setup`)
 
-O job `release` publica a release antes das builds (inclusive se ela estiver como rascunho) e o
-upload do assistente usa o **id** da release, então rodar a mesma tag de novo substitui os assets
-sem duplicar nomes.
+A versão do site também é comparada com o histórico de releases tipado em `src/landing/releases.ts`/`Updates.tsx`; o `typecheck` depois do bump pega esquecimentos.
 
-O workflow roda `scripts/set-version.mjs` com a tag antes do build, então os artefatos saem com a
-versão da tag mesmo que os manifestos estejam desatualizados no commit.
+## O que o workflow faz
 
-## Atualização no app
+`.github/workflows/release.yml`:
 
-Depois que a release é publicada, quem já tem o EliasNote instalado passa a ver o botão **Atualizar**
-no canto superior direito (ele consulta `https://api.github.com/repos/HenriqueNaTTo/EliasNote/releases/latest`
-ao abrir e a cada 6 horas). O clique escolhe o instalador da plataforma (`.exe`/`.msi` no Windows,
-`.AppImage`/`.deb`/`.rpm` no Linux e `.dmg` no macOS), baixa pelo `curl` do sistema para a pasta de
-downloads e abre o arquivo automaticamente. O download também pode ser iniciado em
-**Configurações → Sobre**, junto da versão instalada. Releases marcadas como pré-release não são
-oferecidas como atualização, porque a API `latest` só devolve a versão estável mais recente.
+| Job | Runner | O que faz |
+| --- | --- | --- |
+| `checks` | Ubuntu 22.04 | `npm ci`, `typecheck`, `npm test`, `npm run build` |
+| `release` | Ubuntu 22.04 | Gera notas via `generate-notes`, cria/reaproveita a release, marca pré-release se a tag tiver sufixo |
+| `build` | Matriz | Compila e envia os instaladores para a release |
+| `summary` | Ubuntu 22.04 | Publica o resultado no job summary |
 
-O instalador continua sem assinatura de código; o Windows pode exibir o SmartScreen e o macOS pode
-pedir confirmação antes de abrir o `.dmg`. Esses avisos são do sistema operacional, não do updater.
+Matriz de build:
 
-## Disparo manual
+| Alvo | Runner | Bundles |
+| --- | --- | --- |
+| Windows x64 | `windows-latest` | MSI (WiX) + assistente visual `.exe` |
+| Linux x64 | `ubuntu-22.04` | AppImage, `.deb` e `.rpm` |
+| macOS universal | `macos-latest` | `.dmg` com `universal-apple-darwin` |
 
-Actions → **Release** → *Run workflow* → informe uma tag que já exista no repositório (ex.: `v0.2.0`).
-As notas e o vínculo com a tag são os mesmos do fluxo automático.
+O job `release` publica a release **antes** das builds. O upload do assistente visual usa o `release_id`, então reexecutar a mesma tag substitui assets existentes sem duplicar nomes.
+
+### Assets esperados
+
+- **Windows:** `EliasNote_<versão>_x64-setup.exe` (assistente visual) e `EliasNote_<versão>_x64_en-US.msi`.
+- **Linux:** `.AppImage`, `.deb` e `.rpm`.
+- **macOS:** `.dmg` universal.
+
+O instalador NSIS clássico (`--bundles nsis`) continua disponível localmente, mas **não** é publicado pelo CI: ele sai com o mesmo nome do assistente visual e um sobrescreveria o outro.
 
 ## Pré-releases
 
-Tags com sufixo (`v0.3.0-beta.1`, `v1.0.0-rc.1`) são publicadas como **pré-release**.
+Tags com sufixo (`v0.10.0-beta.1`, `v1.0.0-rc.1`) são publicadas como **pré-release**. O updater consulta `releases/latest`, que ignora pré-releases; quem está na versão estável não recebe uma pré-release automaticamente.
 
-## Ajustando a matriz de plataformas
+## Atualização no app
+
+Depois que a release é publicada:
+
+- o app consulta `https://api.github.com/repos/HenriqueNaTTo/EliasNote/releases/latest` ao abrir e a cada 6 horas;
+- se houver versão mais nova, mostra **Atualizar** no topo direito;
+- o clique escolhe o asset da plataforma:
+  - Windows: `.exe` de setup, depois qualquer `.exe`, depois `.msi`;
+  - macOS: `.dmg`;
+  - Linux: `.AppImage`, depois `.deb`, depois `.rpm`;
+- no desktop, o comando Rust `download_update_installer` baixa com `curl` para Downloads/temp e abre o instalador;
+- no navegador, o asset é aberto em uma nova aba;
+- **Configurações → Sobre** mostra a versão instalada, a verificação manual e o mesmo download.
+
+Releases são baixadas por HTTPS, mas **não há verificação de assinatura** no updater. A confiança está na origem do GitHub e na integridade do HTTPS.
+
+## Instaladores
+
+### Assistente visual (Windows)
+
+O `.exe` publicado é um app Tauri próprio (`setup/`), com etapas de boas-vindas, opções, instalação e conclusão. Ele:
+
+- instala só para o usuário atual em `%LOCALAPPDATA%\EliasNote`, sem UAC;
+- copia o app e o próprio assistente como `uninstall.exe`;
+- cria atalhos via `WScript.Shell`;
+- registra em **Aplicativos** com tamanho estimado;
+- preserva `%APPDATA%\com.eliasnote.desktop` por padrão na remoção, com opção explícita de apagar dados;
+- é reutilizado para atualizar: a versão instalada é detectada no registro.
+
+Build local:
+
+```bash
+npm run setup:build
+# saída: dist-setup/EliasNote_<versão>_x64-setup.exe
+```
+
+O payload `setup/src-tauri/payload/eliasnote.exe` e os ícones são gerados; não versione o payload. `cargo build` isolado em `setup/src-tauri` falha até o payload existir.
+
+### MSI
+
+O MSI (WiX) usa o instalador padrão do Tauri e cobre instalação silenciosa:
+
+```powershell
+msiexec /i EliasNote_<versão>_x64_en-US.msi /qn
+```
+
+### NSIS clássico
+
+O template `src-tauri/installer/installer.nsi` é uma cópia do template oficial com identidade visual da marca (BMPs, paleta e textos pt-BR). O build local:
+
+```bash
+npm run tauri build -- --bundles nsis
+```
+
+As artes são commitadas; depois de mexer na marca, rode `npm run installer:assets`. O teste `src/test/installerAssets.test.ts` falha se os BMPs ficarem desatualizados ou se o template perder um placeholder usado pelo bundler.
+
+Ao atualizar o `@tauri-apps/cli`, compare o template local com `crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi` da tag correspondente no repositório do Tauri e traga as mudanças de lógica (WebView2, MultiUser, reinstalação, `/P`, `/S`, `/UPDATE`).
+
+### macOS e Linux
+
+- macOS: `.dmg` universal; sem assinatura/notarização, o Gatekeeper pode bloquear. Libere com `xattr -dr com.apple.quarantine /Applications/EliasNote.app` ou assine com certificado.
+- Linux: AppImage (executável), `.deb` e `.rpm`; dependências WebKitGTK 4.1. O AppImage é marcado como executável pelo updater após o download.
+
+## Ajustar a matriz
 
 Edite `build.strategy.matrix.include` em `.github/workflows/release.yml`:
 
 - **Só Windows:** mantenha apenas a entrada `Windows (x64)`.
-- **macOS por arquitetura:** troque `args` para `aarch64-apple-darwin` (`macos-latest`) ou
-  `x86_64-apple-darwin` (`macos-13`) e remova o passo que adiciona os alvos do Rust.
-- **Bundles específicos:** informe em `args`, ex.: `--bundles msi` ou `--bundles deb,appimage`.
+- **macOS por arquitetura:** troque `args` para `aarch64-apple-darwin` (`macos-latest`) ou `x86_64-apple-darwin` (`macos-13`) e remova o passo que adiciona os alvos do Rust.
+- **Bundles específicos:** informe em `args`, por exemplo `--bundles msi` ou `--bundles deb,appimage`.
 
-## Conferir antes de criar a tag
+Se mudar o runner Linux, ajuste a lista de pacotes do passo **Dependências do sistema (Linux)**.
+
+## Conferir antes da tag
 
 ```bash
 npm ci
 npm run typecheck && npm test && npm run build
-npm run tauri build -- --bundles nsis      # build local (Windows)
+npm run build:site
+npm run tauri build -- --bundles nsis      # Windows
 ```
 
-## Instalador personalizado (Windows)
+O release script já executa a maior parte disso. O build local do Tauri é o teste mais próximo do instalador final.
 
-O `.exe` do NSIS não usa o assistente padrão do Tauri: o build aplica o template
-`src-tauri/installer/installer.nsi` (cópia do template oficial, com a mesma lógica de
-instalação) e a identidade visual da marca. Peças:
+## Rollback e correções
 
-| Arquivo | Papel |
-| --- | --- |
-| `src-tauri/installer/installer.nsi` | Template do NSIS; só as seções de marcação visual diferem do original |
-| `src-tauri/installer/brand.nsh` | Paleta (`MUI_BGCOLOR`, `MUI_TEXTCOLOR`) e textos pt-BR das páginas |
-| `src-tauri/installer/assets/sidebar.bmp` | Painel de 164×314 das páginas de boas-vindas e conclusão |
-| `src-tauri/installer/assets/header.bmp` | Cabeçalho de 150×57 das páginas internas e do desinstalador |
-| `scripts/generate-installer-assets.mjs` | Gera os BMPs a partir da geometria da marca (`scripts/lib/brand-mark.mjs`) |
-| `src-tauri/installer/…` + `tauri.conf.json` | Cabeamento em `bundle.windows.nsis` e `bundle.licenseFile` |
-
-As artes são commitadas. Depois de mexer na marca, rode `npm run installer:assets`;
-o teste `src/test/installerAssets.test.ts` falha se os BMPs ficarem desatualizados ou
-se o template perder um placeholder usado pelo bundler.
-
-Ao atualizar o `@tauri-apps/cli`, compare o template local com
-`crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi` da tag correspondente
-no repositório do Tauri e traga as mudanças de lógica (WebView2, MultiUser,
-reinstalação, `/P`, `/S`, `/UPDATE`) para o arquivo local.
-
-Para testar o assistente sem publicar:
-
-```bash
-npm run tauri build -- --bundles nsis
-# Windows: <target>/release/bundle/nsis/EliasNote_<versão>_x64-setup.exe
-```
-
-O MSI (WiX), o DMG e os pacotes Linux continuam com o instalador padrão da plataforma.
-
-## Instalador visual (assistente próprio)
-
-O consumidor final recebe `EliasNote_<versão>_x64-setup.exe`, um assistente em Tauri +
-WebView2 com a mesma linguagem visual do app: etapas laterais (Bem-vindo, Opções,
-Instalação, Concluído), tema claro/escuro, escolha de pasta, atalhos e progresso real.
-
-```bash
-npm run setup:build     # frontend + app + assistente → dist-setup/EliasNote_<versão>_x64-setup.exe
-npm run setup:dev       # só a interface, com `npm run dev` em outro terminal
-```
-
-O que existe por baixo:
-
-| Peça | Onde |
-| --- | --- |
-| Interface (React + Tailwind do app) | `setup.html`, `src/setup/**` |
-| Backend do assistente (Rust/Tauri) | `setup/src-tauri/**` (`src/install.rs`, `src/lib.rs`) |
-| App embutido no `.exe` | `setup/src-tauri/payload/eliasnote.exe` (gerado, não versionado) |
-| Saída final | `dist-setup/EliasNote_<versão>_x64-setup.exe` |
-
-Regras do assistente:
-
-- instala só para o usuário atual (`%LOCALAPPDATA%\EliasNote`, `HKCU`), sem UAC;
-- copia o app e o próprio assistente como `uninstall.exe` (modo `--uninstall`), cria
-  atalhos via `WScript.Shell` e registra em *Aplicativos* com tamanho estimado;
-- a remoção mantém `%APPDATA%\com.eliasnote.desktop` por padrão, com uma opção explícita
-  para apagar quadros, anexos e configurações;
-- atualização é o mesmo `.exe` rodado de novo: a versão instalada é detectada no registro.
-
-O instalador NSIS (`bundle.windows.nsis`) continua disponível como alternativa silenciosa
-(`/S`, `/P`) com o wizard clássico, mas **não** é publicado pelo CI: ele sai com o mesmo nome do
-assistente (`EliasNote_<versão>_x64-setup.exe`) e um sobrescreveria o outro. Para gerá-lo localmente:
-
-```bash
-npm run tauri build -- --bundles nsis   # → <target>/release/bundle/nsis/EliasNote_<versão>_x64-setup.exe
-```
-
-No CI o Windows publica o assistente visual (`.exe`) e o MSI (`.msi`), que cobre instalação
-silenciosa (`msiexec /i EliasNote_<versão>_x64_en-US.msi /qn`).
+- **Release com bug:** publique uma nova versão patch com a correção; não mova a tag de uma release já publicada.
+- **Workflow falhou em uma plataforma:** corrija a causa e use **Re-run failed jobs**; os assets vão para a mesma release.
+- **Release criada como rascunho:** o workflow recria/reaproveita a release; para publicar manualmente, edite a release no GitHub.
+- **Tag errada antes do push:** apague a tag local (`git tag -d vX.Y.Z`) e refaça. Se já foi enviada, prefira uma nova versão em vez de reescrever a tag.
+- **Asset faltando:** confira o job `build` correspondente; o assistente visual é enviado em um passo separado do MSI.
 
 ## Problemas comuns
 
-- **`cargo` reclama da versão no `Cargo.lock`:** rode qualquer `cargo build`/`cargo check` em
-  `src-tauri` (o lock é atualizado) ou `cargo update -p eliasnote`.
-- **Release sem todos os instaladores:** veja o job `build` da plataforma que falhou e use
-  *Re-run failed jobs*; os assets são enviados para a mesma release.
-- **Workflow rodado de novo:** o job `release` reaproveita a release da tag; o build apenas
-  reenvia/substitui os assets.
-- **Linux sem `webkit2gtk`:** o job instala as dependências em `ubuntu-22.04`; ao trocar de runner,
-  ajuste a lista de pacotes.
-- **macOS "app is damaged":** build sem assinatura; libere com
-  `xattr -dr com.apple.quarantine /Applications/EliasNote.app` ou assine/notarize com certificado.
-- **Não quer publicar:** rode o workflow em um fork/branch ou remova temporariamente o gatilho
-  `push.tags`.
+| Sintoma | O que verificar |
+| --- | --- |
+| `cargo` reclama da versão no `Cargo.lock` | Rode `cargo check` em `src-tauri` ou `cargo update -p eliasnote`; o release usa `--locked`. |
+| Linux falha no build | Instale `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `patchelf`, `libxdo-dev` e `libssl-dev`; confira o runner. |
+| macOS “app is damaged” | Build sem assinatura; use o comando de quarentena ou assine/notarize. |
+| Windows SmartScreen | Esperado sem assinatura; o usuário precisa confirmar. |
+| Updater não vê a versão | A release é pré-release/rascunho, a API está limitada ou a versão instalada é igual/maior. |
+| Download do instalador falha | `curl` no PATH, conexão com GitHub e espaço em disco; veja o toast de erro. |
+| Workflow não aparece | Confirme o push da tag (`git push origin vX.Y.Z`) e o gatilho `push.tags` em `release.yml`. |
+| Release sem notas | `generate-notes` pode falhar; o workflow usa uma nota padrão e segue. |
+
+## Segurança da cadeia de suprimentos
+
+- Fixe actions por versão maior (`@v4`, `@v0`) e revise atualizações.
+- Não coloque secrets em logs; o workflow usa o token embutido.
+- O instalador visual é gerado a partir do binário compilado no próprio job; o payload não é versionado.
+- A release publica checksums? Não no fluxo atual. Se precisar, adicione um passo de `sha256sum` e anexe o arquivo.
+- Assinatura de código e notarização são o próximo passo para reduzir avisos do sistema.
+
+## Ver também
+
+- [Desenvolvimento](DEVELOPMENT.md) — comandos e testes.
+- [Dados e privacidade](DATA-AND-PRIVACY.md) — pastas e atualização.
+- [Solução de problemas](TROUBLESHOOTING.md#atualização-e-release) — sintomas por área.
