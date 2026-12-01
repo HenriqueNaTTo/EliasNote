@@ -1,5 +1,5 @@
 import type { Rect, Point } from "@/lib/geometry";
-import { rectsIntersect } from "@/lib/geometry";
+import { rectContainsRect, rectsIntersect } from "@/lib/geometry";
 import type { CanvasNode, ID } from "./types";
 
 export function nodeRect(node: CanvasNode): Rect {
@@ -19,7 +19,7 @@ export function nodesOnPanel(
       !node.parentId &&
       !node.hidden &&
       !node.locked &&
-      rectsIntersect(nodeRect(node), area),
+      rectContainsRect(area, nodeRect(node)),
   );
 }
 

@@ -30,7 +30,7 @@
 | Link | Título, descrição, URL e abertura no navegador padrão |
 | Quadro | Subquadro real, estatísticas, prévia colorida e abertura em aba |
 | Coluna | Filhos arrastáveis, recolher, redimensionar, menu de criação rápida |
-| Painel | Fundo colorido independente, sempre atrás dos elementos; mover o painel move os elementos sobre ele |
+| Painel | Fundo colorido independente, sempre atrás dos elementos; mover o painel move os elementos totalmente dentro dele |
 | Comentário | Autor local, resolução, respostas e painel dedicado |
 | Desenho | Editor nativo do app (SVG) por padrão; cenas Excalidraw antigas continuam editáveis no editor original, com exportação |
 | Desenho em nota | Vincule um desenho à nota (botão de caneta no cabeçalho da nota); as miniaturas aparecem dentro do cartão e abrem o editor correspondente |

@@ -107,7 +107,7 @@ export const enDocs: DocsContent = {
                 ["Link", "Title, description, URL and opening in the default browser"],
                 ["Board", "Real subboard, statistics, colored preview and opening in a tab"],
                 ["Column", "Draggable children, collapse, resize, quick-create menu"],
-                ["Panel", "Independent colored background, always behind elements; moving the panel moves the elements over it"],
+                ["Panel", "Independent colored background, always behind elements; moving the panel moves only the elements fully inside it"],
                 ["Comment", "Local author, resolution, replies and a dedicated panel"],
                 ["Drawing", "Full Excalidraw, thumbnail, element library, export"],
                 [

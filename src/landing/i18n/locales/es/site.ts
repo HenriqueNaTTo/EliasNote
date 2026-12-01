@@ -259,7 +259,7 @@ export const esSite: SiteContent = {
       colunas: {
         title: "Columnas y paneles de fondo",
         description:
-          "Arrastra elementos dentro, reordena, contrae, redimensiona y mueve la columna entera con sus hijos. Los paneles de color quedan detrás de los elementos y los acompañan al mover.",
+          "Arrastra elementos dentro, reordena, contrae, redimensiona y mueve la columna entera con sus hijos. Los paneles de color quedan detrás de los elementos y acompañan a los que están totalmente dentro al mover.",
       },
       comentarios: {
         title: "Comentarios locales",

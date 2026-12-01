@@ -34,7 +34,7 @@ export function BoardHeader({ board }: { board: Board }) {
   return (
     <div
       data-canvas-ui
-      className="absolute left-4 top-4 z-20 flex max-w-[min(560px,calc(100%-360px))] flex-col gap-0.5"
+      className="absolute left-4 top-4 z-20 flex max-w-[min(560px,calc(100%-360px))] flex-col gap-1 rounded-xl border border-border/60 bg-background/60 p-2 shadow-sm backdrop-blur-md backdrop-saturate-150"
       onPointerDown={(event) => event.stopPropagation()}
     >
       <div className="flex items-center gap-1 text-[11px] text-muted-foreground">

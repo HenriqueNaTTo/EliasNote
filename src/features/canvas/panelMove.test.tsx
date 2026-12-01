@@ -25,6 +25,14 @@ describe("painel de fundo", () => {
       h: 80,
       title: "Sobre o painel",
     });
+    const partial = addNodeToPayload(test, {
+      type: "note",
+      x: 350,
+      y: 40,
+      w: 120,
+      h: 80,
+      title: "Parcialmente fora",
+    });
     useAppStore.getState().hydrate(test.payload);
     const user = userEvent.setup();
 
@@ -52,5 +60,7 @@ describe("painel de fundo", () => {
     expect(nodes[panel.id].y).toBe(80);
     expect(nodes[note.id].x).toBe(160);
     expect(nodes[note.id].y).toBe(120);
+    expect(nodes[partial.id].x).toBe(350);
+    expect(nodes[partial.id].y).toBe(40);
   });
 });

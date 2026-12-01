@@ -27,13 +27,14 @@ describe("layout do canvas", () => {
     expect(renderOrder(nodes).map((item) => item.id)).toEqual(["panel", "note"]);
   });
 
-  it("move junto os elementos soltos sobre o painel, sem incluir filhos de coluna", () => {
+  it("move junto os elementos totalmente dentro do painel, sem incluir os parciais", () => {
     const panel = node({ id: "panel", type: "panel", x: 0, y: 0, w: 400, h: 300 });
     const nodes: Record<string, CanvasNode> = {
       panel,
       note: node({ id: "note", type: "note", x: 40, y: 40, w: 100, h: 60, z: 2 }),
       column: node({ id: "column", type: "column", x: 180, y: 20, w: 160, h: 200, z: 3 }),
       child: node({ id: "child", type: "note", parentId: "column", x: 190, y: 70, w: 100, h: 60 }),
+      partial: node({ id: "partial", type: "card", x: 350, y: 40, w: 100, h: 60 }),
       locked: node({ id: "locked", type: "card", x: 60, y: 60, w: 80, h: 60, locked: true }),
       hidden: node({ id: "hidden", type: "task", x: 80, y: 80, w: 80, h: 60, hidden: true }),
       outside: node({ id: "outside", type: "note", x: 500, y: 40, w: 80, h: 60 }),

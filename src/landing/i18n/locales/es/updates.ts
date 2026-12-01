@@ -18,6 +18,14 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.9.2": {
+      title: "Panel con contención total y cabecera con blur",
+      summary: "El panel mueve solo los elementos totalmente dentro y la cabecera del tablero ahora tiene fondo desenfocado.",
+      changes: [
+        "El panel mueve solo los elementos que están completamente dentro de sus límites",
+        "Cabecera del tablero con fondo translúcido, borde y blur detrás del texto",
+      ],
+    },
     "0.9.1": {
       title: "Panel de fondo independiente",
       summary: "El panel ahora es solo un fondo de color, siempre detrás, y mueve los elementos que están encima.",

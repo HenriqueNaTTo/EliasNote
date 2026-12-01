@@ -18,6 +18,14 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.9.2": {
+      title: "Full containment panel and blurred header",
+      summary: "The panel moves only elements fully inside it, and the board header now has a blurred background.",
+      changes: [
+        "The panel moves only elements entirely within its bounds",
+        "Board header with a translucent background, border and blur behind the text",
+      ],
+    },
     "0.9.1": {
       title: "Independent background panel",
       summary: "The panel is now just a colored background, always behind, and moves the elements on top of it.",

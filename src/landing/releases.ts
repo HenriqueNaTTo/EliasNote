@@ -10,6 +10,7 @@ export interface ReleaseMeta {
 
 /** Ordem decrescente: a versão mais nova aparece primeiro. */
 export const RELEASES: readonly ReleaseMeta[] = [
+  { id: "0.9.2", date: "2026-11-29", kind: "fix" },
   { id: "0.9.1", date: "2026-11-29", kind: "fix" },
   { id: "0.9.0", date: "2026-11-29", kind: "feature" },
   { id: "0.8.0", date: "2026-11-28", kind: "feature" },

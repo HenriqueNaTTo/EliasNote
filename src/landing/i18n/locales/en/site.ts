@@ -259,7 +259,7 @@ export const enSite: SiteContent = {
       colunas: {
         title: "Columns and background panels",
         description:
-          "Drag elements inside, reorder, collapse, resize and move the whole column with its children. Colored panels stay behind elements and follow them when moved.",
+          "Drag elements inside, reorder, collapse, resize and move the whole column with its children. Colored panels stay behind elements and follow those fully inside them when moved.",
       },
       comentarios: {
         title: "Local comments",

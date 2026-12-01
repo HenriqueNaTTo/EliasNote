@@ -226,7 +226,7 @@ export const zhSite: SiteContent = {
       },
       colunas: {
         title: "智能列与背景面板",
-        description: "将元素拖入列中，支持排序、折叠、调整大小和整列移动；彩色面板始终位于元素后方，移动时带动上方元素。",
+        description: "将元素拖入列中，支持排序、折叠、调整大小和整列移动；彩色面板始终位于元素后方，移动时只带动完全位于其中的元素。",
       },
       comentarios: {
         title: "本地评论",

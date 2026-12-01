@@ -72,7 +72,7 @@ const FEATURES_PAGE: DocPage = {
             ["Link", "Título, descrição, URL e abertura no navegador padrão"],
             ["Quadro", "Subquadro real, estatísticas, prévia colorida e abertura em aba"],
             ["Coluna", "Filhos arrastáveis, recolher, redimensionar, menu de criação rápida"],
-            ["Painel", "Fundo colorido independente, sempre atrás dos elementos; mover o painel move os elementos sobre ele"],
+            ["Painel", "Fundo colorido independente, sempre atrás dos elementos; mover o painel move os elementos totalmente dentro dele"],
             ["Comentário", "Autor local, resolução, respostas e painel dedicado"],
             ["Desenho", "Excalidraw completo, miniatura, biblioteca de elementos, exportação"],
             [

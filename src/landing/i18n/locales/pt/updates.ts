@@ -18,6 +18,14 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.9.2": {
+      title: "Painel com contenção total e cabeçalho com blur",
+      summary: "O painel move apenas elementos totalmente dentro dele e o cabeçalho do quadro ganhou fundo desfocado.",
+      changes: [
+        "O painel move somente elementos que estão inteiramente dentro dos seus limites",
+        "Cabeçalho do quadro com fundo translúcido, borda e blur atrás dos textos",
+      ],
+    },
     "0.9.1": {
       title: "Painel de fundo independente",
       summary: "O painel virou apenas um fundo colorido, sempre atrás, e move os elementos sobre ele.",

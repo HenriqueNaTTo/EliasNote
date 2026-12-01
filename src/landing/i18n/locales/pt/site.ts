@@ -259,7 +259,7 @@ export const ptSite: SiteContent = {
       colunas: {
         title: "Colunas e painéis de fundo",
         description:
-          "Arraste elementos para dentro, reordene, recolha, redimensione e mova a coluna inteira com os filhos. Painéis coloridos ficam atrás dos elementos e os acompanham ao mover.",
+          "Arraste elementos para dentro, reordene, recolha, redimensione e mova a coluna inteira com os filhos. Painéis coloridos ficam atrás dos elementos e acompanham os que estão totalmente dentro deles.",
       },
       comentarios: {
         title: "Comentários locais",

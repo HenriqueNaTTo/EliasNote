@@ -623,7 +623,7 @@ function ColumnScene() {
         <div className="absolute right-[4%] top-[12%] w-[35%] border border-border bg-popover p-1 shadow-sm">
           <p className="text-[4.5px] font-semibold">Painel de fundo</p>
           <p className="mt-0.5 text-[4px] leading-relaxed text-muted-foreground">
-            Fica atrás dos elementos e os acompanha ao mover.
+            Fica atrás dos elementos e move os que estão totalmente dentro.
           </p>
           <span className="mt-1 inline-flex border border-primary/30 bg-primary/10 px-1 py-0.5 text-[4px] text-primary">
             mova junto
