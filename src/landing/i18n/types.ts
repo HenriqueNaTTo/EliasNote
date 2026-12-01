@@ -52,7 +52,8 @@ export type ReleaseId =
   | "0.8.0"
   | "0.9.0"
   | "0.9.1"
-  | "0.9.2";
+  | "0.9.2"
+  | "0.9.3";
 
 export type ReleaseKind = "initial" | "feature" | "fix" | "infra";
 

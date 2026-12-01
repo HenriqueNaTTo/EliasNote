@@ -18,6 +18,14 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.9.3": {
+      title: "Paquetes Linux republicados",
+      summary: "Recompilación de los instaladores de la v0.9.2 tras un fallo de infraestructura en el build Linux.",
+      changes: [
+        "AppImage, .deb y .rpm republicados desde la v0.9.3 con el mismo código de la v0.9.2",
+        "Windows y macOS mantienen el comportamiento de la v0.9.2",
+      ],
+    },
     "0.9.2": {
       title: "Panel con contención total y cabecera con blur",
       summary: "El panel mueve solo los elementos totalmente dentro y la cabecera del tablero ahora tiene fondo desenfocado.",

@@ -18,6 +18,14 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.9.3": {
+      title: "Linux packages republished",
+      summary: "Rebuild of the v0.9.2 installers after an infrastructure failure in the Linux build.",
+      changes: [
+        "AppImage, .deb and .rpm republished from v0.9.3 with the same code as v0.9.2",
+        "Windows and macOS keep the v0.9.2 behavior",
+      ],
+    },
     "0.9.2": {
       title: "Full containment panel and blurred header",
       summary: "The panel moves only elements fully inside it, and the board header now has a blurred background.",

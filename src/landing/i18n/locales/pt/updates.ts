@@ -18,6 +18,14 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.9.3": {
+      title: "Pacotes Linux republicados",
+      summary: "Recompilação dos instaladores da v0.9.2 após uma falha de infraestrutura no build Linux.",
+      changes: [
+        "AppImage, .deb e .rpm da v0.9.3 republicados com o mesmo código da v0.9.2",
+        "Windows e macOS mantêm o comportamento da v0.9.2",
+      ],
+    },
     "0.9.2": {
       title: "Painel com contenção total e cabeçalho com blur",
       summary: "O painel move apenas elementos totalmente dentro dele e o cabeçalho do quadro ganhou fundo desfocado.",

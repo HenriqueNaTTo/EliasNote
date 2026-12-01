@@ -18,6 +18,14 @@ export const zhUpdates: UpdatesContent = {
     infra: "基础设施",
   },
   releases: {
+    "0.9.3": {
+      title: "Linux 安装包重新发布",
+      summary: "Linux 构建基础设施故障后，重新编译 v0.9.2 的安装包。",
+      changes: [
+        "v0.9.3 重新发布 AppImage、.deb 和 .rpm，代码与 v0.9.2 相同",
+        "Windows 与 macOS 保持 v0.9.2 的行为",
+      ],
+    },
     "0.9.2": {
       title: "面板完全包含与毛玻璃标题",
       summary: "面板只移动完全位于其中的元素，画板标题区域新增模糊背景。",
