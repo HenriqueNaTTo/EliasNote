@@ -91,7 +91,7 @@ export function Minimap({
               top: node.y * scale + offsetY,
               width: Math.max(2, node.w * scale),
               height: Math.max(2, node.h * scale),
-              backgroundColor: node.panel ? node.backgroundColor ?? "var(--node-bg)" : "var(--node-bg)",
+              backgroundColor: node.type === "panel" ? node.backgroundColor ?? "var(--node-bg)" : "var(--node-bg)",
               opacity: node.parentId ? 0.75 : 1,
             }}
           />

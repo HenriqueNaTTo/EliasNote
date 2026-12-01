@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderOrder, visibleNodes, nodesBounds, columnAtPoint, boardNodeAtPoint, maxZ } from "./layout";
+import { renderOrder, visibleNodes, nodesBounds, columnAtPoint, boardNodeAtPoint, maxZ, expandPanelMoveIds } from "./layout";
 import { createNode, layoutColumnNodes } from "./factories";
 import type { CanvasNode } from "./types";
 
@@ -17,6 +17,30 @@ describe("layout do canvas", () => {
     };
     const ordered = renderOrder(nodes).map((item) => item.id);
     expect(ordered).toEqual(["a", "col", "child", "b"]);
+  });
+
+  it("mantém painéis de fundo atrás mesmo com z maior", () => {
+    const nodes: Record<string, CanvasNode> = {
+      panel: node({ id: "panel", type: "panel", z: 99 }),
+      note: node({ id: "note", type: "note", z: 1 }),
+    };
+    expect(renderOrder(nodes).map((item) => item.id)).toEqual(["panel", "note"]);
+  });
+
+  it("move junto os elementos soltos sobre o painel, sem incluir filhos de coluna", () => {
+    const panel = node({ id: "panel", type: "panel", x: 0, y: 0, w: 400, h: 300 });
+    const nodes: Record<string, CanvasNode> = {
+      panel,
+      note: node({ id: "note", type: "note", x: 40, y: 40, w: 100, h: 60, z: 2 }),
+      column: node({ id: "column", type: "column", x: 180, y: 20, w: 160, h: 200, z: 3 }),
+      child: node({ id: "child", type: "note", parentId: "column", x: 190, y: 70, w: 100, h: 60 }),
+      locked: node({ id: "locked", type: "card", x: 60, y: 60, w: 80, h: 60, locked: true }),
+      hidden: node({ id: "hidden", type: "task", x: 80, y: 80, w: 80, h: 60, hidden: true }),
+      outside: node({ id: "outside", type: "note", x: 500, y: 40, w: 80, h: 60 }),
+      otherPanel: node({ id: "otherPanel", type: "panel", x: 60, y: 60, w: 120, h: 80 }),
+    };
+
+    expect(expandPanelMoveIds(nodes, ["panel"]).sort()).toEqual(["column", "note", "panel"]);
   });
 
   it("faz culling de milhares de elementos mantendo apenas os visíveis", () => {

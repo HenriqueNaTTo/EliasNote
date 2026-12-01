@@ -105,6 +105,8 @@ describe("landing page do EliasNote", () => {
     expect(screen.getByRole("heading", { name: "Desenho nativo e notas com live preview" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Cor no texto das notas e ajustes no desenho" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Atualização automática, painéis e ortografia" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Painel de fundo independente" })).toBeInTheDocument();
+    expect(screen.getByText("v0.9.1")).toBeInTheDocument();
     expect(screen.getByText("v0.9.0")).toBeInTheDocument();
     expect(screen.getByText("v0.8.0")).toBeInTheDocument();
     expect(screen.getByText("v0.7.0")).toBeInTheDocument();

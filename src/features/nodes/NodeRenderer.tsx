@@ -6,7 +6,7 @@ import { DrawingNode } from "./DrawingNode";
 import { FileNode, ImageNode, LinkNode, VideoNode } from "./MediaNodes";
 import { NoteNode } from "./NoteNode";
 import { TextNode } from "./TextNode";
-import { BoardNode, ColumnNode, CommentNode } from "./StructureNodes";
+import { BoardNode, ColumnNode, CommentNode, PanelNode } from "./StructureNodes";
 import { TaskNode } from "./TaskNode";
 
 interface NodeRendererProps {
@@ -43,6 +43,8 @@ export function NodeRenderer({ node, editing, selected }: NodeRendererProps) {
       return <BoardNode {...props} />;
     case "column":
       return <ColumnNode {...props} />;
+    case "panel":
+      return <PanelNode {...props} />;
     case "comment":
       return <CommentNode {...props} />;
     case "drawing":

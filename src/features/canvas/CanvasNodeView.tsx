@@ -19,7 +19,7 @@ import type { CanvasNode, ID, NodeColor, NodeTransferMode } from "@/core/domain/
 import type { Point } from "@/lib/geometry";
 import { snapToGrid } from "@/lib/geometry";
 import { COLOR_OPTIONS, NODE_WIDTHS } from "@/core/domain/constants";
-import { boardNodeAtPoint, columnAtPoint } from "@/core/domain/layout";
+import { boardNodeAtPoint, columnAtPoint, expandPanelMoveIds } from "@/core/domain/layout";
 import { isDescendantOf } from "@/core/domain/tree";
 import { useAppStore } from "@/core/store";
 import { activeBoard, activeBoardId } from "@/core/store/helpers";
@@ -113,10 +113,10 @@ export const CanvasNodeView = memo(function CanvasNodeView({
 
     const board = activeBoard(state);
     if (!board) return;
-    const ids = wasSelected ? state.selection : [node.id];
     const primary = board.nodes[node.id];
     if (!primary) return;
 
+    const ids = expandPanelMoveIds(board.nodes, wasSelected ? state.selection : [node.id]);
     state.beginTransaction("Mover elementos");
     dragRef.current = {
       ids,
@@ -241,7 +241,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
         return;
       }
 
-      if (drag.moved && drag.ids.length === 1 && node.type !== "column" && boardNow) {
+      if (drag.moved && drag.ids.length === 1 && node.type !== "column" && node.type !== "panel" && boardNow) {
         const point = getWorldPoint(upEvent.clientX, upEvent.clientY);
         const column = columnAtPoint(boardNow.nodes, point, [], node.id);
         const current = boardNow.nodes[node.id];
@@ -309,7 +309,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
       else state.openSketch(node.id);
       return;
     }
-    if (node.type === "column") return;
+    if (node.type === "column" || node.type === "panel") return;
     state.setEditingNode(node.id);
   };
 
@@ -439,9 +439,11 @@ export const CanvasNodeView = memo(function CanvasNodeView({
             <PenTool /> Editar desenho
           </ContextMenuItem>
         ) : null}
-        <ContextMenuItem onSelect={() => useAppStore.getState().setEditingNode(node.id)}>
-          <Upload /> Editar conteúdo
-        </ContextMenuItem>
+        {node.type !== "panel" ? (
+          <ContextMenuItem onSelect={() => useAppStore.getState().setEditingNode(node.id)}>
+            <Upload /> Editar conteúdo
+          </ContextMenuItem>
+        ) : null}
         {node.type === "note" ? (
           <ContextMenuItem onSelect={() => useAppStore.getState().openNote(node.id)}>
             <Maximize2 /> Abrir nota em modal
@@ -467,30 +469,36 @@ export const CanvasNodeView = memo(function CanvasNodeView({
         >
           <Copy /> Copiar para outro quadro…
         </ContextMenuItem>
-        <ContextMenuSub>
-          <ContextMenuSubTrigger>
-            <span className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full border border-border" style={{ background: colorSwatch(node.color) }} />
-              Cor
-            </span>
-          </ContextMenuSubTrigger>
-          <ContextMenuSubContent className="w-44">
-            {COLOR_OPTIONS.map((option) => (
-              <ContextMenuItem key={option.value} onSelect={() => setColor(option.value)}>
-                <span className="h-3.5 w-3.5 rounded-full border border-border" style={{ background: option.hex }} />
-                {option.label}
-                {node.color === option.value ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
-              </ContextMenuItem>
-            ))}
-          </ContextMenuSubContent>
-        </ContextMenuSub>
+        {node.type !== "panel" ? (
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>
+              <span className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full border border-border" style={{ background: colorSwatch(node.color) }} />
+                Cor
+              </span>
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent className="w-44">
+              {COLOR_OPTIONS.map((option) => (
+                <ContextMenuItem key={option.value} onSelect={() => setColor(option.value)}>
+                  <span className="h-3.5 w-3.5 rounded-full border border-border" style={{ background: option.hex }} />
+                  {option.label}
+                  {node.color === option.value ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
+                </ContextMenuItem>
+              ))}
+            </ContextMenuSubContent>
+          </ContextMenuSub>
+        ) : null}
         <ContextMenuSeparator />
-        <ContextMenuItem onSelect={() => useAppStore.getState().bringToFront([node.id])}>
-          <ArrowUpToLine /> Trazer para frente
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={() => useAppStore.getState().sendToBack([node.id])}>
-          <ArrowDownToLine /> Enviar para trás
-        </ContextMenuItem>
+        {node.type !== "panel" ? (
+          <>
+            <ContextMenuItem onSelect={() => useAppStore.getState().bringToFront([node.id])}>
+              <ArrowUpToLine /> Trazer para frente
+            </ContextMenuItem>
+            <ContextMenuItem onSelect={() => useAppStore.getState().sendToBack([node.id])}>
+              <ArrowDownToLine /> Enviar para trás
+            </ContextMenuItem>
+          </>
+        ) : null}
         <ContextMenuItem
           onSelect={() => useAppStore.getState().updateNode(node.id, { locked: !node.locked }, { label: "Bloquear" })}
         >

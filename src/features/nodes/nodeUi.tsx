@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MessageCircle,
+  PanelsTopLeft,
   PenTool,
   Square,
   StickyNote,
@@ -31,6 +32,7 @@ export const NODE_ICONS: Record<NodeType, LucideIcon> = {
   link: Globe,
   board: LayoutDashboard,
   column: Columns3,
+  panel: PanelsTopLeft,
   drawing: PenTool,
   comment: MessageCircle,
 };
@@ -91,6 +93,8 @@ export function nodeDisplayName(type: NodeType): string {
       return "Quadro";
     case "column":
       return "Coluna";
+    case "panel":
+      return "Painel";
     case "drawing":
       return "Desenho";
     case "comment":

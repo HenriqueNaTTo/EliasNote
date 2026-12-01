@@ -6,7 +6,7 @@ import { makePayload, addNodeToPayload } from "@/test/fixtures";
 import { TaskNode } from "./TaskNode";
 import { ChecklistNode } from "./ChecklistNode";
 import { NoteNode } from "./NoteNode";
-import { ColumnNode } from "./StructureNodes";
+import { PanelNode } from "./StructureNodes";
 import { TextNode } from "./TextNode";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { CanvasNode } from "@/core/domain/types";
@@ -95,34 +95,28 @@ describe("nós do canvas", () => {
     expect(harnessFor(note.id, test.boardId)().content).toContain("adicional");
   });
 
-  it("renderiza uma coluna como painel colorido", () => {
+  it("renderiza um painel colorido de fundo", () => {
     const test = makePayload();
     const panel = addNodeToPayload(test, {
-      type: "column",
+      type: "panel",
       x: 40,
       y: 40,
       title: "Inimigos",
-      panel: true,
       backgroundColor: "#2f5d3a",
     });
     useAppStore.getState().hydrate(test.payload);
 
     function PanelHarness() {
       const node = useAppStore((state) => state.boards[test.boardId].nodes[panel.id]);
-      return <ColumnNode node={node} editing={false} selected={false} />;
+      return <PanelNode node={node} editing={false} selected={false} />;
     }
 
-    const { container } = render(
-      <TooltipProvider>
-        <PanelHarness />
-      </TooltipProvider>,
-    );
+    const { container } = render(<PanelHarness />);
 
     const root = container.querySelector<HTMLElement>(".node-panel");
     expect(root).not.toBeNull();
     expect(root?.style.backgroundColor).toBe("rgb(47, 93, 58)");
-    expect(screen.getByDisplayValue("Inimigos")).toBeInTheDocument();
-    expect(screen.getByLabelText("Cor do painel")).toBeInTheDocument();
+    expect(root?.getAttribute("title")).toBe("Inimigos");
   });
 
   it("mostra miniaturas de desenhos vinculados dentro da nota", () => {

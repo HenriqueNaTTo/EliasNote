@@ -1,6 +1,6 @@
 import type { Viewport } from "@/lib/geometry";
 import { uid } from "@/lib/utils";
-import { COLUMN_HEADER_HEIGHT, COLUMN_ITEM_GAP, COLUMN_MIN_HEIGHT, COLUMN_PADDING } from "./constants";
+import { COLUMN_HEADER_HEIGHT, COLUMN_ITEM_GAP, COLUMN_MIN_HEIGHT, COLUMN_PADDING, DEFAULT_PANEL_COLOR } from "./constants";
 import { createSketch } from "./sketch";
 import type {
   AppSettings,
@@ -87,6 +87,10 @@ export function createNode(boardId: string, seed: NodeSeed): CanvasNode {
     case "column":
       node.title = node.title ?? "Coluna";
       node.h = Math.max(node.h, COLUMN_MIN_HEIGHT);
+      break;
+    case "panel":
+      node.title = node.title ?? "Painel";
+      node.backgroundColor = node.backgroundColor ?? DEFAULT_PANEL_COLOR;
       break;
     case "drawing":
       node.title = node.title ?? "Desenho";

@@ -36,6 +36,7 @@ import type {
 import { COLOR_OPTIONS, CONNECTOR_COLORS, DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS, NODE_LABELS, PRIORITY_LABELS, nodeTexts } from "@/core/domain/constants";
 import { parseRef, refForBoard, refForNode } from "@/core/domain/refs";
 import { boardStats } from "@/core/domain/tree";
+import { expandPanelMoveIds } from "@/core/domain/layout";
 import { nodeDisplayTitle } from "@/core/search/search";
 import { cn, formatBytes, formatDate, sanitizeHexColor, timeAgo } from "@/lib/utils";
 import { AUTO_LANGUAGE, CODE_LANGUAGES, languageLabel, resolveLanguage } from "@/lib/code";
@@ -296,6 +297,7 @@ function BoardPanel() {
 
 function NodePanel({ node }: { node: CanvasNode }) {
   const updateNode = useAppStore((state) => state.updateNode);
+  const moveNodes = useAppStore((state) => state.moveNodes);
   const removeNodes = useAppStore((state) => state.removeNodes);
   const bringToFront = useAppStore((state) => state.bringToFront);
   const sendToBack = useAppStore((state) => state.sendToBack);
@@ -334,6 +336,14 @@ function NodePanel({ node }: { node: CanvasNode }) {
     else downloadBlob(name, new Blob([await sceneToSvgString(node.scene)], { type: "image/svg+xml" }));
   };
 
+  const movePanelBy = (dx: number, dy: number) => {
+    if (dx === 0 && dy === 0) return;
+    const current = useAppStore.getState();
+    const board = activeBoard(current);
+    const ids = board ? expandPanelMoveIds(board.nodes, [node.id]) : [node.id];
+    moveNodes(ids, { x: dx, y: dy });
+  };
+
   return (
     <div>
       <div className="flex items-center gap-2">
@@ -343,7 +353,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold">{nodeDisplayTitle(node)}</p>
           <p className="text-[10.5px] text-muted-foreground">
-            {node.panel ? "Painel" : NODE_LABELS[node.type]} · {node.w}×{node.h}
+            {NODE_LABELS[node.type]} · {node.w}×{node.h}
           </p>
         </div>
         {node.locked ? <Badge variant="outline">Bloqueado</Badge> : null}
@@ -353,12 +363,16 @@ function NodePanel({ node }: { node: CanvasNode }) {
         <IconAction label="Duplicar" disabled={node.locked} onClick={() => duplicateSelection([node.id])}>
           <Copy />
         </IconAction>
-        <IconAction label="Trazer para frente" onClick={() => bringToFront([node.id])}>
-          <ArrowUpToLine />
-        </IconAction>
-        <IconAction label="Enviar para trás" onClick={() => sendToBack([node.id])}>
-          <ArrowDownToLine />
-        </IconAction>
+        {node.type !== "panel" ? (
+          <>
+            <IconAction label="Trazer para frente" onClick={() => bringToFront([node.id])}>
+              <ArrowUpToLine />
+            </IconAction>
+            <IconAction label="Enviar para trás" onClick={() => sendToBack([node.id])}>
+              <ArrowDownToLine />
+            </IconAction>
+          </>
+        ) : null}
         <IconAction
           label={node.locked ? "Desbloquear" : "Bloquear"}
           onClick={() => updateNode(node.id, { locked: !node.locked }, { label: "Bloquear" })}
@@ -382,7 +396,12 @@ function NodePanel({ node }: { node: CanvasNode }) {
         </Button>
       ) : null}
 
-      {node.type !== "image" && node.type !== "video" && node.type !== "file" && node.type !== "drawing" && node.type !== "text" ? (
+      {node.type !== "image" &&
+      node.type !== "video" &&
+      node.type !== "file" &&
+      node.type !== "drawing" &&
+      node.type !== "text" &&
+      node.type !== "panel" ? (
         <>
           {node.type !== "column" ? (
             <>
@@ -405,7 +424,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
             <DrawingBackground node={node} sketch={node.sketch} />
           </>
         ) : null
-      ) : node.type === "column" && (node.panel || node.backgroundColor) ? null : (
+      ) : node.type === "panel" ? null : (
         <>
           <SectionTitle>Cor</SectionTitle>
           <ColorRow
@@ -480,8 +499,24 @@ function NodePanel({ node }: { node: CanvasNode }) {
 
       <SectionTitle>Posição e tamanho</SectionTitle>
       <div className="grid grid-cols-2 gap-2">
-        <NumberField label="X" value={node.x} onCommit={(value) => updateNode(node.id, { x: value }, { label: "Posicionar" })} />
-        <NumberField label="Y" value={node.y} onCommit={(value) => updateNode(node.id, { y: value }, { label: "Posicionar" })} />
+        <NumberField
+          label="X"
+          value={node.x}
+          onCommit={(value) =>
+            node.type === "panel"
+              ? movePanelBy(value - node.x, 0)
+              : updateNode(node.id, { x: value }, { label: "Posicionar" })
+          }
+        />
+        <NumberField
+          label="Y"
+          value={node.y}
+          onCommit={(value) =>
+            node.type === "panel"
+              ? movePanelBy(0, value - node.y)
+              : updateNode(node.id, { y: value }, { label: "Posicionar" })
+          }
+        />
         <NumberField label="Largura" value={node.w} min={80} onCommit={(value) => updateNode(node.id, { w: value }, { label: "Redimensionar" })} />
         <NumberField label="Altura" value={node.h} min={40} onCommit={(value) => updateNode(node.id, { h: value }, { label: "Redimensionar" })} />
       </div>
@@ -756,46 +791,35 @@ function NodeSpecificPanel({
     case "column":
       return (
         <>
-          <SectionTitle>{node.panel ? "Painel" : "Coluna"}</SectionTitle>
-          <label className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-muted-foreground">Fundo colorido</span>
-            <input
-              type="color"
-              value={sanitizeHexColor(node.backgroundColor) ?? DEFAULT_PANEL_COLOR}
-              onChange={(event) =>
-                updateNode(
-                  node.id,
-                  { backgroundColor: event.target.value, panel: true },
-                  { label: "Cor do painel" },
-                )
-              }
-              aria-label="Cor do fundo do painel"
-              className="h-6 w-10 cursor-pointer rounded border border-border bg-transparent p-0"
-            />
-          </label>
-          {node.backgroundColor ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              className="mt-1 w-full justify-start text-muted-foreground"
-              onClick={() =>
-                updateNode(node.id, { backgroundColor: undefined, panel: false }, { label: "Remover fundo do painel" })
-              }
-            >
-              <X className="h-3 w-3" /> Remover fundo colorido
-            </Button>
-          ) : (
-            <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
-              Escolha uma cor para transformar esta coluna em um painel de fundo.
-            </p>
-          )}
-          <div className="mt-2 flex items-center justify-between">
+          <SectionTitle>Coluna</SectionTitle>
+          <div className="flex items-center justify-between">
             <span className="text-xs">Recolhida</span>
             <Switch
               checked={Boolean(node.collapsed)}
               onCheckedChange={(collapsed) => updateNode(node.id, { collapsed }, { label: "Recolher coluna" })}
             />
           </div>
+        </>
+      );
+    case "panel":
+      return (
+        <>
+          <SectionTitle>Painel</SectionTitle>
+          <label className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-muted-foreground">Cor do fundo</span>
+            <input
+              type="color"
+              value={sanitizeHexColor(node.backgroundColor) ?? DEFAULT_PANEL_COLOR}
+              onChange={(event) =>
+                updateNode(node.id, { backgroundColor: event.target.value }, { label: "Cor do painel" })
+              }
+              aria-label="Cor do fundo do painel"
+              className="h-6 w-10 cursor-pointer rounded border border-border bg-transparent p-0"
+            />
+          </label>
+          <p className="mt-2 text-[10px] leading-snug text-muted-foreground">
+            O painel fica sempre atrás dos elementos. Ao movê-lo, os elementos sobre ele acompanham.
+          </p>
         </>
       );
     default:

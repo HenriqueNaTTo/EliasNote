@@ -3,7 +3,7 @@
  * corrompidos são normalizados em vez de descartados.
  */
 import type { AppSettings, Board, CanvasNode, ChecklistItem, CommentReply, Tab, Workspace } from "@/core/domain/types";
-import { DEFAULT_SETTINGS } from "@/core/domain/constants";
+import { DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS } from "@/core/domain/constants";
 import { sanitizeSketch } from "@/core/domain/sketch";
 import { sanitizeHexColor, uid } from "@/lib/utils";
 import type { SerializedTemplate } from "./types";
@@ -54,7 +54,10 @@ export function migrateNode(raw: unknown, boardId: string): CanvasNode | null {
   if (typeof node.id !== "string" || typeof node.type !== "string") return null;
   const timestamp = number(node.createdAt, Date.now());
   const sketch = node.sketch ? sanitizeSketch(node.sketch) : null;
-  const backgroundColor = sanitizeHexColor(node.backgroundColor);
+  const legacyPanel = node.type === "column" && Boolean(node.panel);
+  const type = (legacyPanel ? "panel" : node.type) as CanvasNode["type"];
+  const backgroundColor =
+    sanitizeHexColor(node.backgroundColor) ?? (type === "panel" ? DEFAULT_PANEL_COLOR : undefined);
   const drawingEngine =
     node.drawingEngine === "native" || node.drawingEngine === "excalidraw"
       ? node.drawingEngine
@@ -69,7 +72,7 @@ export function migrateNode(raw: unknown, boardId: string): CanvasNode | null {
     ...(node as Partial<CanvasNode>),
     id: node.id,
     boardId,
-    type: node.type as CanvasNode["type"],
+    type,
     x: number(node.x, 0),
     y: number(node.y, 0),
     w: Math.max(60, number(node.w, 240)),
@@ -77,8 +80,7 @@ export function migrateNode(raw: unknown, boardId: string): CanvasNode | null {
     z: number(node.z, timestamp),
     color: (node.color as CanvasNode["color"]) ?? "none",
     backgroundColor,
-    panel: Boolean(node.panel || backgroundColor),
-    parentId: typeof node.parentId === "string" ? node.parentId : null,
+    parentId: type === "panel" ? null : typeof node.parentId === "string" ? node.parentId : null,
     createdAt: timestamp,
     updatedAt: number(node.updatedAt, timestamp),
     hidden: Boolean(node.hidden),
@@ -104,6 +106,16 @@ export function migrateBoard(raw: unknown): Board | null {
   for (const [id, value] of Object.entries(nodesRaw)) {
     const node = migrateNode(value, board.id);
     if (node) nodes[node.id ?? id] = node;
+  }
+  // Painéis antigos eram colunas com filhos; o painel agora é só fundo.
+  // Preserva os ex-filhos nas posições atuais, sem vínculo de layout.
+  for (const panel of Object.values(nodes)) {
+    if (panel.type !== "panel") continue;
+    for (const child of Object.values(nodes)) {
+      if (child.parentId !== panel.id) continue;
+      child.parentId = null;
+      child.order = undefined;
+    }
   }
   const connectorsRaw = (board.connectors ?? {}) as Record<string, Record<string, unknown>>;
   const connectors: Board["connectors"] = {};

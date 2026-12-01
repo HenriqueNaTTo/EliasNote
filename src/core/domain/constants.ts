@@ -16,6 +16,7 @@ export const NODE_WIDTHS: Record<NodeType, { w: number; h: number; minW: number;
   link: { w: 300, h: 140, minW: 170, minH: 90 },
   board: { w: 300, h: 200, minW: 160, minH: 120 },
   column: { w: 320, h: 320, minW: 220, minH: 180 },
+  panel: { w: 360, h: 420, minW: 120, minH: 80 },
   drawing: { w: 420, h: 300, minW: 180, minH: 120 },
   comment: { w: 260, h: 160, minW: 200, minH: 110 },
 };
@@ -33,6 +34,7 @@ export const NODE_LABELS: Record<NodeType, string> = {
   link: "Link",
   board: "Quadro",
   column: "Coluna",
+  panel: "Painel",
   drawing: "Desenho",
   comment: "Comentário",
 };
@@ -142,6 +144,7 @@ export const NODE_ICONS: Record<NodeType, string> = {
   link: "link",
   board: "layout-dashboard",
   column: "columns",
+  panel: "panels-top-left",
   drawing: "pen-tool",
   comment: "message-circle",
 };

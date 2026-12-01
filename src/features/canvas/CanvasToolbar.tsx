@@ -64,7 +64,6 @@ export function CanvasToolbar() {
   const [linkTitle, setLinkTitle] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [panelOpen, setPanelOpen] = useState(false);
-  const [panelTitle, setPanelTitle] = useState("Painel");
   const [panelColor, setPanelColor] = useState(DEFAULT_PANEL_COLOR);
 
   const createNestedBoard = () => {
@@ -94,17 +93,16 @@ export function CanvasToolbar() {
     if (!board) return;
     const center = viewportCenter();
     addNode(
-      "column",
-      { x: Math.round(center.x - 160), y: Math.round(center.y - 210) },
+      "panel",
+      { x: Math.round(center.x - 180), y: Math.round(center.y - 210) },
       {
-        title: panelTitle.trim() || "Painel",
-        w: 320,
+        title: "Painel",
+        w: 360,
         h: 420,
-        fields: { panel: true, backgroundColor: panelColor, z: 0 },
+        fields: { backgroundColor: panelColor, z: 0 },
       },
     );
     setPanelOpen(false);
-    setPanelTitle("Painel");
     setPanelColor(DEFAULT_PANEL_COLOR);
   };
 
@@ -215,7 +213,6 @@ export function CanvasToolbar() {
         onOpenChange={(open) => {
           setPanelOpen(open);
           if (open) {
-            setPanelTitle("Painel");
             setPanelColor(DEFAULT_PANEL_COLOR);
           }
         }}
@@ -224,22 +221,10 @@ export function CanvasToolbar() {
           <DialogHeader>
             <DialogTitle>Novo painel colorido</DialogTitle>
             <DialogDescription>
-              Crie um fundo colorido para agrupar notas, imagens e outros elementos.
+              Crie um fundo colorido que fica atrás dos elementos. Ao mover o painel, os elementos sobre ele acompanham.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground" htmlFor="panel-title">
-                Título
-              </label>
-              <Input
-                id="panel-title"
-                value={panelTitle}
-                onChange={(event) => setPanelTitle(event.target.value)}
-                placeholder="Painel"
-                autoFocus
-              />
-            </div>
             <div className="space-y-1.5">
               <span className="text-xs font-medium text-muted-foreground">Cor do fundo</span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -273,7 +258,7 @@ export function CanvasToolbar() {
               </label>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Arraste elementos para dentro do painel e altere a cor depois pelo inspector ou pelo cabeçalho.
+              O painel não guarda os elementos: ele é apenas o fundo. A cor pode ser alterada depois pelo inspector.
             </p>
           </div>
           <DialogFooter>

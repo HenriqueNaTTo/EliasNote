@@ -18,6 +18,15 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.9.1": {
+      title: "Panel de fondo independiente",
+      summary: "El panel ahora es solo un fondo de color, siempre detrás, y mueve los elementos que están encima.",
+      changes: [
+        "Panel sin hijos, siempre renderizado detrás de los elementos",
+        "Arrastrar, usar las flechas o el inspector mueve el panel junto con los elementos encima",
+        "Los paneles existentes migran automáticamente y los elementos mantienen su posición",
+      ],
+    },
     "0.9.0": {
       title: "Actualización automática, paneles y ortografía",
       summary: "La app descarga el instalador, las notas corrigen ortografía y los elementos pueden estar en paneles de color.",

@@ -6,7 +6,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAppStore } from "@/core/store";
 import { activeBoard } from "@/core/store/helpers";
@@ -59,42 +59,14 @@ export function ColumnNode({ node }: NodeProps) {
     if (id && type === "drawing") openSketch(id);
   };
 
-  const panel = Boolean(node.panel || node.backgroundColor);
-  const panelBackground = panel
-    ? sanitizeHexColor(node.backgroundColor) ?? DEFAULT_PANEL_COLOR
-    : undefined;
-  const panelInk = panelBackground ? readablePanelInk(panelBackground) : undefined;
-  const darkPanel = panelInk === "#f8fafc";
-  const panelBorder = darkPanel ? "rgba(255, 255, 255, 0.20)" : "rgba(15, 23, 42, 0.20)";
-  const panelStyle = panelBackground
-    ? ({
-        backgroundColor: panelBackground,
-        borderColor: panelBorder,
-        color: panelInk,
-        "--node-ink": panelInk,
-        "--node-border": panelBorder,
-      } as CSSProperties)
-    : undefined;
-
   return (
     <div
       className={cn(
-        "group/column relative flex h-full flex-col overflow-hidden border",
-        panel ? "node-panel" : cn("node-column", nodeColorClass(node.color)),
+        "group/column node-column relative flex h-full flex-col overflow-hidden border",
+        nodeColorClass(node.color),
       )}
-      style={panelStyle}
     >
-      <div
-        className="node-column-bar flex h-[46px] shrink-0 items-center gap-1.5 border-b px-1"
-        style={
-          panelBackground
-            ? {
-                backgroundColor: darkPanel ? "rgba(0, 0, 0, 0.16)" : "rgba(255, 255, 255, 0.30)",
-                borderColor: panelBorder,
-              }
-            : undefined
-        }
-      >
+      <div className="node-column-bar flex h-[46px] shrink-0 items-center gap-1.5 border-b px-1">
         <button
           type="button"
           data-no-drag
@@ -110,39 +82,12 @@ export function ColumnNode({ node }: NodeProps) {
           value={node.title ?? ""}
           onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar coluna" })}
           onPointerDown={stopDrag}
-          placeholder={panel ? "Painel" : "Coluna"}
+          placeholder="Coluna"
           className="node-input min-w-0 flex-1 text-[12.5px] font-semibold placeholder:opacity-40"
         />
         <span className="shrink-0 px-1 text-[10px] font-medium tabular-nums text-muted-foreground">
           {children.length}
         </span>
-        {panel && panelBackground ? (
-          <label
-            data-no-drag
-            title="Cor do painel"
-            onPointerDown={stopDrag}
-            className="relative grid h-4 w-4 shrink-0 cursor-pointer place-items-center"
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border border-current/30"
-              style={{ backgroundColor: panelBackground }}
-            />
-            <input
-              type="color"
-              value={panelBackground}
-              aria-label="Cor do painel"
-              onChange={(event) =>
-                updateNode(
-                  node.id,
-                  { backgroundColor: event.target.value, panel: true },
-                  { label: "Cor do painel" },
-                )
-              }
-              className="h-4 w-4 cursor-pointer rounded-full opacity-0"
-            />
-          </label>
-        ) : null}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -151,13 +96,13 @@ export function ColumnNode({ node }: NodeProps) {
               variant="ghost"
               size="icon-xs"
               className="rounded-none text-muted-foreground opacity-60 hover:bg-foreground/5 hover:opacity-100"
-              aria-label={panel ? "Ações do painel" : "Ações da coluna"}
+              aria-label="Ações da coluna"
             >
               <MoreHorizontal className="h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{panel ? "Adicionar ao painel" : "Adicionar à coluna"}</DropdownMenuLabel>
+            <DropdownMenuLabel>Adicionar à coluna</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => addChild("note")}>
               <NodeTypeIcon type="note" /> Nota
             </DropdownMenuItem>
@@ -185,7 +130,7 @@ export function ColumnNode({ node }: NodeProps) {
               {node.collapsed ? "Expandir" : "Recolher"}
             </DropdownMenuItem>
             <DropdownMenuItem destructive onClick={() => removeNodes([node.id])}>
-              <Trash2 /> {panel ? "Excluir painel e itens" : "Excluir coluna e itens"}
+              <Trash2 /> Excluir coluna e itens
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -196,19 +141,31 @@ export function ColumnNode({ node }: NodeProps) {
           {children.length} {children.length === 1 ? "item recolhido" : "itens recolhidos"}
         </div>
       ) : children.length === 0 ? (
-        <div
-          className="m-1 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-none border border-dashed border-border px-3 text-center"
-          style={panelBackground ? { borderColor: panelBorder } : undefined}
-        >
+        <div className="m-1 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-none border border-dashed border-border px-3 text-center">
           <Plus className="h-4 w-4 text-muted-foreground/50" />
           <p className="text-[11px] leading-snug text-muted-foreground">
-            {panel ? "Arraste elementos para este painel ou use o menu" : "Arraste elementos para esta coluna ou use o menu"}
+            Arraste elementos para esta coluna ou use o menu
           </p>
         </div>
       ) : (
         <div className="flex-1" />
       )}
     </div>
+  );
+}
+
+/** Fundo colorido independente; fica sempre atrás dos demais elementos. */
+export function PanelNode({ node }: NodeProps) {
+  const background = sanitizeHexColor(node.backgroundColor) ?? DEFAULT_PANEL_COLOR;
+  const ink = readablePanelInk(background);
+  const border = ink === "#f8fafc" ? "rgba(255, 255, 255, 0.20)" : "rgba(15, 23, 42, 0.20)";
+  return (
+    <div
+      className="node-panel h-full w-full border"
+      style={{ backgroundColor: background, borderColor: border, color: ink }}
+      title={node.title?.trim() || "Painel colorido"}
+      aria-label={node.title?.trim() || "Painel colorido"}
+    />
   );
 }
 

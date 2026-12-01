@@ -55,7 +55,6 @@ export function nodeDisplayTitle(node: CanvasNode): string {
   if (node.description?.trim()) return truncate(stripHtml(node.description), 70);
   if (node.url?.trim()) return node.url;
   if (node.type === "board") return "Quadro";
-  if (node.panel) return "Painel";
   if (node.items?.length) return truncate(stripHtml(node.items[0].text || "Checklist"), 70);
   return NODE_LABELS[node.type];
 }

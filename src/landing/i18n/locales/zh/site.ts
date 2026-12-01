@@ -225,8 +225,8 @@ export const zhSite: SiteContent = {
         description: "图片、视频和文件作为设备上的附件，带说明文字和灯箱预览，不上传到任何服务器。",
       },
       colunas: {
-        title: "智能列与彩色面板",
-        description: "把元素拖入、重新排序、折叠、调整大小，并连同子项一起移动整列；也可创建自定义背景色的面板。",
+        title: "智能列与背景面板",
+        description: "将元素拖入列中，支持排序、折叠、调整大小和整列移动；彩色面板始终位于元素后方，移动时带动上方元素。",
       },
       comentarios: {
         title: "本地评论",

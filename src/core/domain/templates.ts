@@ -39,6 +39,7 @@ function item(key: string, type: NodeType, x: number, y: number, options: ItemOp
     link: { w: 290, h: 140 },
     board: { w: 300, h: 190 },
     column: { w: 320, h: 320 },
+    panel: { w: 360, h: 420 },
     drawing: { w: 420, h: 300 },
     comment: { w: 260, h: 160 },
   };
@@ -539,7 +540,6 @@ export function boardToTemplatePayload(board: Board, name?: string): TemplatePay
   const fieldsOf = (node: CanvasNode): Partial<CanvasNode> => {
     const fields: Partial<CanvasNode> = { color: node.color };
     if (node.backgroundColor) fields.backgroundColor = node.backgroundColor;
-    if (node.panel) fields.panel = true;
     if (node.title) fields.title = node.title;
     if (node.content) fields.content = node.content;
     if (node.description) fields.description = node.description;

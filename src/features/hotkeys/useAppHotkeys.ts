@@ -3,6 +3,8 @@ import { isEditableTarget } from "@/lib/utils";
 import { SHORTCUTS, eventMatches } from "@/lib/hotkeys";
 import { useAppStore } from "@/core/store";
 import { defaultSize } from "@/core/domain/constants";
+import { expandPanelMoveIds } from "@/core/domain/layout";
+import { activeBoard } from "@/core/store/helpers";
 import type { NodeType } from "@/core/domain/types";
 import { persistenceService } from "@/core/persistence/persistenceService";
 import { openDialogs } from "@/features/shell/dialogActions";
@@ -246,7 +248,11 @@ export function useAppHotkeys(): void {
           ArrowUp: { x: 0, y: -step },
           ArrowDown: { x: 0, y: step },
         }[event.key];
-        if (delta) state.moveNodes(state.selection, delta);
+        if (delta) {
+          const board = activeBoard(state);
+          const ids = board ? expandPanelMoveIds(board.nodes, state.selection) : state.selection;
+          state.moveNodes(ids, delta);
+        }
       }
     };
 

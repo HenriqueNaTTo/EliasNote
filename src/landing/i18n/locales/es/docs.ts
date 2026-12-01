@@ -111,6 +111,7 @@ export const esDocs: DocsContent = {
                 ["Enlace", "Título, descripción, URL y apertura en el navegador predeterminado"],
                 ["Tablero", "Subtablero real, estadísticas, vista previa coloreada y apertura en pestaña"],
                 ["Columna", "Hijos arrastrables, plegar, redimensionar, menú de creación rápida"],
+                ["Panel", "Fondo de color independiente, siempre detrás de los elementos; mover el panel mueve los elementos encima"],
                 ["Comentario", "Autor local, resolución, respuestas y panel dedicado"],
                 ["Dibujo", "Excalidraw completo, miniatura, biblioteca de elementos, exportación"],
                 [

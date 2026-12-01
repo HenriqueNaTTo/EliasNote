@@ -257,9 +257,9 @@ export const enSite: SiteContent = {
           "Images, videos and files with the attachment on the device, caption, lightbox and no upload to servers.",
       },
       colunas: {
-        title: "Columns and colored panels",
+        title: "Columns and background panels",
         description:
-          "Drag elements inside, reorder, collapse, resize and move the whole column with its children. Create panels with a custom background color.",
+          "Drag elements inside, reorder, collapse, resize and move the whole column with its children. Colored panels stay behind elements and follow them when moved.",
       },
       comentarios: {
         title: "Local comments",

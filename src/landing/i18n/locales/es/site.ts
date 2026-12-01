@@ -257,9 +257,9 @@ export const esSite: SiteContent = {
           "Imágenes, videos y archivos con adjunto en el dispositivo, leyenda, vista ampliada y ninguna subida a servidores.",
       },
       colunas: {
-        title: "Columnas y paneles de color",
+        title: "Columnas y paneles de fondo",
         description:
-          "Arrastra elementos dentro, reordena, contrae, redimensiona y mueve la columna entera con sus hijos. Crea paneles con fondo de color personalizado.",
+          "Arrastra elementos dentro, reordena, contrae, redimensiona y mueve la columna entera con sus hijos. Los paneles de color quedan detrás de los elementos y los acompañan al mover.",
       },
       comentarios: {
         title: "Comentarios locales",

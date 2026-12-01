@@ -18,6 +18,15 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.9.1": {
+      title: "Independent background panel",
+      summary: "The panel is now just a colored background, always behind, and moves the elements on top of it.",
+      changes: [
+        "Panel with no children, always rendered behind elements",
+        "Dragging, arrow keys or the inspector move the panel together with the elements over it",
+        "Existing panels migrate automatically and elements keep their positions",
+      ],
+    },
     "0.9.0": {
       title: "Automatic updates, panels and spelling",
       summary: "The app downloads the new installer, notes get spelling suggestions and elements can sit on colored panels.",

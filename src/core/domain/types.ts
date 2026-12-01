@@ -16,6 +16,7 @@ export type NodeType =
   | "link"
   | "board"
   | "column"
+  | "panel"
   | "drawing"
   | "comment";
 
@@ -73,8 +74,6 @@ export interface CanvasNode {
   color: NodeColor;
   /** Cor de fundo personalizada de um painel (hex). */
   backgroundColor?: string;
-  /** Coluna renderizada como painel de fundo sólido. */
-  panel?: boolean;
   locked?: boolean;
   hidden?: boolean;
   /** Quando presente, o nó pertence a uma coluna. */

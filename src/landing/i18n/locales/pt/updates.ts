@@ -18,6 +18,15 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.9.1": {
+      title: "Painel de fundo independente",
+      summary: "O painel virou apenas um fundo colorido, sempre atrás, e move os elementos sobre ele.",
+      changes: [
+        "Painel sem filhos, sempre renderizado atrás dos elementos",
+        "Arrastar, usar as setas ou o inspector move o painel junto com os elementos sobre ele",
+        "Painéis antigos migram automaticamente e os elementos mantêm as posições",
+      ],
+    },
     "0.9.0": {
       title: "Atualização automática, painéis e ortografia",
       summary: "O app baixa o instalador da nova versão, as notas corrigem ortografia e os elementos ganham painéis coloridos.",

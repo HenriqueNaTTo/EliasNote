@@ -59,6 +59,7 @@ describe("persistência local", () => {
       nodes: {
         n1: { id: "n1", type: "task", x: "10", title: "Tarefa" },
         n2: { id: "n2", type: "column", x: 0, y: 0, w: 320, h: 320, panel: true, backgroundColor: "#2f5d3a" },
+        n3: { id: "n3", type: "note", parentId: "n2", x: 10, y: 10, title: "Ex-filho" },
         invalido: { type: "note" },
       },
       connectors: {
@@ -69,8 +70,10 @@ describe("persistência local", () => {
     const loaded = await loadPersisted(adapter);
     const board = loaded?.boards.b1;
     expect(board?.nodes.n1.x).toBe(10);
-    expect(board?.nodes.n2.panel).toBe(true);
+    expect(board?.nodes.n2.type).toBe("panel");
     expect(board?.nodes.n2.backgroundColor).toBe("#2f5d3a");
+    expect(board?.nodes.n2.parentId).toBeNull();
+    expect(board?.nodes.n3.parentId).toBeNull();
     expect(board?.nodes.invalido).toBeUndefined();
     expect(board?.connectors.c1.kind).toBe("elbow");
     expect(board?.connectors.c1.arrowEnd).toBe(true);

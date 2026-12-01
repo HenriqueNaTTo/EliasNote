@@ -7,7 +7,7 @@ import { makePayload } from "@/test/fixtures";
 import { CanvasToolbar } from "./CanvasToolbar";
 
 describe("barra do canvas", () => {
-  it("cria um painel colorido com título e fundo escolhidos", async () => {
+  it("cria um painel colorido de fundo", async () => {
     const test = makePayload();
     useAppStore.getState().hydrate(test.payload);
     const user = userEvent.setup();
@@ -19,21 +19,18 @@ describe("barra do canvas", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Painel colorido" }));
-    const title = screen.getByLabelText("Título");
-    await user.clear(title);
-    await user.type(title, "Inimigos");
     await user.click(screen.getByRole("button", { name: "Cor Verde" }));
     await user.click(screen.getByRole("button", { name: "Criar painel" }));
 
     const panel = Object.values(useAppStore.getState().boards[test.boardId].nodes).find(
-      (node) => node.panel,
+      (node) => node.type === "panel",
     );
     expect(panel).toMatchObject({
-      type: "column",
-      title: "Inimigos",
-      panel: true,
+      type: "panel",
+      title: "Painel",
       backgroundColor: "#2f5d3a",
       z: 0,
+      parentId: null,
     });
   });
 });

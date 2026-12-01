@@ -257,9 +257,9 @@ export const ptSite: SiteContent = {
           "Imagens, vídeos e arquivos com anexo no dispositivo, legenda, lightbox e nenhum upload para servidores.",
       },
       colunas: {
-        title: "Colunas e painéis coloridos",
+        title: "Colunas e painéis de fundo",
         description:
-          "Arraste elementos para dentro, reordene, recolha, redimensione e mova a coluna inteira com os filhos. Crie painéis com fundo de cor personalizada.",
+          "Arraste elementos para dentro, reordene, recolha, redimensione e mova a coluna inteira com os filhos. Painéis coloridos ficam atrás dos elementos e os acompanham ao mover.",
       },
       comentarios: {
         title: "Comentários locais",
