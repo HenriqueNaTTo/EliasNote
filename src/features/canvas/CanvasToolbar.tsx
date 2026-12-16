@@ -12,6 +12,7 @@ import {
   MessageCircle,
   MousePointer2,
   MoveUpRight,
+  Palette,
   PanelsTopLeft,
   PenTool,
   Redo2,
@@ -46,6 +47,7 @@ const TOOLS: { id: ToolId; label: string; shortcut?: string; icon: typeof Sticky
   { id: "column", label: "Coluna", shortcut: "⇧K", icon: Columns3 },
   { id: "drawing", label: "Desenho", shortcut: "D", icon: PenTool },
   { id: "comment", label: "Comentário", shortcut: "M", icon: MessageCircle },
+  { id: "palette", label: "Paleta", shortcut: "P", icon: Palette },
   { id: "connector", label: "Conector", shortcut: "R", icon: MoveUpRight },
 ];
 

@@ -116,6 +116,14 @@ function nodeMarkdown(node: CanvasNode, depth: number): string {
       if (node.resolved) lines.push(`${indent}> Resolvido`);
       break;
     }
+    case "palette": {
+      lines.push(`${indent}### ${title}`);
+      for (const swatch of node.palette ?? []) {
+        const label = swatch.name?.trim() ? ` — ${swatch.name.trim()}` : "";
+        lines.push(`${indent}- \`${swatch.color.toUpperCase()}\`${label}`);
+      }
+      break;
+    }
     default: {
       lines.push(`${indent}- ${title}`);
     }

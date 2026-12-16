@@ -5,6 +5,7 @@ import { CodeNode } from "./CodeNode";
 import { DrawingNode } from "./DrawingNode";
 import { FileNode, ImageNode, LinkNode, VideoNode } from "./MediaNodes";
 import { NoteNode } from "./NoteNode";
+import { PaletteNode } from "./PaletteNode";
 import { TextNode } from "./TextNode";
 import { BoardNode, ColumnNode, CommentNode, PanelNode } from "./StructureNodes";
 import { TaskNode } from "./TaskNode";
@@ -49,6 +50,8 @@ export function NodeRenderer({ node, editing, selected }: NodeRendererProps) {
       return <CommentNode {...props} />;
     case "drawing":
       return <DrawingNode {...props} />;
+    case "palette":
+      return <PaletteNode {...props} />;
     default:
       return (
         <div className="grid h-full place-items-center rounded-xl border border-dashed bg-muted text-xs text-muted-foreground">

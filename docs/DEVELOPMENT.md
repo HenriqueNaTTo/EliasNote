@@ -174,13 +174,14 @@ A suíte usa `vitest` + `jsdom` + Testing Library. `src/test/setup.ts` registra 
 | Área | Arquivos principais |
 | --- | --- |
 | Geometria e layout | `src/lib/geometry.test.ts`, `src/core/domain/layout.test.ts` |
-| Domínio | `sketch.test.ts`, `tree.test.ts`, `tags.test.ts`, `tasks.test.ts`, `templates.test.ts` |
+| Domínio | `sketch.test.ts`, `palette.test.ts`, `tree.test.ts`, `tags.test.ts`, `tasks.test.ts`, `templates.test.ts` |
 | Store/histórico | `src/core/store/store.test.ts` |
 | Persistência/migrações | `src/core/persistence/persistence.test.ts` |
 | Obsidian | `obsidian.test.ts`, `obsidianExample.test.ts`, `importVault.test.ts`, `ObsidianImportDialog.test.tsx` |
 | Exportação/importação | `exporter.test.ts` |
 | Notas/Markdown | `markdown.test.ts`, `livePreview.test.ts`, `MarkdownEditor.test.tsx`, `MarkdownView.test.tsx` |
 | Desenho | `SketchDialog.test.tsx`, `SketchEditor.test.tsx`, `SketchTools.test.tsx`, `sketchImages.test.ts`, `sketchExport.test.ts`, `sceneMerge.test.ts` |
+| Paleta | `palette.test.ts`, `PaletteNode.test.tsx`, `PaletteControls.test.tsx` |
 | Canvas | `canvasPan.test.tsx`, `nodeDragTransfer.test.tsx`, `panelMove.test.tsx`, `duplicateNode.test.tsx`, `TagFilter.test.tsx` |
 | Outros recursos | `tasks`, `presentation`, `update`, `duplicateHotkey` |
 

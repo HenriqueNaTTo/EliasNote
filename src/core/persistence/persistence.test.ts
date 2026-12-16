@@ -60,6 +60,7 @@ describe("persistência local", () => {
         n1: { id: "n1", type: "task", x: "10", title: "Tarefa" },
         n2: { id: "n2", type: "column", x: 0, y: 0, w: 320, h: 320, panel: true, backgroundColor: "#2f5d3a" },
         n3: { id: "n3", type: "note", parentId: "n2", x: 10, y: 10, title: "Ex-filho" },
+        p1: { id: "p1", type: "palette", x: 0, y: 0, palette: [{ id: "c1", color: "#ABC", name: " Tom " }, { color: "ruim" }] },
         invalido: { type: "note" },
       },
       connectors: {
@@ -74,6 +75,7 @@ describe("persistência local", () => {
     expect(board?.nodes.n2.backgroundColor).toBe("#2f5d3a");
     expect(board?.nodes.n2.parentId).toBeNull();
     expect(board?.nodes.n3.parentId).toBeNull();
+    expect(board?.nodes.p1.palette).toEqual([{ id: "c1", color: "#aabbcc", name: "Tom" }]);
     expect(board?.nodes.invalido).toBeUndefined();
     expect(board?.connectors.c1.kind).toBe("elbow");
     expect(board?.connectors.c1.arrowEnd).toBe(true);

@@ -354,6 +354,11 @@ export const esSite: SiteContent = {
         description:
           "Imágenes, videos y archivos con adjunto en el dispositivo, leyenda, vista ampliada y ninguna subida a servidores.",
       },
+      paletas: {
+        title: "Paletas de color",
+        description:
+          "Crea paletas en el tablero con muestras hexadecimales y nombres editables; añade colores, copia cada tono o la paleta completa y expórtala con el Markdown del tablero.",
+      },
       colunas: {
         title: "Columnas y paneles de fondo",
         description:
@@ -524,6 +529,10 @@ export const esSite: SiteContent = {
         "desenho-nota": {
           name: "Dibujo en nota",
           description: "Vincula un dibujo a la nota: la miniatura aparece en la tarjeta y abre el editor.",
+        },
+        paleta: {
+          name: "Paleta",
+          description: "Muestras con hex y nombre, colores editables, copia rápida y contador de tonos para moodboards y dirección de arte.",
         },
         codigo: {
           name: "Código",

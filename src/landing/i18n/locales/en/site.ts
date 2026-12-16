@@ -354,6 +354,11 @@ export const enSite: SiteContent = {
         description:
           "Images, videos and files with the attachment on the device, caption, lightbox and no upload to servers.",
       },
+      paletas: {
+        title: "Color palettes",
+        description:
+          "Build color palettes on the board with editable hex swatches and names; add colors, copy each tone or the whole palette and export it with the board Markdown.",
+      },
       colunas: {
         title: "Columns and background panels",
         description:
@@ -523,6 +528,10 @@ export const enSite: SiteContent = {
         "desenho-nota": {
           name: "Drawing in a note",
           description: "Link a drawing to the note: the thumbnail appears on the card and opens the editor.",
+        },
+        paleta: {
+          name: "Palette",
+          description: "Hex and named swatches, editable colors, quick copy and color count for moodboards and art direction.",
         },
         codigo: {
           name: "Code",

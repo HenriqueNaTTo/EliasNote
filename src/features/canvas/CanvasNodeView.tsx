@@ -309,7 +309,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
       else state.openSketch(node.id);
       return;
     }
-    if (node.type === "column" || node.type === "panel") return;
+    if (node.type === "column" || node.type === "panel" || node.type === "palette") return;
     state.setEditingNode(node.id);
   };
 
@@ -439,7 +439,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
             <PenTool /> Editar desenho
           </ContextMenuItem>
         ) : null}
-        {node.type !== "panel" ? (
+        {node.type !== "panel" && node.type !== "palette" ? (
           <ContextMenuItem onSelect={() => useAppStore.getState().setEditingNode(node.id)}>
             <Upload /> Editar conteúdo
           </ContextMenuItem>

@@ -18,6 +18,17 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.12.0": {
+      title: "Paletas de color en el lienzo",
+      summary:
+        "EliasNote incorpora una tarjeta de paleta editable para guardar colores, nombres y códigos hexadecimales directamente en el tablero.",
+      changes: [
+        "Nuevo elemento Paleta con muestras de hexadecimal y nombre editables, selector de color y copia de cada tono con un clic",
+        "El inspector edita hexadecimal, nombre y color, añade colores sugeridos y quita tonos; hasta 24 colores por paleta",
+        "El atajo P y la herramienta de la barra crean paletas; Copiar paleta copia todos los hexadecimales y el Markdown exportado incluye los colores",
+        "Plantilla Moodboard actualizada con una tarjeta de paleta editable y la búsqueda global filtra paletas",
+      ],
+    },
     "0.11.0": {
       title: "Landing page con lienzo interactivo y flujos creativos",
       summary:

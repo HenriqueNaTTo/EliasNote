@@ -118,6 +118,10 @@ export const esDocs: DocsContent = {
                   "Dibujo en nota",
                   "Vincula un dibujo a la nota (botón de lápiz en la cabecera de la nota); las miniaturas aparecen dentro de la tarjeta y abren el editor",
                 ],
+                [
+                  "Paleta",
+                  "Colores con hexadecimal y nombre editables, selector de color en cada muestra, añadir y quitar colores, copiar un tono o la paleta completa y exportación en Markdown",
+                ],
               ],
             },
           ],
@@ -301,6 +305,7 @@ export const esDocs: DocsContent = {
                 { action: "Nueva columna", keys: [["Mod", "Shift", "K"]] },
                 { action: "Nuevo tablero", keys: [["Mod", "Shift", "N"]] },
                 { action: "Nuevo dibujo", keys: [["D"]] },
+                { action: "Nueva paleta", keys: [["P"]] },
                 { action: "Nuevo comentario", keys: [["M"]] },
                 { action: "Nuevo subtablero en el árbol", keys: [["Menú del tablero", "Nuevo subtablero"]] },
               ],

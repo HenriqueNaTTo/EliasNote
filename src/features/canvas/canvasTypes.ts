@@ -18,6 +18,7 @@ export function toolToNodeType(tool: string): string | null {
     case "column":
     case "drawing":
     case "comment":
+    case "palette":
       return tool;
     case "board":
       return "board";

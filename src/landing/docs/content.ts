@@ -400,6 +400,10 @@ const FEATURES_PAGE: DocPage = {
               "Desenho em nota",
               "Vincule um desenho à nota (botão de caneta no cabeçalho da nota); as miniaturas aparecem dentro do cartão e abrem o editor",
             ],
+            [
+              "Paleta",
+              "Cores com hexadecimal e nome editáveis, seletor de cor em cada amostra, adição e remoção de cores, cópia de um tom ou da paleta inteira e exportação em Markdown",
+            ],
           ],
         },
       ],
@@ -587,6 +591,7 @@ const SHORTCUTS_PAGE: DocPage = {
             { action: "Nova coluna", keys: [["Mod", "Shift", "K"]] },
             { action: "Novo quadro", keys: [["Mod", "Shift", "N"]] },
             { action: "Novo desenho", keys: [["D"]] },
+            { action: "Nova paleta", keys: [["P"]] },
             { action: "Novo comentário", keys: [["M"]] },
             { action: "Novo subquadro na árvore", keys: [["Menu do quadro", "Novo subquadro"]] },
           ],

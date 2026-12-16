@@ -1,4 +1,5 @@
 import type { Point } from "@/lib/geometry";
+import { DEFAULT_PALETTE_COLORS } from "./palette";
 import {
   columnContentHeight,
   createChecklistItem,
@@ -42,6 +43,7 @@ function item(key: string, type: NodeType, x: number, y: number, options: ItemOp
     panel: { w: 360, h: 420 },
     drawing: { w: 420, h: 300 },
     comment: { w: 260, h: 160 },
+    palette: { w: 260, h: 230 },
   };
   const size = defaults[type];
   return {
@@ -83,6 +85,20 @@ const column = (key: string, x: number, y: number, title: string, color: NodeCol
 
 const drawing = (key: string, x: number, y: number, title: string) =>
   item(key, "drawing", x, y, { fields: { title } });
+
+const palette = (
+  key: string,
+  x: number,
+  y: number,
+  title: string,
+  colors: readonly { color: string; name: string }[] = DEFAULT_PALETTE_COLORS,
+) =>
+  item(key, "palette", x, y, {
+    fields: {
+      title,
+      palette: colors.map((entry) => ({ id: "", color: entry.color, name: entry.name })),
+    },
+  });
 
 const code = (
   key: string,
@@ -248,7 +264,8 @@ export const TEMPLATES: TemplateDefinition[] = [
         card("ref-2", 400, 340, "Referência 2", "Adicione uma imagem com duplo clique", "sky"),
         card("ref-3", 700, 340, "Referência 3", "Adicione uma imagem com duplo clique", "mint"),
         card("ref-4", 100, 540, "Referência 4", "Adicione uma imagem com duplo clique", "amber"),
-        drawing("palette", 700, 540, "Paleta e esboços"),
+        palette("palette", 700, 540, "Paleta da fase"),
+        drawing("sketch", 1000, 540, "Esboços"),
       ],
     }),
   },
@@ -556,6 +573,7 @@ export function boardToTemplatePayload(board: Board, name?: string): TemplatePay
     if (node.due) fields.due = node.due;
     if (node.priority) fields.priority = node.priority;
     if (node.items?.length) fields.items = node.items.map((item) => ({ ...item }));
+    if (node.palette?.length) fields.palette = node.palette.map((swatch) => ({ ...swatch }));
     if (node.caption) fields.caption = node.caption;
     if (node.fit) fields.fit = node.fit;
     if (node.url) fields.url = node.url;

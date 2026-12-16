@@ -354,6 +354,11 @@ export const ptSite: SiteContent = {
         description:
           "Imagens, vídeos e arquivos com anexo no dispositivo, legenda, lightbox e nenhum upload para servidores.",
       },
+      paletas: {
+        title: "Paletas de cores",
+        description:
+          "Crie paletas no quadro com amostras em hexadecimal e nomes editáveis; adicione cores, copie cada tom ou a paleta inteira e exporte junto do Markdown do quadro.",
+      },
       colunas: {
         title: "Colunas e painéis de fundo",
         description:
@@ -523,6 +528,10 @@ export const ptSite: SiteContent = {
         "desenho-nota": {
           name: "Desenho em nota",
           description: "Vincule um desenho à nota: a miniatura aparece no cartão e abre o editor.",
+        },
+        paleta: {
+          name: "Paleta",
+          description: "Cores com hex e nome, amostras editáveis, cópia rápida e contagem de tons para moodboards e direção de arte.",
         },
         codigo: {
           name: "Código",

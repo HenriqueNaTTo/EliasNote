@@ -114,6 +114,10 @@ export const enDocs: DocsContent = {
                   "Drawing in a note",
                   "Link a drawing to the note (pen button in the note header); the thumbnails appear inside the card and open the editor",
                 ],
+                [
+                  "Palette",
+                  "Editable hex and named colors, color picker on each swatch, add and remove colors, copy one tone or the whole palette and Markdown export",
+                ],
               ],
             },
           ],
@@ -297,6 +301,7 @@ export const enDocs: DocsContent = {
                 { action: "New column", keys: [["Mod", "Shift", "K"]] },
                 { action: "New board", keys: [["Mod", "Shift", "N"]] },
                 { action: "New drawing", keys: [["D"]] },
+                { action: "New palette", keys: [["P"]] },
                 { action: "New comment", keys: [["M"]] },
                 { action: "New subboard in the tree", keys: [["Board menu", "New subboard"]] },
               ],

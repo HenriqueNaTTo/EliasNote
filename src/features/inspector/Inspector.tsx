@@ -67,6 +67,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { NodeTypeIcon } from "@/features/nodes/nodeUi";
 import { TagEditor } from "./TagEditor";
+import { PaletteControls } from "./PaletteControls";
 import { TextFormatBar } from "@/features/nodes/TextFormatBar";
 import { openDialogs } from "@/features/shell/dialogActions";
 
@@ -801,6 +802,8 @@ function NodeSpecificPanel({
           </div>
         </>
       );
+    case "palette":
+      return <PaletteControls node={node} />;
     case "panel":
       return (
         <>

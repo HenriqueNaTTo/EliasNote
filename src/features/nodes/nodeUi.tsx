@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MessageCircle,
+  Palette,
   PanelsTopLeft,
   PenTool,
   Square,
@@ -35,6 +36,7 @@ export const NODE_ICONS: Record<NodeType, LucideIcon> = {
   panel: PanelsTopLeft,
   drawing: PenTool,
   comment: MessageCircle,
+  palette: Palette,
 };
 
 export function nodeColorClass(color: NodeColor): string {
@@ -99,6 +101,8 @@ export function nodeDisplayName(type: NodeType): string {
       return "Desenho";
     case "comment":
       return "Comentário";
+    case "palette":
+      return "Paleta";
     default:
       return "Elemento";
   }

@@ -295,6 +295,10 @@ export const zhSite: SiteContent = {
         title: "本地媒体",
         description: "图片、视频和文件作为设备上的附件，带说明文字和灯箱预览，不上传到任何服务器。",
       },
+      paletas: {
+        title: "调色板",
+        description: "在画板上创建带可编辑十六进制色块和名称的调色板；可添加颜色、复制单个色值或整组调色板，并随画板 Markdown 一起导出。",
+      },
       colunas: {
         title: "智能列与背景面板",
         description: "将元素拖入列中，支持排序、折叠、调整大小和整列移动；彩色面板始终位于元素后方，移动时只带动完全位于其中的元素。",
@@ -428,6 +432,10 @@ export const zhSite: SiteContent = {
         "desenho-nota": {
           name: "笔记内绘图",
           description: "把绘图关联到笔记：缩略图显示在卡片里，点击即可打开编辑器。",
+        },
+        paleta: {
+          name: "调色板",
+          description: "带十六进制色值和名称的色块、可编辑颜色、快速复制和颜色计数，适合情绪板与美术方向。",
         },
         codigo: {
           name: "代码",

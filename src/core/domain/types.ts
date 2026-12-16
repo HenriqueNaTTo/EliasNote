@@ -18,7 +18,8 @@ export type NodeType =
   | "column"
   | "panel"
   | "drawing"
-  | "comment";
+  | "comment"
+  | "palette";
 
 export type NodeColor = "none" | "amber" | "rose" | "sky" | "mint" | "lilac" | "sand" | "slate";
 
@@ -37,6 +38,14 @@ export interface ChecklistItem {
   id: ID;
   text: string;
   done: boolean;
+}
+
+/** Cor de uma paleta: hexadecimal normalizado e nome opcional. */
+export interface PaletteColor {
+  id: ID;
+  /** Cor em `#rrggbb`. */
+  color: string;
+  name?: string;
 }
 
 export interface CommentReply {
@@ -107,6 +116,9 @@ export interface CanvasNode {
 
   // Checklists
   items?: ChecklistItem[];
+
+  // Paletas de cores
+  palette?: PaletteColor[];
 
   // Mídia e arquivos
   attachmentId?: ID;
@@ -243,7 +255,8 @@ export type ToolId =
   | "column"
   | "drawing"
   | "comment"
-  | "connector";
+  | "connector"
+  | "palette";
 
 export interface HistoryEntry {
   id: string;

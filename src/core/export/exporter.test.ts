@@ -67,6 +67,16 @@ describe("exportação", () => {
     expect(markdown).toContain("func _ready(): pass");
   });
 
+  it("exporta paletas com hexadecimais e nomes no Markdown", () => {
+    const test = makePayload();
+    const board = test.payload.boards[test.boardId];
+    addNodeToPayload(test, { type: "palette", x: 0, y: 0, title: "Paleta da fase" });
+    const markdown = boardToMarkdown(board);
+    expect(markdown).toContain("### Paleta da fase");
+    expect(markdown).toContain("- `#FFBF00` — Manhã");
+    expect(markdown).toContain("- `#257EF4` — Cobalto");
+  });
+
   it("interpreta fragmentos de elementos e arquivos markdown", () => {
     const fragment = JSON.stringify({
       nodes: [

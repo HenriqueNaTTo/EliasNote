@@ -57,6 +57,23 @@ describe("templates", () => {
     }
   });
 
+  it("inclui um nó de paleta editável no modelo de moodboard", () => {
+    const moodboard = TEMPLATES.find((template) => template.id === "moodboard");
+    expect(moodboard).toBeDefined();
+    const payload = moodboard?.build();
+    const paletteItem = payload?.items.find((item) => item.type === "palette");
+    expect(paletteItem?.fields?.palette?.length).toBe(3);
+    const target = board();
+    const { nodes } = instantiateTemplate(target, payload!, { x: 0, y: 0 });
+    const palette = nodes.find((node) => node.type === "palette");
+    expect(palette?.palette?.map((swatch) => swatch.color)).toEqual([
+      "#ffbf00",
+      "#d42511",
+      "#257ef4",
+    ]);
+    expect(palette?.palette?.every((swatch) => Boolean(swatch.id))).toBe(true);
+  });
+
   it("exporta o quadro como modelo e reimporta preservando conteúdo", () => {
     const target = board();
     const payload = TEMPLATE_PAYLOAD;

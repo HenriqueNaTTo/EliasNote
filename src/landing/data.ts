@@ -61,6 +61,7 @@ export const FEATURE_META: FeatureMeta[] = [
   { id: "texto-formatado", category: "elementos", icon: Type },
   { id: "tarefas-checklists", category: "elementos", icon: ListChecks },
   { id: "midia-local", category: "elementos", icon: Image },
+  { id: "paletas", category: "elementos", icon: Palette },
   { id: "colunas", category: "elementos", icon: Columns3 },
   { id: "comentarios", category: "elementos", icon: MessageCircle },
   { id: "conectores", category: "elementos", icon: Link2 },

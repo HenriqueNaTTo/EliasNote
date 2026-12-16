@@ -31,6 +31,7 @@ const TOOL_TYPES: Partial<Record<string, NodeType>> = {
   column: "column",
   drawing: "drawing",
   comment: "comment",
+  palette: "palette",
 };
 
 export function Canvas({ presentation = false }: { presentation?: boolean }) {

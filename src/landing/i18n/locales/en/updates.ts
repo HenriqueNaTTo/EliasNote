@@ -18,6 +18,17 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.12.0": {
+      title: "Color palettes on the canvas",
+      summary:
+        "EliasNote gained an editable palette card to keep colors, names and hex codes right on the board.",
+      changes: [
+        "New Palette element with editable hex and named swatches, color picker and one-click copy of each tone",
+        "Inspector edits hex, name and color, adds suggested colors and removes tones; up to 24 colors per palette",
+        "P shortcut and toolbar tool create palettes; Copy palette copies every hex code and exported Markdown includes the colors",
+        "Moodboard template updated with an editable palette card and global search filters palettes",
+      ],
+    },
     "0.11.0": {
       title: "Landing page with an interactive canvas and creative workflows",
       summary:

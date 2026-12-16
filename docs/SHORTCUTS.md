@@ -36,6 +36,7 @@
 | Nova coluna | `Mod + Shift + K` |
 | Novo quadro | `Mod + Shift + N` |
 | Novo desenho | `D` |
+| Nova paleta | `P` |
 | Novo comentário | `M` |
 | Novo subquadro na árvore | menu do quadro → **Novo subquadro** |
 

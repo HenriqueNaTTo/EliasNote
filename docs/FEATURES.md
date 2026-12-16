@@ -58,6 +58,16 @@ Painéis são **fundos coloridos independentes**, não containers. Use para sepa
 - A cor pode ser trocada no inspector; o painel aceita bloqueio, ocultação, redimensionamento e exclusão como qualquer elemento.
 - Painéis antigos (colunas com a opção “painel”) são convertidos automaticamente na migração; os ex-filhos são desanexados e mantêm a posição.
 
+### Paletas de cores
+
+Paletas são cartões para guardar a direção de arte do projeto (por exemplo, “Paleta da fase”):
+
+- Crie com a ferramenta **Paleta** na barra do canvas ou pelo atalho `P`.
+- Cada cor guarda hexadecimal e nome editável; clique na amostra do cartão para abrir o seletor de cor, em **Adicionar cor** para incluir a próxima cor sugerida ou no código hexadecimal para copiá-lo.
+- No inspector, edite hexadecimal (aceita `#RGB` ou `#RRGGBB`), nome e cor; remova cores individualmente.
+- O botão **Copiar paleta** copia todos os hexadecimais, um por linha; a paleta também sai no Markdown exportado do quadro.
+- O modelo **Moodboard** já inclui um cartão de paleta editável, e o painel **Cores** do inspector continua disponível para colorir o cartão.
+
 ### Quadros, workspaces e abas
 
 - **Workspaces** separam contextos grandes (por exemplo, “Pessoal” e “Estúdio”). Crie, renomeie e exclua pelo seletor da barra lateral.
@@ -96,6 +106,7 @@ Painéis são **fundos coloridos independentes**, não containers. Use para sepa
 | **Comentário** | Revisão local | Autor, resolução, respostas e painel dedicado |
 | **Desenho** | Diagramas e esboços | Motor nativo em SVG; cenas Excalidraw antigas continuam editáveis |
 | **Desenho vinculado** | Ilustrar uma nota | Botão de caneta no cabeçalho da nota; a miniatura aparece dentro do cartão e abre o editor correspondente |
+| **Paleta** | Moodboards e direção de arte | Cores com hexadecimal e nome editáveis, amostras com seletor de cor, cópia rápida e exportação no Markdown |
 
 ## Escrever e formatar
 

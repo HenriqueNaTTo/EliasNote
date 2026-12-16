@@ -23,7 +23,7 @@ export const ACTIONS_URL = `${REPO_URL}/actions`;
 export const DOCS_URL = `${REPO_URL}/tree/main/docs`;
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const EXCALIDRAW_URL = "https://excalidraw.com";
-export const APP_VERSION = "0.11.0";
+export const APP_VERSION = "0.12.0";
 
 /** Ordem das abas no header e no rodapé. Atualizações vive dentro de Documentação. */
 export const TAB_IDS: readonly TabId[] = [
@@ -157,4 +157,5 @@ export const ELEMENT_META: ElementMeta[] = [
   { id: "comentario", dot: "bg-amber-400" },
   { id: "desenho", dot: "bg-rose-400" },
   { id: "desenho-nota", dot: "bg-violet-400" },
+  { id: "paleta", dot: "bg-fuchsia-400" },
 ];

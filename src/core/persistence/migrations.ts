@@ -4,6 +4,7 @@
  */
 import type { AppSettings, Board, CanvasNode, ChecklistItem, CommentReply, Tab, Workspace } from "@/core/domain/types";
 import { DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS } from "@/core/domain/constants";
+import { sanitizePaletteColors } from "@/core/domain/palette";
 import { sanitizeSketch } from "@/core/domain/sketch";
 import { sanitizeHexColor, uid } from "@/lib/utils";
 import type { SerializedTemplate } from "./types";
@@ -86,6 +87,7 @@ export function migrateNode(raw: unknown, boardId: string): CanvasNode | null {
     hidden: Boolean(node.hidden),
     locked: Boolean(node.locked),
     items: node.items ? migrateChecklistItems(node.items) : undefined,
+    palette: node.palette ? sanitizePaletteColors(node.palette) : undefined,
     replies: node.replies ? migrateReplies(node.replies) : undefined,
     sketch: sketch ?? undefined,
     drawingEngine,

@@ -18,6 +18,17 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.12.0": {
+      title: "Paletas de cores no canvas",
+      summary:
+        "O EliasNote ganhou um cartão de paleta editável para guardar cores, nomes e hexadecimais direto no quadro.",
+      changes: [
+        "Novo elemento Paleta com amostras em hexadecimal e nome editáveis, seletor de cor e cópia de cada tom com um clique",
+        "Inspector edita hexadecimal, nome e cor, adiciona cores sugeridas e remove tons; até 24 cores por paleta",
+        "Atalho P e ferramenta na barra criam paletas; o botão Copiar paleta copia todos os hexadecimais e o Markdown exportado inclui as cores",
+        "Modelo Moodboard atualizado com um cartão de paleta editável e busca global filtra paletas",
+      ],
+    },
     "0.11.0": {
       title: "Landing page com canvas interativo e fluxos criativos",
       summary:
