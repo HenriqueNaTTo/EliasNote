@@ -231,6 +231,188 @@ export const ptSite: SiteContent = {
         taskDue: "Sex",
       },
     },
+    showcases: {
+      drawing: {
+        eyebrow: "Desenho e diagramas",
+        title: "Rascunhe, diagrame e exporte",
+        description:
+          "Do esboço rápido ao fluxograma caprichado sem sair do canvas. O Excalidraw vem embutido, o desenho nativo vive junto dos cartões e tudo pode ser exportado.",
+        tabsAria: "Cenas de desenho e diagramas",
+        boardAria: "Quadro de desenho e diagramas do EliasNote",
+        tabs: {
+          excalidraw: {
+            label: "Excalidraw",
+            description: "Fluxos, sistemas e wireframes em um editor Excalidraw embutido no quadro.",
+          },
+          native: {
+            label: "Desenho nativo",
+            description: "Rascunhe direto no canvas com traço livre, formas, setas e texto.",
+          },
+          merge: {
+            label: "Mesclar cenas",
+            description: "Combine desenhos do workspace, importe .excalidraw e exporte em PNG, SVG ou PDF.",
+          },
+        },
+        excalidraw: {
+          sceneLabel: "Fluxo do jogador",
+          nodes: [
+            { title: "Entrada", detail: "Botão ou teclado" },
+            { title: "Física", detail: "Gravidade e pulo" },
+            { title: "Coletar peça", detail: "Ímã magnético" },
+            { title: "Abrir portão", detail: "3 peças reunidas" },
+          ],
+          footnote: "Biblioteca local · autosave incluído",
+        },
+        native: {
+          sceneTitle: "Mapa do esconderijo",
+          sceneMeta: "Desenho nativo · SVG editável",
+          paletteLabel: "Ferramentas",
+          tags: ["Traço livre", "Formas", "Setas"],
+        },
+        merge: {
+          title: "Trazer cena para o quadro",
+          description: "Combine desenhos que já estão em outros quadros ou importe um arquivo .excalidraw.",
+          scenes: [
+            { name: "Mapa da fase", source: "Level design", count: "12 elementos" },
+            { name: "Sistema de combate", source: "Sistemas & mecânicas", count: "8 elementos" },
+            { name: "HUD", source: "hud.excalidraw", count: "5 elementos" },
+          ],
+          mergeAction: "Mesclar selecionados",
+          importAction: "Importar .excalidraw",
+          note: "Conexões, cores e estilos são preservados.",
+          exportLabel: "Exportar em",
+          formats: ["PNG", "SVG", "PDF"],
+        },
+      },
+      organize: {
+        eyebrow: "Organização",
+        title: "Encontre, planeje e apresente",
+        description:
+          "Busque em todos os workspaces, transforme decisões em tarefas e mostre o quadro em tela cheia quando a ideia precisar sair do papel.",
+        tabsAria: "Cenas de organização",
+        boardAria: "Quadro de organização do EliasNote",
+        tabs: {
+          search: {
+            label: "Busca global",
+            description: "Notas, tarefas, quadros, comentários e etiquetas em todos os workspaces com Ctrl/Cmd+K.",
+          },
+          tasks: {
+            label: "Painel de tarefas",
+            description: "Todas as tarefas do workspace com prioridade, prazo e progresso em um painel único.",
+          },
+          present: {
+            label: "Modo apresentação",
+            description: "Percorra os cartões em tela cheia, um por vez, com teclado e contador de slides.",
+          },
+        },
+        search: {
+          query: "ident",
+          results: [
+            { kind: "Nota", title: "Identidade visual", meta: "Pesquisa de campo › Identidade" },
+            { kind: "Quadro", title: "Identidade visual", meta: "3 subquadros · 12 elementos" },
+            { kind: "Tarefa", title: "Revisar identidade visual", meta: "Prioridade alta · sexta" },
+            { kind: "Comentário", title: "Trocar a paleta?", meta: "Cartão de referências" },
+          ],
+          navHint: "navegar",
+          openHint: "abrir",
+          scope: "Todos os workspaces",
+        },
+        tasks: {
+          title: "Painel de tarefas",
+          progressLabel: "5 de 8 concluídas",
+          stats: [
+            { value: "3", label: "Abertas" },
+            { value: "5", label: "Concluídas" },
+            { value: "1", label: "Para hoje" },
+          ],
+          groups: [
+            {
+              label: "Hoje",
+              items: [
+                { title: "Fechar o layout da fase 2", board: "Level design", priority: "Alta", due: "Sex" },
+                { title: "Revisar curva de dano", board: "Sistemas", priority: "Média", due: "Hoje" },
+              ],
+            },
+            {
+              label: "Esta semana",
+              items: [
+                { title: "Exportar referências de arte", board: "Moodboard", priority: "Baixa", due: "Qua" },
+                { title: "Testar contraste da paleta", board: "Direção de arte", priority: "Média", due: "Qui" },
+              ],
+            },
+          ],
+        },
+        present: {
+          barLabel: "Modo apresentação",
+          counter: "3 / 8",
+          slideTitle: "Direção de arte",
+          slideBody: "Formas recortadas, sombras fortes e contraste alto. O tom é sombrio, mas acolhedor.",
+          chips: ["Paleta", "Referências", "Checklist"],
+          hint: "Setas navegam · Esc sai",
+        },
+      },
+      data: {
+        eyebrow: "Modelos e dados",
+        title: "Comece pronto, guarde para sempre",
+        description:
+          "Estruturas prontas para começar rápido, importação de cofres Obsidian e backups locais para nunca perder o que importa.",
+        tabsAria: "Cenas de modelos e dados",
+        boardAria: "Quadro de modelos e dados do EliasNote",
+        tabs: {
+          models: {
+            label: "Modelos prontos",
+            description: "Treze estruturas prontas para jogos e projetos — do GDD ao sprint de produção.",
+          },
+          import: {
+            label: "Importar Obsidian",
+            description: "Traga um cofre inteiro como workspace novo, sem alterar o original e sem upload.",
+          },
+          backup: {
+            label: "Backups e exportação",
+            description: "Snapshots automáticos, restauração com um clique e exportação em quatro formatos.",
+          },
+        },
+        models: {
+          title: "Modelos",
+          count: "13 prontos",
+          items: ["GDD", "Level design", "Kanban", "Sprint de jogo", "Moodboard", "Pesquisa"],
+          action: "Usar modelo",
+          footnote: "Cada modelo já vem com quadros, notas e tarefas de exemplo.",
+        },
+        obsidian: {
+          vaultLabel: "Cofre",
+          tree: ["Projetos", "Pesquisa", "Identidade", "Diário", "Referências", "Anexos"],
+          title: "Importar como workspace",
+          description: "Pastas viram quadros, notas viram Markdown e anexos ficam salvos no dispositivo.",
+          stats: [
+            { value: "64", label: "notas" },
+            { value: "8", label: "quadros" },
+            { value: "12", label: "anexos" },
+          ],
+          badge: "Sem upload",
+          action: "Importar cofre",
+        },
+        backup: {
+          title: "Backups automáticos",
+          action: "Backup agora",
+          rows: [
+            { when: "Hoje · 12:40", size: "1,8 MB" },
+            { when: "Hoje · 12:20", size: "1,8 MB" },
+            { when: "Hoje · 12:00", size: "1,7 MB" },
+          ],
+          restore: "Restaurar",
+          note: "Retenção de 20 snapshots · restauração com um clique",
+          exportTitle: "Exportar quadro",
+          formats: [
+            { label: "PNG", hint: "Imagem do quadro" },
+            { label: "PDF", hint: "Documento pronto" },
+            { label: "Markdown", hint: "Colunas e notas" },
+            { label: "JSON", hint: "Backup reimportável" },
+          ],
+          exportAction: "Exportar",
+        },
+      },
+    },
     workflows: {
       eyebrow: "Para game devs",
       title: "Feito para o trabalho criativo.",

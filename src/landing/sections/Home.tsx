@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppPreview } from "@/landing/components/AppPreview";
 import { CountUp, Reveal } from "@/landing/components/animate";
+import { DataShowcase, DrawingShowcase, OrganizeShowcase } from "@/landing/components/FeatureShowcase";
 import { InteractiveBoard } from "@/landing/components/InteractiveBoard";
 import { WorkflowRail } from "@/landing/components/WorkflowRail";
 import { CheckItem, Container, SectionHeading } from "@/landing/components/ui";
@@ -133,8 +134,14 @@ export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
       {/* Quadro interativo */}
       <InteractiveBoard />
 
+      {/* Desenho e diagramas */}
+      <DrawingShowcase />
+
       {/* Fluxos criativos */}
       <WorkflowRail />
+
+      {/* Organização */}
+      <OrganizeShowcase />
 
       {/* Pilares */}
       <section className="border-b border-border">
@@ -271,6 +278,9 @@ export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
           </Reveal>
         </Container>
       </section>
+
+      {/* Modelos e dados */}
+      <DataShowcase />
 
       {/* CTA final */}
       <section className="border-b border-border">

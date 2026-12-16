@@ -222,6 +222,185 @@ export const zhSite: SiteContent = {
         taskDue: "周五",
       },
     },
+    showcases: {
+      drawing: {
+        eyebrow: "绘图与示意图",
+        title: "随手画，画流程图，再导出",
+        description: "从快速草图到完整流程图，都不用离开画布。Excalidraw 已内置，原生绘图和卡片放在一起，所有内容都能导出。",
+        tabsAria: "绘图与示意图场景",
+        boardAria: "EliasNote 绘图与示意图画板",
+        tabs: {
+          excalidraw: {
+            label: "Excalidraw",
+            description: "在画板内嵌的 Excalidraw 编辑器中绘制流程、系统和线框图。",
+          },
+          native: {
+            label: "原生绘图",
+            description: "直接在画布上自由手绘，支持形状、箭头和文字。",
+          },
+          merge: {
+            label: "合并场景",
+            description: "组合工作区里的绘图、导入 .excalidraw 文件，并导出为 PNG、SVG 或 PDF。",
+          },
+        },
+        excalidraw: {
+          sceneLabel: "玩家流程",
+          nodes: [
+            { title: "输入", detail: "按键或键盘" },
+            { title: "物理", detail: "重力与跳跃" },
+            { title: "拾取零件", detail: "磁铁吸附" },
+            { title: "打开大门", detail: "集齐 3 个零件" },
+          ],
+          footnote: "本地元素库 · 自动保存",
+        },
+        native: {
+          sceneTitle: "藏身处地图",
+          sceneMeta: "原生绘图 · 可编辑 SVG",
+          paletteLabel: "工具",
+          tags: ["自由手绘", "形状", "箭头"],
+        },
+        merge: {
+          title: "把场景带到画板",
+          description: "组合其他画板中已有的绘图，或导入 .excalidraw 文件。",
+          scenes: [
+            { name: "关卡地图", source: "关卡设计", count: "12 个元素" },
+            { name: "战斗系统", source: "系统与机制", count: "8 个元素" },
+            { name: "HUD", source: "hud.excalidraw", count: "5 个元素" },
+          ],
+          mergeAction: "合并所选",
+          importAction: "导入 .excalidraw",
+          note: "连接、颜色和样式都会保留。",
+          exportLabel: "导出格式",
+          formats: ["PNG", "SVG", "PDF"],
+        },
+      },
+      organize: {
+        eyebrow: "组织",
+        title: "找到、规划、演示",
+        description: "在所有工作区里搜索，把决定变成任务，当想法需要离开纸面时，把画板全屏展示出来。",
+        tabsAria: "组织场景",
+        boardAria: "EliasNote 组织画板",
+        tabs: {
+          search: {
+            label: "全局搜索",
+            description: "用 Ctrl/Cmd+K 在所有工作区中查找笔记、任务、画板、评论和标签。",
+          },
+          tasks: {
+            label: "任务面板",
+            description: "在一个面板中查看工作区所有任务的优先级、截止日期和进度。",
+          },
+          present: {
+            label: "演示模式",
+            description: "全屏逐张浏览卡片，支持键盘操作和页码计数。",
+          },
+        },
+        search: {
+          query: "ident",
+          results: [
+            { kind: "笔记", title: "视觉识别", meta: "实地调研 › 视觉识别" },
+            { kind: "画板", title: "视觉识别", meta: "3 个嵌套画板 · 12 个元素" },
+            { kind: "任务", title: "审阅视觉识别", meta: "高优先级 · 周五" },
+            { kind: "评论", title: "要换色板吗？", meta: "参考卡片" },
+          ],
+          navHint: "导航",
+          openHint: "打开",
+          scope: "所有工作区",
+        },
+        tasks: {
+          title: "任务面板",
+          progressLabel: "已完成 5/8",
+          stats: [
+            { value: "3", label: "未完成" },
+            { value: "5", label: "已完成" },
+            { value: "1", label: "今天到期" },
+          ],
+          groups: [
+            {
+              label: "今天",
+              items: [
+                { title: "确定第 2 关布局", board: "关卡设计", priority: "高", due: "周五" },
+                { title: "复查伤害曲线", board: "系统", priority: "中", due: "今天" },
+              ],
+            },
+            {
+              label: "本周",
+              items: [
+                { title: "导出美术参考", board: "情绪板", priority: "低", due: "周三" },
+                { title: "测试色板对比度", board: "美术方向", priority: "中", due: "周四" },
+              ],
+            },
+          ],
+        },
+        present: {
+          barLabel: "演示模式",
+          counter: "3 / 8",
+          slideTitle: "美术方向",
+          slideBody: "剪纸形状、强烈阴影和高对比度。氛围偏暗，但让人感到亲切。",
+          chips: ["色板", "参考", "清单"],
+          hint: "方向键翻页 · Esc 退出",
+        },
+      },
+      data: {
+        eyebrow: "模板与数据",
+        title: "开箱即用，永久保存",
+        description: "现成结构让你快速开始，导入 Obsidian 仓库，并用本地备份留住重要内容。",
+        tabsAria: "模板与数据场景",
+        boardAria: "EliasNote 模板与数据画板",
+        tabs: {
+          models: {
+            label: "现成模板",
+            description: "十三个为游戏和项目准备的结构——从 GDD 到制作冲刺。",
+          },
+          import: {
+            label: "导入 Obsidian",
+            description: "把整个仓库导入为新工作区，不修改原文件，也不上传。",
+          },
+          backup: {
+            label: "备份与导出",
+            description: "自动快照、一键恢复，支持四种导出格式。",
+          },
+        },
+        models: {
+          title: "模板",
+          count: "13 个现成",
+          items: ["GDD", "关卡设计", "看板", "游戏冲刺", "情绪板", "调研"],
+          action: "使用模板",
+          footnote: "每个模板都自带示例画板、笔记和任务。",
+        },
+        obsidian: {
+          vaultLabel: "仓库",
+          tree: ["项目", "调研", "视觉识别", "日记", "参考", "附件"],
+          title: "导入为工作区",
+          description: "文件夹变成画板，笔记变成 Markdown，附件保存在本机。",
+          stats: [
+            { value: "64", label: "笔记" },
+            { value: "8", label: "画板" },
+            { value: "12", label: "附件" },
+          ],
+          badge: "不上传",
+          action: "导入仓库",
+        },
+        backup: {
+          title: "自动备份",
+          action: "立即备份",
+          rows: [
+            { when: "今天 · 12:40", size: "1.8 MB" },
+            { when: "今天 · 12:20", size: "1.8 MB" },
+            { when: "今天 · 12:00", size: "1.7 MB" },
+          ],
+          restore: "恢复",
+          note: "保留 20 个快照 · 一键恢复",
+          exportTitle: "导出画板",
+          formats: [
+            { label: "PNG", hint: "画板图片" },
+            { label: "PDF", hint: "成品文档" },
+            { label: "Markdown", hint: "列与笔记" },
+            { label: "JSON", hint: "可重新导入的备份" },
+          ],
+          exportAction: "导出",
+        },
+      },
+    },
     workflows: {
       eyebrow: "面向游戏开发者",
       title: "为创意工作而生。",

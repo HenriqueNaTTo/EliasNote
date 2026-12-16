@@ -166,6 +166,112 @@ export interface PlatformContent {
   note: string;
 }
 
+/** Cabeçalho + abas de uma vitrine interativa da home. */
+export interface ShowcaseSectionCopy {
+  eyebrow: string;
+  title: string;
+  description: string;
+  tabsAria: string;
+  boardAria: string;
+}
+
+export interface ShowcaseTabCopy {
+  label: string;
+  description: string;
+}
+
+export interface DrawingShowcaseContent extends ShowcaseSectionCopy {
+  tabs: {
+    excalidraw: ShowcaseTabCopy;
+    native: ShowcaseTabCopy;
+    merge: ShowcaseTabCopy;
+  };
+  excalidraw: {
+    sceneLabel: string;
+    nodes: { title: string; detail: string }[];
+    footnote: string;
+  };
+  native: {
+    sceneTitle: string;
+    sceneMeta: string;
+    paletteLabel: string;
+    tags: string[];
+  };
+  merge: {
+    title: string;
+    description: string;
+    scenes: { name: string; source: string; count: string }[];
+    mergeAction: string;
+    importAction: string;
+    note: string;
+    exportLabel: string;
+    formats: string[];
+  };
+}
+
+export interface OrganizeShowcaseContent extends ShowcaseSectionCopy {
+  tabs: {
+    search: ShowcaseTabCopy;
+    tasks: ShowcaseTabCopy;
+    present: ShowcaseTabCopy;
+  };
+  search: {
+    query: string;
+    results: { kind: string; title: string; meta: string }[];
+    navHint: string;
+    openHint: string;
+    scope: string;
+  };
+  tasks: {
+    title: string;
+    progressLabel: string;
+    stats: { value: string; label: string }[];
+    groups: { label: string; items: { title: string; board: string; priority: string; due: string }[] }[];
+  };
+  present: {
+    barLabel: string;
+    counter: string;
+    slideTitle: string;
+    slideBody: string;
+    chips: string[];
+    hint: string;
+  };
+}
+
+export interface DataShowcaseContent extends ShowcaseSectionCopy {
+  tabs: {
+    models: ShowcaseTabCopy;
+    import: ShowcaseTabCopy;
+    backup: ShowcaseTabCopy;
+  };
+  models: {
+    title: string;
+    count: string;
+    items: string[];
+    action: string;
+    footnote: string;
+  };
+  obsidian: {
+    vaultLabel: string;
+    tree: string[];
+    title: string;
+    description: string;
+    stats: { value: string; label: string }[];
+    badge: string;
+    action: string;
+  };
+  backup: {
+    title: string;
+    action: string;
+    rows: { when: string; size: string }[];
+    restore: string;
+    note: string;
+    exportTitle: string;
+    formats: { label: string; hint: string }[];
+    exportAction: string;
+  };
+}
+
 export interface SiteContent {
   beta: {
     /** Selo curto exibido no header, no rodapé e nos downloads, ex.: "Beta". */
@@ -294,6 +400,11 @@ export interface SiteContent {
         taskPriority: string;
         taskDue: string;
       };
+    };
+    showcases: {
+      drawing: DrawingShowcaseContent;
+      organize: OrganizeShowcaseContent;
+      data: DataShowcaseContent;
     };
     workflows: {
       eyebrow: string;

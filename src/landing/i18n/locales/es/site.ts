@@ -231,6 +231,188 @@ export const esSite: SiteContent = {
         taskDue: "Vie",
       },
     },
+    showcases: {
+      drawing: {
+        eyebrow: "Dibujo y diagramas",
+        title: "Bosqueja, diagrama y exporta",
+        description:
+          "Del boceto rápido al diagrama cuidado sin salir del lienzo. Excalidraw viene integrado, el dibujo nativo vive junto a las tarjetas y todo se puede exportar.",
+        tabsAria: "Escenas de dibujo y diagramas",
+        boardAria: "Tablero de dibujo y diagramas de EliasNote",
+        tabs: {
+          excalidraw: {
+            label: "Excalidraw",
+            description: "Flujos, sistemas y wireframes en un editor Excalidraw integrado en el tablero.",
+          },
+          native: {
+            label: "Dibujo nativo",
+            description: "Bosqueja directo en el canvas con trazo libre, formas, flechas y texto.",
+          },
+          merge: {
+            label: "Combinar escenas",
+            description: "Combina dibujos del espacio de trabajo, importa .excalidraw y exporta en PNG, SVG o PDF.",
+          },
+        },
+        excalidraw: {
+          sceneLabel: "Flujo del jugador",
+          nodes: [
+            { title: "Entrada", detail: "Botón o teclado" },
+            { title: "Física", detail: "Gravedad y salto" },
+            { title: "Tomar pieza", detail: "Imán magnético" },
+            { title: "Abrir puerta", detail: "3 piezas reunidas" },
+          ],
+          footnote: "Biblioteca local · guardado automático",
+        },
+        native: {
+          sceneTitle: "Mapa del escondite",
+          sceneMeta: "Dibujo nativo · SVG editable",
+          paletteLabel: "Herramientas",
+          tags: ["Trazo libre", "Formas", "Flechas"],
+        },
+        merge: {
+          title: "Traer escena al tablero",
+          description: "Combina dibujos que ya están en otros tableros o importa un archivo .excalidraw.",
+          scenes: [
+            { name: "Mapa del nivel", source: "Diseño de nivel", count: "12 elementos" },
+            { name: "Sistema de combate", source: "Sistemas y mecánicas", count: "8 elementos" },
+            { name: "HUD", source: "hud.excalidraw", count: "5 elementos" },
+          ],
+          mergeAction: "Combinar seleccionados",
+          importAction: "Importar .excalidraw",
+          note: "Se conservan conexiones, colores y estilos.",
+          exportLabel: "Exportar en",
+          formats: ["PNG", "SVG", "PDF"],
+        },
+      },
+      organize: {
+        eyebrow: "Organización",
+        title: "Encuentra, planifica y presenta",
+        description:
+          "Busca en todos los espacios de trabajo, convierte decisiones en tareas y muestra el tablero a pantalla completa cuando la idea deba salir del papel.",
+        tabsAria: "Escenas de organización",
+        boardAria: "Tablero de organización de EliasNote",
+        tabs: {
+          search: {
+            label: "Búsqueda global",
+            description: "Notas, tareas, tableros, comentarios y etiquetas en todos los espacios de trabajo con Ctrl/Cmd+K.",
+          },
+          tasks: {
+            label: "Panel de tareas",
+            description: "Todas las tareas del espacio de trabajo con prioridad, fecha y progreso en un solo panel.",
+          },
+          present: {
+            label: "Modo presentación",
+            description: "Recorre las tarjetas a pantalla completa, una por una, con teclado y contador de diapositivas.",
+          },
+        },
+        search: {
+          query: "ident",
+          results: [
+            { kind: "Nota", title: "Identidad visual", meta: "Investigación de campo › Identidad" },
+            { kind: "Tablero", title: "Identidad visual", meta: "3 subtableros · 12 elementos" },
+            { kind: "Tarea", title: "Revisar identidad visual", meta: "Prioridad alta · viernes" },
+            { kind: "Comentario", title: "¿Cambiar la paleta?", meta: "Tarjeta de referencias" },
+          ],
+          navHint: "navegar",
+          openHint: "abrir",
+          scope: "Todos los espacios",
+        },
+        tasks: {
+          title: "Panel de tareas",
+          progressLabel: "5 de 8 completadas",
+          stats: [
+            { value: "3", label: "Abiertas" },
+            { value: "5", label: "Completadas" },
+            { value: "1", label: "Para hoy" },
+          ],
+          groups: [
+            {
+              label: "Hoy",
+              items: [
+                { title: "Cerrar el diseño del nivel 2", board: "Diseño de nivel", priority: "Alta", due: "Vie" },
+                { title: "Revisar curva de daño", board: "Sistemas", priority: "Media", due: "Hoy" },
+              ],
+            },
+            {
+              label: "Esta semana",
+              items: [
+                { title: "Exportar referencias de arte", board: "Moodboard", priority: "Baja", due: "Mié" },
+                { title: "Probar contraste de la paleta", board: "Dirección de arte", priority: "Media", due: "Jue" },
+              ],
+            },
+          ],
+        },
+        present: {
+          barLabel: "Modo presentación",
+          counter: "3 / 8",
+          slideTitle: "Dirección de arte",
+          slideBody: "Formas recortadas, sombras fuertes y alto contraste. El tono es oscuro, pero acogedor.",
+          chips: ["Paleta", "Referencias", "Lista"],
+          hint: "Flechas navegan · Esc sale",
+        },
+      },
+      data: {
+        eyebrow: "Plantillas y datos",
+        title: "Empieza listo, guarda para siempre",
+        description:
+          "Estructuras listas para empezar rápido, importación de bóvedas Obsidian y copias locales para no perder nunca lo importante.",
+        tabsAria: "Escenas de plantillas y datos",
+        boardAria: "Tablero de plantillas y datos de EliasNote",
+        tabs: {
+          models: {
+            label: "Plantillas",
+            description: "Trece estructuras listas para juegos y proyectos, del GDD al sprint de producción.",
+          },
+          import: {
+            label: "Importar Obsidian",
+            description: "Trae una bóveda completa como espacio de trabajo nuevo, sin alterar el original y sin subida.",
+          },
+          backup: {
+            label: "Copias y exportación",
+            description: "Copias automáticas, restauración con un clic y exportación en cuatro formatos.",
+          },
+        },
+        models: {
+          title: "Plantillas",
+          count: "13 listas",
+          items: ["GDD", "Diseño de nivel", "Kanban", "Sprint de juego", "Moodboard", "Investigación"],
+          action: "Usar plantilla",
+          footnote: "Cada plantilla trae tableros, notas y tareas de ejemplo.",
+        },
+        obsidian: {
+          vaultLabel: "Bóveda",
+          tree: ["Proyectos", "Investigación", "Identidad", "Diario", "Referencias", "Adjuntos"],
+          title: "Importar como espacio",
+          description: "Las carpetas se vuelven tableros, las notas Markdown y los adjuntos se guardan en el dispositivo.",
+          stats: [
+            { value: "64", label: "notas" },
+            { value: "8", label: "tableros" },
+            { value: "12", label: "adjuntos" },
+          ],
+          badge: "Sin subida",
+          action: "Importar bóveda",
+        },
+        backup: {
+          title: "Copias automáticas",
+          action: "Copiar ahora",
+          rows: [
+            { when: "Hoy · 12:40", size: "1,8 MB" },
+            { when: "Hoy · 12:20", size: "1,8 MB" },
+            { when: "Hoy · 12:00", size: "1,7 MB" },
+          ],
+          restore: "Restaurar",
+          note: "Se guardan 20 copias · restauración con un clic",
+          exportTitle: "Exportar tablero",
+          formats: [
+            { label: "PNG", hint: "Imagen del tablero" },
+            { label: "PDF", hint: "Documento listo" },
+            { label: "Markdown", hint: "Columnas y notas" },
+            { label: "JSON", hint: "Copia reimportable" },
+          ],
+          exportAction: "Exportar",
+        },
+      },
+    },
     workflows: {
       eyebrow: "Para game devs",
       title: "Hecho para el trabajo creativo.",

@@ -158,6 +158,33 @@ describe("landing page do EliasNote", () => {
     expect(card.style.top).toBe("10%");
   });
 
+  it("alterna as cenas das vitrines de desenho, organização e modelos", async () => {
+    const user = userEvent.setup();
+    const { drawing, organize, data } = SITE_CONTENT.pt.home.showcases;
+    renderSite();
+
+    const drawingPanel = screen.getByRole("tabpanel", { name: drawing.boardAria });
+    expect(within(drawingPanel).getByText(drawing.excalidraw.nodes[1].title)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: drawing.tabs.native.label }));
+    expect(within(drawingPanel).getByText(drawing.native.tags[0])).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: drawing.tabs.merge.label }));
+    expect(within(drawingPanel).getByText(drawing.merge.title)).toBeInTheDocument();
+
+    const organizePanel = screen.getByRole("tabpanel", { name: organize.boardAria });
+    expect(within(organizePanel).getByText(organize.search.results[0].meta)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: organize.tabs.tasks.label }));
+    expect(within(organizePanel).getByText(organize.tasks.title)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: organize.tabs.present.label }));
+    expect(within(organizePanel).getByText(organize.present.slideTitle)).toBeInTheDocument();
+
+    const dataPanel = screen.getByRole("tabpanel", { name: data.boardAria });
+    expect(within(dataPanel).getByText(data.models.items[0])).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: data.tabs.import.label }));
+    expect(within(dataPanel).getByText(data.obsidian.title)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: data.tabs.backup.label }));
+    expect(within(dataPanel).getByText(data.backup.exportTitle)).toBeInTheDocument();
+  });
+
   it("troca a cor de destaque pelo dropdown do topo", async () => {
     const user = userEvent.setup();
     renderSite();

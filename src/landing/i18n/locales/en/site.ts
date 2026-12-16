@@ -231,6 +231,188 @@ export const enSite: SiteContent = {
         taskDue: "Fri",
       },
     },
+    showcases: {
+      drawing: {
+        eyebrow: "Drawing and diagrams",
+        title: "Sketch, diagram and export",
+        description:
+          "From a quick sketch to a polished flowchart without leaving the canvas. Excalidraw is built in, native drawing lives next to cards and everything can be exported.",
+        tabsAria: "Drawing and diagram scenes",
+        boardAria: "EliasNote drawing and diagram board",
+        tabs: {
+          excalidraw: {
+            label: "Excalidraw",
+            description: "Flows, systems and wireframes in an Excalidraw editor embedded in the board.",
+          },
+          native: {
+            label: "Native drawing",
+            description: "Sketch directly on the canvas with freehand strokes, shapes, arrows and text.",
+          },
+          merge: {
+            label: "Merge scenes",
+            description: "Combine workspace drawings, import .excalidraw files and export as PNG, SVG or PDF.",
+          },
+        },
+        excalidraw: {
+          sceneLabel: "Player flow",
+          nodes: [
+            { title: "Input", detail: "Button or keyboard" },
+            { title: "Physics", detail: "Gravity and jump" },
+            { title: "Collect piece", detail: "Magnet pull" },
+            { title: "Open gate", detail: "3 pieces gathered" },
+          ],
+          footnote: "Local library · autosave included",
+        },
+        native: {
+          sceneTitle: "Hideout map",
+          sceneMeta: "Native drawing · editable SVG",
+          paletteLabel: "Tools",
+          tags: ["Freehand", "Shapes", "Arrows"],
+        },
+        merge: {
+          title: "Bring a scene into the board",
+          description: "Combine drawings that already live in other boards or import a .excalidraw file.",
+          scenes: [
+            { name: "Level map", source: "Level design", count: "12 elements" },
+            { name: "Combat system", source: "Systems & mechanics", count: "8 elements" },
+            { name: "HUD", source: "hud.excalidraw", count: "5 elements" },
+          ],
+          mergeAction: "Merge selected",
+          importAction: "Import .excalidraw",
+          note: "Connections, colors and styles are preserved.",
+          exportLabel: "Export as",
+          formats: ["PNG", "SVG", "PDF"],
+        },
+      },
+      organize: {
+        eyebrow: "Organization",
+        title: "Find, plan and present",
+        description:
+          "Search across every workspace, turn decisions into tasks and show the board full screen when an idea needs to leave the paper.",
+        tabsAria: "Organization scenes",
+        boardAria: "EliasNote organization board",
+        tabs: {
+          search: {
+            label: "Global search",
+            description: "Notes, tasks, boards, comments and tags across every workspace with Ctrl/Cmd+K.",
+          },
+          tasks: {
+            label: "Task panel",
+            description: "Every workspace task with priority, due date and progress in a single panel.",
+          },
+          present: {
+            label: "Presentation mode",
+            description: "Walk through cards full screen, one at a time, with keyboard controls and a slide counter.",
+          },
+        },
+        search: {
+          query: "ident",
+          results: [
+            { kind: "Note", title: "Visual identity", meta: "Field research › Identity" },
+            { kind: "Board", title: "Visual identity", meta: "3 nested boards · 12 elements" },
+            { kind: "Task", title: "Review visual identity", meta: "High priority · Friday" },
+            { kind: "Comment", title: "Swap the palette?", meta: "Reference card" },
+          ],
+          navHint: "navigate",
+          openHint: "open",
+          scope: "All workspaces",
+        },
+        tasks: {
+          title: "Task panel",
+          progressLabel: "5 of 8 done",
+          stats: [
+            { value: "3", label: "Open" },
+            { value: "5", label: "Done" },
+            { value: "1", label: "Due today" },
+          ],
+          groups: [
+            {
+              label: "Today",
+              items: [
+                { title: "Lock the level 2 layout", board: "Level design", priority: "High", due: "Fri" },
+                { title: "Review damage curve", board: "Systems", priority: "Medium", due: "Today" },
+              ],
+            },
+            {
+              label: "This week",
+              items: [
+                { title: "Export art references", board: "Moodboard", priority: "Low", due: "Wed" },
+                { title: "Test palette contrast", board: "Art direction", priority: "Medium", due: "Thu" },
+              ],
+            },
+          ],
+        },
+        present: {
+          barLabel: "Presentation mode",
+          counter: "3 / 8",
+          slideTitle: "Art direction",
+          slideBody: "Cut-out shapes, strong shadows and high contrast. The tone is dark, but welcoming.",
+          chips: ["Palette", "References", "Checklist"],
+          hint: "Arrows navigate · Esc exits",
+        },
+      },
+      data: {
+        eyebrow: "Templates and data",
+        title: "Start ready, keep forever",
+        description:
+          "Ready-made structures to start fast, Obsidian vault import and local backups so you never lose what matters.",
+        tabsAria: "Template and data scenes",
+        boardAria: "EliasNote templates and data board",
+        tabs: {
+          models: {
+            label: "Templates",
+            description: "Thirteen ready-made structures for games and projects — from the GDD to the production sprint.",
+          },
+          import: {
+            label: "Import Obsidian",
+            description: "Bring a whole vault in as a new workspace, without changing the original and with no upload.",
+          },
+          backup: {
+            label: "Backups and export",
+            description: "Automatic snapshots, one-click restore and export in four formats.",
+          },
+        },
+        models: {
+          title: "Templates",
+          count: "13 ready",
+          items: ["GDD", "Level design", "Kanban", "Game sprint", "Moodboard", "Research"],
+          action: "Use template",
+          footnote: "Every template comes with sample boards, notes and tasks.",
+        },
+        obsidian: {
+          vaultLabel: "Vault",
+          tree: ["Projects", "Research", "Identity", "Journal", "References", "Attachments"],
+          title: "Import as workspace",
+          description: "Folders become boards, notes become Markdown and attachments stay saved on your device.",
+          stats: [
+            { value: "64", label: "notes" },
+            { value: "8", label: "boards" },
+            { value: "12", label: "attachments" },
+          ],
+          badge: "No upload",
+          action: "Import vault",
+        },
+        backup: {
+          title: "Automatic backups",
+          action: "Back up now",
+          rows: [
+            { when: "Today · 12:40", size: "1.8 MB" },
+            { when: "Today · 12:20", size: "1.8 MB" },
+            { when: "Today · 12:00", size: "1.7 MB" },
+          ],
+          restore: "Restore",
+          note: "20 snapshots kept · one-click restore",
+          exportTitle: "Export board",
+          formats: [
+            { label: "PNG", hint: "Board image" },
+            { label: "PDF", hint: "Ready document" },
+            { label: "Markdown", hint: "Columns and notes" },
+            { label: "JSON", hint: "Reimportable backup" },
+          ],
+          exportAction: "Export",
+        },
+      },
+    },
     workflows: {
       eyebrow: "For game devs",
       title: "Made for creative work.",
