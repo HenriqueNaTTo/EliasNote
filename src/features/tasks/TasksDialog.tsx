@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, ListTodo, Search, X } from "lucide-react";
 import { useAppStore } from "@/core/store";
 import {
   addDaysKey,
   collectTasks,
   localDateKey,
-  type TaskBucket,
   type TaskEntry,
 } from "@/core/domain/tasks";
 import { PRIORITY_LABELS } from "@/core/domain/constants";
@@ -31,16 +30,10 @@ const FILTERS: { id: TaskFilter; label: string }[] = [
   { id: "done", label: "Concluídas" },
 ];
 
-const GROUPS: { id: TaskBucket; label: string }[] = [
-  { id: "overdue", label: "Atrasadas" },
-  { id: "today", label: "Hoje" },
-  { id: "week", label: "Próximos 7 dias" },
-  { id: "later", label: "Depois" },
-  { id: "none", label: "Sem prazo" },
-];
-
 const MAX_VISIBLE = 200;
 const SHORT_DATE = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" });
+
+const PRIORITY_RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
 
 const PRIORITY_VARIANT: Record<Priority, "danger" | "warning" | "outline"> = {
   high: "danger",
@@ -52,14 +45,60 @@ function formatDue(due: string): string {
   return SHORT_DATE.format(new Date(`${due}T12:00:00`)).replace(".", "");
 }
 
-function dueLabel(due: string | undefined, today: string): { text: string; className: string } {
+interface DueLabel {
+  text: string;
+  className: string;
+  dotClassName: string;
+}
+
+function dueLabel(due: string | undefined, today: string): DueLabel {
   if (!due || !/^\d{4}-\d{2}-\d{2}$/.test(due)) {
-    return { text: "Sem prazo", className: "text-muted-foreground" };
+    return {
+      text: "Sem prazo",
+      className: "text-muted-foreground",
+      dotClassName: "bg-muted-foreground/40",
+    };
   }
-  if (due < today) return { text: `Atrasada · ${formatDue(due)}`, className: "text-destructive" };
-  if (due === today) return { text: "Hoje", className: "text-amber-600 dark:text-amber-400" };
-  if (due === addDaysKey(today, 1)) return { text: "Amanhã", className: "text-muted-foreground" };
-  return { text: formatDue(due), className: "text-muted-foreground" };
+  if (due < today) {
+    return {
+      text: `Atrasada · ${formatDue(due)}`,
+      className: "text-destructive",
+      dotClassName: "bg-destructive",
+    };
+  }
+  if (due === today) {
+    return {
+      text: "Hoje",
+      className: "text-amber-600 dark:text-amber-400",
+      dotClassName: "bg-amber-500",
+    };
+  }
+  if (due === addDaysKey(today, 1)) {
+    return {
+      text: "Amanhã",
+      className: "text-muted-foreground",
+      dotClassName: "bg-muted-foreground/60",
+    };
+  }
+  return {
+    text: formatDue(due),
+    className: "text-muted-foreground",
+    dotClassName: "bg-muted-foreground/60",
+  };
+}
+
+/** Ordena a linha do tempo: prazos do mais próximo ao mais distante; sem prazo ao final. */
+function compareTimeline(a: TaskEntry, b: TaskEntry): number {
+  if (a.done !== b.done) return a.done ? 1 : -1;
+  if (a.done) return b.updatedAt - a.updatedAt;
+  if (a.due !== b.due) {
+    if (!a.due) return 1;
+    if (!b.due) return -1;
+    return a.due.localeCompare(b.due);
+  }
+  const priority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+  if (priority !== 0) return priority;
+  return a.title.localeCompare(b.title);
 }
 
 function matchesFilter(task: TaskEntry, filter: TaskFilter): boolean {
@@ -70,7 +109,7 @@ function matchesFilter(task: TaskEntry, filter: TaskFilter): boolean {
   return task.bucket === filter;
 }
 
-function TaskRow({
+function TaskCard({
   task,
   today,
   onOpen,
@@ -82,48 +121,70 @@ function TaskRow({
   onToggle: (task: TaskEntry) => void;
 }) {
   const due = dueLabel(task.due, today);
+  const boardPath = `${task.workspaceName} / ${task.path.join(" / ")}`;
   return (
-    <div className="group flex items-start gap-2 border-b border-border/60 px-2 py-2 last:border-0 hover:bg-accent/50">
-      <button
-        type="button"
-        onClick={() => onToggle(task)}
-        aria-label={task.done ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
-        aria-pressed={task.done}
+    <li className="shrink-0">
+      <article
         className={cn(
-          "mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition-colors",
-          task.done
-            ? "border-transparent bg-emerald-500 text-white hover:bg-emerald-600"
-            : "border-border bg-background text-transparent hover:border-primary hover:bg-primary/10",
+          "group flex h-72 w-48 flex-col rounded-xl border p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md",
+          task.done ? "border-border/70 bg-muted/30" : "border-border bg-card",
         )}
       >
-        <Check className="h-3 w-3" strokeWidth={3} />
-      </button>
-
-      <button type="button" onClick={() => onOpen(task)} className="min-w-0 flex-1 text-left">
-        <span className="flex min-w-0 items-center gap-2">
+        <div className="flex items-start justify-between gap-2">
           <span
             className={cn(
-              "truncate text-[12.5px] font-medium",
+              "flex min-w-0 items-center gap-1.5 text-[11px] font-medium",
+              due.className,
+            )}
+          >
+            <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", due.dotClassName)} aria-hidden="true" />
+            <span className="truncate">{due.text}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => onToggle(task)}
+            aria-label={task.done ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
+            aria-pressed={task.done}
+            className={cn(
+              "grid h-[18px] w-[18px] shrink-0 place-items-center rounded border transition-colors",
+              task.done
+                ? "border-transparent bg-emerald-500 text-white hover:bg-emerald-600"
+                : "border-border bg-background text-transparent hover:border-primary hover:bg-primary/10",
+            )}
+          >
+            <Check className="h-3 w-3" strokeWidth={3} />
+          </button>
+        </div>
+
+        <Badge
+          variant={PRIORITY_VARIANT[task.priority]}
+          className="mt-2 w-fit shrink-0 px-1.5 py-0 text-[9px]"
+        >
+          {PRIORITY_LABELS[task.priority]}
+        </Badge>
+
+        <button
+          type="button"
+          onClick={() => onOpen(task)}
+          className="mt-2 flex min-h-0 min-w-0 flex-1 flex-col rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        >
+          <span
+            className={cn(
+              "line-clamp-4 w-full break-words text-[13px] font-medium leading-snug",
               task.done && "text-muted-foreground line-through",
             )}
           >
             {task.title}
           </span>
-          <Badge variant={PRIORITY_VARIANT[task.priority]} className="shrink-0 px-1 py-0 text-[8.5px]">
-            {PRIORITY_LABELS[task.priority]}
-          </Badge>
-        </span>
-        <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px]">
-          <span className={due.className}>{due.text}</span>
-          <span className="text-muted-foreground/40">·</span>
-          <span className="truncate text-muted-foreground">
-            {task.workspaceName} / {task.path.join(" / ")}
+          <span className="mt-auto flex items-end gap-1.5 pt-2 text-[10px] text-muted-foreground">
+            <span className="line-clamp-2 min-w-0 flex-1 break-words" title={boardPath}>
+              {boardPath}
+            </span>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-foreground" />
           </span>
-        </span>
-      </button>
-
-      <ChevronRight className="mt-1 h-3.5 w-3.5 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-foreground" />
-    </div>
+        </button>
+      </article>
+    </li>
   );
 }
 
@@ -137,6 +198,7 @@ export function TasksDialog() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<TaskFilter>("open");
   const today = localDateKey();
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   const tasks = useMemo(
     () => (open ? collectTasks(boards, workspaces, today) : []),
@@ -156,17 +218,18 @@ export function TasksDialog() {
 
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = useMemo(() => {
-    return tasks.filter((task) => {
-      if (!matchesFilter(task, filter)) return false;
-      if (!normalizedQuery) return true;
-      return `${task.title} ${task.workspaceName} ${task.path.join(" ")}`
-        .toLowerCase()
-        .includes(normalizedQuery);
-    });
+    return tasks
+      .filter((task) => {
+        if (!matchesFilter(task, filter)) return false;
+        if (!normalizedQuery) return true;
+        return `${task.title} ${task.workspaceName} ${task.path.join(" ")}`
+          .toLowerCase()
+          .includes(normalizedQuery);
+      })
+      .sort(compareTimeline);
   }, [tasks, filter, normalizedQuery]);
 
   const visible = filtered.slice(0, MAX_VISIBLE);
-  const showGroups = filter === "open";
 
   useEffect(() => {
     if (!open) {
@@ -175,24 +238,32 @@ export function TasksDialog() {
     }
   }, [open]);
 
+  // Converte a roda vertical em rolagem horizontal na linha do tempo.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!open || !scroller) return;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (scroller.scrollWidth <= scroller.clientWidth) return;
+      event.preventDefault();
+      scroller.scrollLeft += event.deltaY;
+    };
+    scroller.addEventListener("wheel", onWheel, { passive: false });
+    return () => scroller.removeEventListener("wheel", onWheel);
+  }, [open, visible.length]);
+
   const openTask = (task: TaskEntry) => {
     openBoard(task.boardId);
     requestAnimationFrame(() => focusNode(task.id));
     close();
   };
 
-  const sectionLabel =
-    filter === "done"
-      ? "Concluídas"
-      : filter === "overdue"
-        ? "Atrasadas"
-        : filter === "today"
-          ? "Hoje"
-          : "Hoje e próximos 7 dias";
+  const timelineLabel =
+    filter === "done" ? "Tarefas concluídas" : "Tarefas do mais próximo ao mais distante";
 
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? undefined : close())}>
-      <DialogContent className="top-[8%] max-w-2xl translate-y-0 gap-0 overflow-hidden p-0">
+      <DialogContent className="top-[8%] max-w-4xl translate-y-0 gap-0 overflow-hidden p-0">
         <div className="flex items-start gap-3 border-b border-border px-4 py-3 pr-10">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <ListTodo className="h-4 w-4" />
@@ -200,7 +271,7 @@ export function TasksDialog() {
           <div className="min-w-0">
             <DialogTitle className="text-sm">Tarefas</DialogTitle>
             <DialogDescription>
-              Prazos e prioridades de todos os quadros, em um só lugar.
+              Prazos e prioridades de todos os quadros, do mais próximo ao mais distante.
             </DialogDescription>
           </div>
         </div>
@@ -259,58 +330,31 @@ export function TasksDialog() {
           ))}
         </div>
 
-        <div className="max-h-[52vh] min-h-[180px] overflow-y-auto p-2 scrollbar-thin">
-          {visible.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-1.5 py-12 text-center">
-              <ListTodo className="h-5 w-5 text-muted-foreground/60" />
-              <p className="text-xs font-medium">
-                {normalizedQuery
-                  ? "Nenhuma tarefa corresponde a este filtro."
-                  : filter === "done"
-                    ? "Nenhuma tarefa concluída ainda."
-                    : filter === "open"
-                      ? "Nenhuma tarefa em aberto."
-                      : "Nenhuma tarefa neste filtro."}
-              </p>
-              <p className="max-w-xs text-[10.5px] text-muted-foreground">
-                Crie uma tarefa no canvas com <kbd className="rounded border border-border px-1">T</kbd>{" "}
-                ou pelo menu flutuante.
-              </p>
-            </div>
-          ) : showGroups ? (
-            GROUPS.map((group) => {
-              const items = visible.filter((task) => task.bucket === group.id);
-              if (items.length === 0) return null;
-              return (
-                <section key={group.id} aria-label={group.label}>
-                  <div className="flex items-center gap-2 px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {group.label}
-                    <span className="rounded-full bg-muted px-1.5 py-0.5 text-[9px] tabular-nums">
-                      {items.length}
-                    </span>
-                  </div>
-                  {items.map((task) => (
-                    <TaskRow
-                      key={task.id}
-                      task={task}
-                      today={today}
-                      onOpen={openTask}
-                      onToggle={(item) => toggleTask(item.id)}
-                    />
-                  ))}
-                </section>
-              );
-            })
-          ) : (
-            <section aria-label={sectionLabel}>
-              <div className="flex items-center gap-2 px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                {sectionLabel}
-                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[9px] tabular-nums">
-                  {visible.length}
-                </span>
-              </div>
+        {visible.length === 0 ? (
+          <div className="flex min-h-[220px] flex-col items-center justify-center gap-1.5 px-4 py-12 text-center">
+            <ListTodo className="h-5 w-5 text-muted-foreground/60" />
+            <p className="text-xs font-medium">
+              {normalizedQuery
+                ? "Nenhuma tarefa corresponde a este filtro."
+                : filter === "done"
+                  ? "Nenhuma tarefa concluída ainda."
+                  : filter === "open"
+                    ? "Nenhuma tarefa em aberto."
+                    : "Nenhuma tarefa neste filtro."}
+            </p>
+            <p className="max-w-xs text-[10.5px] text-muted-foreground">
+              Crie uma tarefa no canvas com <kbd className="rounded border border-border px-1">T</kbd>{" "}
+              ou pelo menu flutuante.
+            </p>
+          </div>
+        ) : (
+          <div
+            ref={scrollerRef}
+            className="overflow-x-auto overscroll-x-contain px-4 py-3 scrollbar-thin"
+          >
+            <ol aria-label={timelineLabel} className="flex w-max items-stretch gap-3">
               {visible.map((task) => (
-                <TaskRow
+                <TaskCard
                   key={task.id}
                   task={task}
                   today={today}
@@ -318,9 +362,9 @@ export function TasksDialog() {
                   onToggle={(item) => toggleTask(item.id)}
                 />
               ))}
-            </section>
-          )}
-        </div>
+            </ol>
+          </div>
+        )}
 
         <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-[10px] text-muted-foreground">
           <span>
@@ -328,7 +372,7 @@ export function TasksDialog() {
               ? `Mostrando ${MAX_VISIBLE} de ${filtered.length} tarefas`
               : `${filtered.length} ${filtered.length === 1 ? "tarefa" : "tarefas"}`}
           </span>
-          <span className="hidden sm:inline">Clique para abrir no quadro · Esc fecha</span>
+          <span className="hidden sm:inline">Clique para abrir no quadro · Role para o lado · Esc fecha</span>
         </div>
       </DialogContent>
     </Dialog>

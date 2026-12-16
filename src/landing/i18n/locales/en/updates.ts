@@ -18,6 +18,16 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.13.0": {
+      title: "Task panel as a horizontal timeline",
+      summary:
+        "The task panel now shows cards side by side, ordered from the nearest due date to the farthest.",
+      changes: [
+        "Vertical cards in a horizontal timeline with side scrolling; the mouse wheel also scrolls the row",
+        "Tasks sorted by due date, from nearest to farthest, with undated tasks at the end",
+        "Each card shows due date, priority and board path, and lets you complete it or open it on the canvas",
+      ],
+    },
     "0.12.0": {
       title: "Color palettes on the canvas",
       summary:

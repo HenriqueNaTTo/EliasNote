@@ -18,6 +18,16 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.13.0": {
+      title: "Panel de tareas en línea de tiempo horizontal",
+      summary:
+        "El panel de tareas ahora muestra tarjetas lado a lado, ordenadas de la fecha más próxima a la más lejana.",
+      changes: [
+        "Tarjetas verticales en una línea de tiempo horizontal con desplazamiento lateral; la rueda del ratón también desplaza la fila",
+        "Tareas ordenadas por fecha, de la más próxima a la más lejana, con las que no tienen fecha al final",
+        "Cada tarjeta muestra fecha, prioridad y ruta del tablero, y permite completarla o abrirla en el canvas",
+      ],
+    },
     "0.12.0": {
       title: "Paletas de color en el lienzo",
       summary:

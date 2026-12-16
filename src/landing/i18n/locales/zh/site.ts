@@ -548,7 +548,7 @@ export const zhSite: SiteContent = {
       },
       "painel-tarefas": {
         title: "任务面板",
-        description: "把所有画板的截止日期、优先级和任务集中在一个列表中：一键完成或打开画布上的元素。",
+        description: "所有画板的截止日期、优先级和任务组成横向时间线，从最近到最远排列：一键完成或打开画布上的元素。",
       },
       etiquetas: {
         title: "标签与筛选",

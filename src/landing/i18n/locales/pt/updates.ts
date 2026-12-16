@@ -18,6 +18,16 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.13.0": {
+      title: "Painel de tarefas em linha do tempo horizontal",
+      summary:
+        "O painel de tarefas agora exibe cartões lado a lado, ordenados do prazo mais próximo ao mais distante.",
+      changes: [
+        "Cartões verticais em linha do tempo horizontal com rolagem lateral; a roda do mouse também rola a linha",
+        "Tarefas ordenadas pelo prazo, do mais próximo ao mais distante, com as sem prazo ao final",
+        "Cada cartão mostra prazo, prioridade e caminho do quadro, e permite concluir ou abrir no canvas",
+      ],
+    },
     "0.12.0": {
       title: "Paletas de cores no canvas",
       summary:

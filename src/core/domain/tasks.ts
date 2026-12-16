@@ -61,7 +61,7 @@ export function taskTitle(node: CanvasNode): string {
 
 /**
  * Percorre todos os quadros (inclusive subquadros) e devolve as tarefas abertas
- * e concluídas em ordem estável. O painel filtra e agrupa o resultado.
+ * e concluídas em ordem estável. O painel filtra e ordena o resultado.
  */
 export function collectTasks(
   boards: Record<ID, Board>,

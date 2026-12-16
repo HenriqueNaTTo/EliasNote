@@ -638,7 +638,7 @@ export const enSite: SiteContent = {
       "painel-tarefas": {
         title: "Task panel",
         description:
-          "Due dates, priorities and tasks from every board in one list: complete them or open the element on the canvas in one click.",
+          "Due dates, priorities and tasks from every board in a horizontal timeline, from nearest to farthest: complete them or open the element on the canvas in one click.",
       },
       etiquetas: {
         title: "Tags and filters",

@@ -638,7 +638,7 @@ export const ptSite: SiteContent = {
       "painel-tarefas": {
         title: "Painel de tarefas",
         description:
-          "Prazos, prioridades e tarefas de todos os quadros em uma lista única: conclua ou abra o elemento no canvas com um clique.",
+          "Prazos, prioridades e tarefas de todos os quadros em uma linha do tempo horizontal, do mais próximo ao mais distante: conclua ou abra o elemento no canvas com um clique.",
       },
       etiquetas: {
         title: "Etiquetas e filtros",

@@ -246,7 +246,7 @@ O frontend consulta `releases/latest` ao abrir e a cada 6 horas; a seleção do 
 - `searchBoards` percorre todos os quadros e pontua título, conteúdo, descrição, URL, nome, label, autor, itens, respostas e tags. Não há índice persistido; o custo é linear.
 - `visibleNodeIdsForTag` mantém ancestrais de coluna e, se a coluna tem a tag, seus filhos.
 - Backlinks são derivados por varredura de `references`; não há tabela de índice.
-- `collectTasks` percorre quadros e ignora tarefas em colunas ocultas; o painel agrupa por atraso/hoje/semana/depois.
+- `collectTasks` percorre quadros e ignora tarefas em colunas ocultas; o painel ordena os cartões em linha do tempo horizontal pelo prazo, do mais próximo ao mais distante.
 
 ## Importação do Obsidian
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useAppStore } from "@/core/store";
 import { addDaysKey, localDateKey } from "@/core/domain/tasks";
@@ -43,13 +43,24 @@ afterEach(() => {
   useAppStore.getState().closeDialog();
 });
 
+function timelineTitles() {
+  const timeline = screen.getByRole("list", { name: "Tarefas do mais próximo ao mais distante" });
+  return within(timeline)
+    .getAllByRole("listitem")
+    .map((item) => item.querySelector("article")?.textContent ?? item.textContent);
+}
+
 describe("painel de tarefas", () => {
-  it("lista tarefas de todos os quadros, agrupa por prazo e permite filtrar", async () => {
+  it("lista tarefas de todos os quadros em linha do tempo horizontal e permite filtrar", async () => {
     const { test } = setup();
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("Corrigir dano")).toBeInTheDocument();
     expect(screen.getByText("Revisar GDD")).toBeInTheDocument();
+    const timeline = screen.getByRole("list", { name: "Tarefas do mais próximo ao mais distante" });
+    expect(timeline).toHaveClass("flex");
+    expect(timeline.closest(".overflow-x-auto")).not.toBeNull();
+    expect(within(timeline).getAllByRole("listitem")).toHaveLength(2);
 
     await userEvent.click(screen.getByRole("button", { name: /Atrasadas/ }));
     expect(screen.getByText("Corrigir dano")).toBeInTheDocument();
@@ -61,6 +72,31 @@ describe("painel de tarefas", () => {
 
     expect(screen.getAllByText(/Projeto \/ Projeto/).length).toBeGreaterThan(0);
     expect(test.boardId).toBeTruthy();
+  });
+
+  it("ordena do prazo mais próximo ao mais distante, sem prazo ao final", async () => {
+    const test = makePayload("Cronograma");
+    const today = localDateKey();
+    const add = (title: string, due: string | undefined, priority: "low" | "medium" | "high") =>
+      addNodeToPayload(test, { type: "task", x: 0, y: 0, title, due, priority });
+    add("Prazo distante", addDaysKey(today, 20), "high");
+    add("Sem data", undefined, "high");
+    add("Prazo próximo", addDaysKey(today, 2), "low");
+    add("Hoje à noite", today, "low");
+    add("Atrasada antiga", addDaysKey(today, -5), "low");
+
+    useAppStore.getState().hydrate(test.payload);
+    useAppStore.getState().openDialog("tasks");
+    render(<TasksDialog />);
+
+    await screen.findByRole("dialog");
+    const titles = timelineTitles();
+    expect(titles).toHaveLength(5);
+    expect(titles[0]).toContain("Atrasada antiga");
+    expect(titles[1]).toContain("Hoje à noite");
+    expect(titles[2]).toContain("Prazo próximo");
+    expect(titles[3]).toContain("Prazo distante");
+    expect(titles[4]).toContain("Sem data");
   });
 
   it("filtra pela busca textual", async () => {

@@ -636,7 +636,7 @@ export const esSite: SiteContent = {
       "painel-tarefas": {
         title: "Panel de tareas",
         description:
-          "Fechas límite, prioridades y tareas de todos los tableros en una sola lista: complétalas o abre el elemento en el canvas con un clic.",
+          "Fechas límite, prioridades y tareas de todos los tableros en una línea de tiempo horizontal, de la más próxima a la más lejana: complétalas o abre el elemento en el canvas con un clic.",
       },
       etiquetas: {
         title: "Etiquetas y filtros",

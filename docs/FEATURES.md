@@ -144,7 +144,7 @@ O nó de texto não tem cartão: o conteúdo fica direto sobre o canvas, como um
 
 - **Tarefa:** clique no quadrado para concluir; `Enter` no título cria a próxima tarefa abaixo. Prioridade e prazo ficam no inspector e aparecem no cartão.
 - **Checklist:** itens individuais, progresso `concluídos/total`, adicionar pelo campo inferior e remover pelo ícone de lixeira.
-- **Painel de tarefas:** `Mod+Shift+P` reúne tarefas de todos os quadros e workspaces, agrupadas por atraso, hoje, próximos 7 dias e depois. É possível concluir sem sair da lista e abrir o elemento no canvas.
+- **Painel de tarefas:** `Mod+Shift+P` reúne tarefas de todos os quadros e workspaces em uma linha do tempo horizontal de cartões, ordenada do prazo mais próximo ao mais distante (sem prazo ao final). É possível concluir sem sair do painel, rolar lateralmente com a roda do mouse e abrir o elemento no canvas.
 
 ## Mídia e links
 
@@ -219,7 +219,7 @@ Com uma nota selecionada, clique no ícone de caneta no cabeçalho. O app cria u
 
 - **Busca global (`Mod+K`):** pesquisa títulos, notas, tarefas, checklists, links, comentários, etiquetas e quadros em todos os workspaces. Os resultados mostram trecho, tipo e caminho; `Enter` abre e centraliza o elemento.
 - **Filtro por etiqueta:** no topo do canvas, escolha uma etiqueta para isolar o contexto.
-- **Painel de tarefas (`Mod+Shift+P`):** visão global com prazos, prioridade, agrupamento e conclusão.
+- **Painel de tarefas (`Mod+Shift+P`):** visão global em linha do tempo horizontal, com prazos, prioridade, filtros, busca e conclusão.
 - **Modo apresentação (`Mod+Shift+F`):** esconde sidebar, topbar, inspector e controles, enquadra o quadro e navega pela árvore do workspace com `←`/`→` ou `PageUp`/`PageDown`. É somente leitura e restaura abas/viewports ao sair com `Esc`.
 
 ## Exportar, importar e migrar

@@ -1144,10 +1144,11 @@ function GlobalSearchScene() {
 }
 
 function TaskOverviewScene() {
-  const rows = [
+  const cards = [
     { title: "Enviar relatório mensal", due: "Atrasada · 14 nov", priority: "Alta", tone: "text-destructive", board: "Trabalho" },
     { title: "Revisar anotações da aula", due: "Hoje", priority: "Média", tone: "text-amber-600", board: "Estudos" },
     { title: "Testar contraste da paleta", due: "Amanhã", priority: "Baixa", tone: "text-muted-foreground", board: "Identidade" },
+    { title: "Ajustar curva de dificuldade", due: "28 nov", priority: "Média", tone: "text-muted-foreground", board: "Projeto" },
   ];
   return (
     <PreviewShell tab="Tarefas" sidebar={false}>
@@ -1158,42 +1159,39 @@ function TaskOverviewScene() {
           </span>
           <div className="min-w-0">
             <p className="text-[5px] font-semibold leading-none">Painel de tarefas</p>
-            <p className="mt-0.5 text-[3.6px] text-muted-foreground">Prazos e prioridades de todos os quadros</p>
+            <p className="mt-0.5 text-[3.6px] text-muted-foreground">Do mais próximo ao mais distante</p>
           </div>
           <span className="ml-auto shrink-0 border border-border px-1 py-0.5 text-[3.2px] text-muted-foreground">
             Ctrl+Shift+P
           </span>
         </div>
         <div className="mt-1 flex gap-0.5 overflow-hidden">
-          <MiniChip active>Em aberto 3</MiniChip>
+          <MiniChip active>Em aberto 4</MiniChip>
           <MiniChip>Atrasadas 1</MiniChip>
           <MiniChip>Hoje 1</MiniChip>
         </div>
-        <div className="mt-1 border border-border bg-card">
-          <p className="px-1 pt-1 text-[3.3px] font-semibold uppercase tracking-wide text-muted-foreground">Atrasadas</p>
-          {rows.map((row) => (
-            <div key={row.title} className="flex items-start gap-1 border-b border-border/60 px-1 py-1 last:border-0">
-              <span className="mt-0.5 h-1.5 w-1.5 shrink-0 border border-border" />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-0.5">
-                  <span className="truncate text-[4.1px] font-medium">{row.title}</span>
-                  <span className="ml-auto shrink-0 border border-border px-0.5 text-[3.1px] text-muted-foreground">
-                    {row.priority}
-                  </span>
-                </div>
-                <p className="mt-0.5 flex items-center gap-0.5 text-[3.1px]">
-                  <span className={row.tone}>{row.due}</span>
-                  <span className="text-muted-foreground/50">·</span>
-                  <span className="truncate text-muted-foreground">{row.board}</span>
-                  <span className="ml-auto text-primary">abrir no quadro ↗</span>
-                </p>
+        <div className="mt-1 flex gap-1 overflow-hidden">
+          {cards.map((card) => (
+            <div
+              key={card.title}
+              className="flex h-[104px] min-w-0 flex-1 flex-col border border-border bg-card p-1 text-left"
+            >
+              <div className="flex items-center justify-between gap-0.5">
+                <span className={cn("truncate text-[3.2px] font-medium", card.tone)}>{card.due}</span>
+                <span className="h-1.5 w-1.5 shrink-0 border border-border" />
               </div>
+              <span className="mt-0.5 w-fit border border-border px-0.5 text-[2.9px] text-muted-foreground">
+                {card.priority}
+              </span>
+              <span className="mt-1 line-clamp-2 text-[4px] font-medium leading-[1.25]">{card.title}</span>
+              <span className="mt-auto truncate text-[3px] text-muted-foreground">{card.board}</span>
             </div>
           ))}
         </div>
-        <span className="absolute bottom-1 right-1 border border-border bg-popover px-1 py-0.5 text-[3.2px] text-muted-foreground">
-          clique conclui ou abre o elemento
-        </span>
+        <div className="mt-0.5 flex items-center justify-between text-[3.1px] text-muted-foreground">
+          <span>4 tarefas</span>
+          <span>clique conclui ou abre no quadro</span>
+        </div>
       </div>
     </PreviewShell>
   );
