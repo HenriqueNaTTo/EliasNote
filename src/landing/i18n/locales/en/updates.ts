@@ -18,6 +18,15 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.10.1": {
+      title: "Fix inserting text in drawings",
+      summary:
+        "Clicking with the Text tool now opens and keeps focus on the text field, even with the browser's default focus handling.",
+      changes: [
+        "Fixes the text field closing immediately when clicking the board with the Text tool",
+        "Keeps focus on the newly created field (or double-clicked one) and returns focus to the board when confirming with Enter or cancelling with Esc",
+      ],
+    },
     "0.10.0": {
       title: "Native drawing with resizing, images and layers",
       summary:

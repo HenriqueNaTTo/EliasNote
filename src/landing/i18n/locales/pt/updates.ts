@@ -18,6 +18,15 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.10.1": {
+      title: "Correção ao inserir texto no desenho",
+      summary:
+        "O clique com a ferramenta Texto agora abre e mantém o foco no campo de texto, mesmo com o foco padrão do navegador.",
+      changes: [
+        "Corrige o campo de texto que fechava imediatamente ao clicar no quadro com a ferramenta Texto",
+        "Mantém o foco no campo recém-criado (ou editado por duplo clique) e devolve o foco ao quadro ao confirmar com Enter ou cancelar com Esc",
+      ],
+    },
     "0.10.0": {
       title: "Desenho nativo com redimensionamento, imagens e camadas",
       summary:

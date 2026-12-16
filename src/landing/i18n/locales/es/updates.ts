@@ -18,6 +18,15 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.10.1": {
+      title: "Corrección al insertar texto en el dibujo",
+      summary:
+        "El clic con la herramienta Texto ahora abre y mantiene el foco en el campo de texto, incluso con el foco predeterminado del navegador.",
+      changes: [
+        "Corrige el campo de texto que se cerraba de inmediato al hacer clic en el tablero con la herramienta Texto",
+        "Mantiene el foco en el campo recién creado (o editado con doble clic) y devuelve el foco al tablero al confirmar con Enter o cancelar con Esc",
+      ],
+    },
     "0.10.0": {
       title: "Dibujo nativo con redimensionado, imágenes y capas",
       summary:

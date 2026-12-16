@@ -290,6 +290,27 @@ describe("editor do desenho nativo", () => {
     expect(screen.queryByLabelText("Editar texto do desenho")).toBeNull();
   });
 
+  it("mantém o foco no campo de texto e bloqueia o foco padrão do clique", async () => {
+    const onChangeSpy = vi.fn();
+    const { container } = render(
+      <ControlledEditor initialDoc={createSketch()} initialTool="text" onChangeSpy={onChangeSpy} />,
+    );
+    const svg = container.querySelector("svg") as SVGSVGElement;
+    const pointerResult = fireEvent.pointerDown(svg, {
+      button: 0,
+      clientX: 80,
+      clientY: 60,
+      pointerId: 1,
+    });
+    expect(pointerResult).toBe(false);
+    const textarea = screen.getByLabelText("Editar texto do desenho");
+    await waitFor(() => expect(textarea).toHaveFocus());
+    expect(fireEvent.mouseDown(svg)).toBe(false);
+    expect(textarea).toHaveFocus();
+    fireEvent.change(textarea, { target: { value: "Título" } });
+    expect(textarea).toHaveValue("Título");
+  });
+
   it("cancela a edição de texto com Esc sem deixar alterações", () => {
     const onChangeSpy = vi.fn();
     const { container } = render(

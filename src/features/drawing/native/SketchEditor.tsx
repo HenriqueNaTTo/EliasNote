@@ -250,6 +250,7 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
   const marqueeRef = useRef<SketchRect | null>(null);
   const [textEdit, setTextEdit] = useState<TextEditState | null>(null);
   const textEditRef = useRef<TextEditState | null>(null);
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const [hoverCursor, setHoverCursor] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fittedRef = useRef(false);
@@ -275,6 +276,27 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
     textEditRef.current = next;
     setTextEdit(next);
   }, []);
+
+  // Garante o foco no campo de texto depois que ele é montado no clique. Sem
+  // isso, o mousedown nativo que acompanha o pointerdown devolve o foco para o
+  // quadro e o onBlur encerra a edição vazia — o clique parecia não fazer nada.
+  const editingTextId = textEdit?.id ?? null;
+  useEffect(() => {
+    if (!editingTextId) return;
+    const area = textAreaRef.current;
+    if (!area) return;
+    const frame = requestAnimationFrame(() => {
+      if (textEditRef.current?.id !== editingTextId) return;
+      area.focus();
+      const end = area.value.length;
+      try {
+        area.setSelectionRange(end, end);
+      } catch {
+        // Campo pode ter sido desmontado entre o agendamento e o frame.
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editingTextId]);
 
   const fitToContent = useCallback(() => {
     const element = containerRef.current;
@@ -625,7 +647,7 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
   const handlePointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
     if (event.button === 2) return;
     if (textEditRef.current) commitText();
-    containerRef.current?.focus();
+    if (tool !== "text") containerRef.current?.focus();
     const point = toWorld(event.clientX, event.clientY);
     const currentDoc = docRef.current;
 
@@ -716,6 +738,8 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
     }
 
     if (tool === "text") {
+      // Evita que o mousedown/click nativo roube o foco do textarea recém-criado.
+      event.preventDefault();
       const element: Extract<SketchElement, { kind: "text" }> = {
         id: uid("sk_text"),
         kind: "text",
@@ -1080,6 +1104,7 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
     >
       <svg
         className="absolute inset-0 h-full w-full touch-none"
+        onMouseDown={(event) => event.preventDefault()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -1198,6 +1223,7 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
 
       {textEdit ? (
         <textarea
+          ref={textAreaRef}
           autoFocus
           data-no-drag
           value={textEdit.value}
@@ -1216,12 +1242,14 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
               event.preventDefault();
               event.stopPropagation();
               commitText(true);
+              containerRef.current?.focus();
               return;
             }
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
               event.stopPropagation();
               commitText();
+              containerRef.current?.focus();
             }
           }}
           rows={Math.max(1, textEdit.value.split("\n").length)}
