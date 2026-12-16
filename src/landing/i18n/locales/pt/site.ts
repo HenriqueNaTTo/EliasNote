@@ -278,7 +278,7 @@ export const ptSite: SiteContent = {
       "desenho-nativo": {
         title: "Editor de desenho do app",
         description:
-          "Caneta, linhas, setas, formas e texto em um editor SVG próprio — com paleta, cor de fundo livre, zoom, desfazer, traço tracejado, preenchimento e exportação em PNG, SVG e PDF.",
+          "Caneta, linhas, setas, formas, texto e imagens em um editor SVG próprio — com alças de redimensionamento, colar imagens do clipboard, texto com tamanho ajustável, opacidade, camadas, cor de fundo livre, zoom, desfazer e exportação em PNG, SVG e PDF.",
       },
       "mesclar-cenas": {
         title: "Mesclar cenas",
@@ -420,7 +420,7 @@ export const ptSite: SiteContent = {
         },
         desenho: {
           name: "Desenho",
-          description: "Excalidraw completo, miniatura no canvas, biblioteca local e exportação.",
+          description: "Editor nativo em SVG com redimensionamento, imagens coladas, camadas, prévia vetorial e exportação; cenas Excalidraw antigas continuam editáveis.",
         },
         "desenho-nota": {
           name: "Desenho em nota",
@@ -453,9 +453,10 @@ export const ptSite: SiteContent = {
     drawing: {
       title: "Desenho sem trocar de app",
       description:
-        "O editor nativo do app e o Excalidraw convivem no mesmo quadro: caneta, formas, setas e texto com salvamento automático e exportação. Cenas Excalidraw antigas continuam editáveis com a biblioteca local.",
+        "O editor nativo do app e o Excalidraw convivem no mesmo quadro: caneta, formas, setas, texto e imagens coladas do clipboard, com redimensionamento por alças, camadas, salvamento automático e exportação. Cenas Excalidraw antigas continuam editáveis com a biblioteca local.",
       items: [
         "Editor SVG próprio, sem biblioteca de desenho",
+        "Imagens coladas, redimensionamento e camadas",
         "Excalidraw disponível para cenas antigas e avançadas",
         "Exportação do desenho em PNG, SVG e PDF",
       ],

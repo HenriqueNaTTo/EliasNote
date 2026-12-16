@@ -92,7 +92,7 @@ Dois formatos coexistem:
 | Nativo | `sketch: SketchDocument` | `SketchDialog` + `SketchEditor` (SVG próprio) | `SketchView` vetorial |
 | Excalidraw | `scene: DrawingScene` | `DrawingDialog` + `@excalidraw/excalidraw` | miniatura PNG ou contagem de elementos |
 
-`drawingEngine` (`"native" | "excalidraw"`) decide qual editor abrir. A migração infere o motor a partir dos dados quando o campo está ausente. `SketchDocument` tem versão, elementos, fundo e `updatedAt`; a sanitização limita elementos, pontos por traço e tamanho de texto.
+`drawingEngine` (`"native" | "excalidraw"`) decide qual editor abrir. A migração infere o motor a partir dos dados quando o campo está ausente. `SketchDocument` tem versão, elementos (incluindo imagens raster embutidas como data URL), fundo e `updatedAt`; a sanitização limita elementos, pontos por traço, tamanho de texto e aceita apenas `data:` de imagens raster suportadas. Imagens coladas/arrastadas são reduzidas para no máximo 1600 px de lado antes de entrar no documento.
 
 ### Templates
 

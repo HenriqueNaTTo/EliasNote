@@ -2,6 +2,7 @@ import { memo } from "react";
 import {
   arrowHeadPath,
   elementPath,
+  normalizeRect,
   sketchBackground,
   sketchBounds,
   sketchViewBox,
@@ -30,6 +31,22 @@ export function SketchElementShape({ element }: { element: SketchElement }) {
   const opacity = style.opacity < 1 ? style.opacity : undefined;
   const dash = strokeDashArray(style);
 
+  if (element.kind === "image") {
+    const rect = normalizeRect(element.rect);
+    return (
+      <image
+        x={rect.x}
+        y={rect.y}
+        width={rect.w}
+        height={rect.h}
+        href={element.src}
+        preserveAspectRatio="none"
+        opacity={opacity}
+        pointerEvents="none"
+      />
+    );
+  }
+
   if (element.kind === "text") {
     const lines = textLines(element.text);
     return (
@@ -41,6 +58,7 @@ export function SketchElementShape({ element }: { element: SketchElement }) {
         fontSize={element.fontSize}
         fontFamily="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
         dominantBaseline="hanging"
+        pointerEvents="none"
       >
         {lines.map((line, index) => (
           <tspan key={index} x={element.at.x} dy={index === 0 ? 0 : element.fontSize * 1.32}>
@@ -62,9 +80,15 @@ export function SketchElementShape({ element }: { element: SketchElement }) {
         strokeLinejoin="round"
         strokeDasharray={dash}
         opacity={opacity}
+        pointerEvents="none"
       />
       {element.kind === "arrow" ? (
-        <path d={arrowHeadPath(element)} fill={style.stroke} opacity={opacity} />
+        <path
+          d={arrowHeadPath(element)}
+          fill={style.stroke}
+          opacity={opacity}
+          pointerEvents="none"
+        />
       ) : null}
     </>
   );

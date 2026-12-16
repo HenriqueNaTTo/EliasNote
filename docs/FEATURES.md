@@ -149,14 +149,16 @@ O nó de texto não tem cartão: o conteúdo fica direto sobre o canvas, como um
 
 O editor de desenho do EliasNote é próprio, em SVG, e abre em tela cheia:
 
-- **Ferramentas:** selecionar, mover tela, caneta livre, linha, seta, retângulo, elipse, losango, texto e borracha.
-- **Estilo:** cor do traço, preenchimento, espessura, tracejado e opacidade; aplicar à seleção.
-- **Seleção:** clique ou `Shift+clique`, arraste para mover, `Delete` para apagar, `Mod+D` para duplicar.
-- **Texto:** clique com a ferramenta texto, digite e confirme; `Shift+Enter` cria uma nova linha.
+- **Ferramentas:** selecionar, mover tela, caneta livre, linha, seta, retângulo, elipse, losango, texto, borracha e inserção de imagens.
+- **Estilo:** cor do traço, preenchimento, espessura, tracejado, opacidade, tamanho do texto e cor do fundo; aplicar à seleção.
+- **Seleção:** clique ou `Shift+clique`, caixa de seleção arrastando no vazio, arraste para mover, alças para redimensionar (cantos e laterais; `Shift` mantém a proporção; linhas e setas têm alças nas pontas), setas movem 1 px (`Shift` = 10 px), `Delete` para apagar, `Mod+D` para duplicar, `Mod+C`/`Mod+X`/`Mod+V` para copiar/cortar/colar e `Mod+A` para selecionar tudo.
+- **Camadas:** `]` traz a seleção para frente, `[` envia para trás; os mesmos comandos estão na barra de ferramentas.
+- **Texto:** clique com a ferramenta texto, digite e confirme; `Shift+Enter` cria uma nova linha; o tamanho pode ser escolhido na barra (Pequeno a Título) e vale para novos textos e para a seleção.
+- **Imagens:** cole uma imagem do clipboard com `Mod+V`, use **Inserir imagem** na barra ou arraste e solte arquivos (PNG, JPEG, WebP, GIF, BMP ou AVIF). As imagens ficam embutidas no desenho, podem ser movidas e redimensionadas e aparecem na prévia e nas exportações; imagens muito grandes são reduzidas automaticamente.
 - **Navegação:** roda rola a tela, `Mod+roda` dá zoom no ponteiro, botões e `1`/`?` enquadram o desenho.
-- **Histórico:** `Mod+Z` e `Mod+Shift+Z` (ou `Ctrl+Y`), com até 80 estados.
+- **Histórico:** `Mod+Z` e `Mod+Shift+Z` (ou `Ctrl+Y`), com até 80 estados; uma edição de texto ou um arraste inteiro conta como uma entrada.
 - **Salvamento:** automático com debounce de 700 ms e gravação ao fechar.
-- **Exportação:** PNG, SVG e PDF.
+- **Exportação:** PNG, SVG e PDF (incluindo imagens embutidas).
 - **Prévia:** o canvas mostra um SVG vetorial, sem raster.
 
 ### Excalidraw e cenas antigas

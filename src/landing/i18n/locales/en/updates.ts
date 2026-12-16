@@ -18,6 +18,17 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.10.0": {
+      title: "Native drawing with resizing, images and layers",
+      summary:
+        "The drawing board gained resize handles, images pasted from the clipboard, adjustable text size, layers and editing fixes.",
+      changes: [
+        "Resize shapes, text, strokes and groups with handles (Shift keeps proportions) and lines/arrows by their endpoints",
+        "Paste images from the clipboard (Ctrl/Cmd+V), insert with the button or drag and drop files; images are embedded and included in exports",
+        "Adjustable text size, opacity, marquee selection, copy/cut/paste and layer shortcuts (] and [)",
+        "Fixes: typing no longer switches tools, Esc cancels text/clears selection and each text edit is a single history step",
+      ],
+    },
     "0.9.3": {
       title: "Linux packages republished",
       summary: "Rebuild of the v0.9.2 installers after an infrastructure failure in the Linux build.",

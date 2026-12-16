@@ -18,6 +18,17 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.10.0": {
+      title: "Dibujo nativo con redimensionado, imágenes y capas",
+      summary:
+        "El tablero de dibujo incorpora tiradores de redimensionado, imágenes pegadas del portapapeles, tamaño de texto ajustable, capas y correcciones de edición.",
+      changes: [
+        "Redimensiona formas, textos, trazos y grupos con tiradores (Shift mantiene la proporción) y líneas/flechas por los extremos",
+        "Pega imágenes del portapapeles (Ctrl/Cmd+V), insértalas con el botón o arrastra y suelta archivos; quedan incrustadas y salen en la exportación",
+        "Tamaño de texto ajustable, opacidad, caja de selección, copiar/cortar/pegar y atajos de capas (] y [)",
+        "Correcciones: escribir ya no cambia de herramienta, Esc cancela el texto/limpia la selección y cada edición de texto es un único paso del historial",
+      ],
+    },
     "0.9.3": {
       title: "Paquetes Linux republicados",
       summary: "Recompilación de los instaladores de la v0.9.2 tras un fallo de infraestructura en el build Linux.",

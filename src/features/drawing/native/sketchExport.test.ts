@@ -62,4 +62,24 @@ describe("exportação do desenho nativo", () => {
     expect(svg).toContain('fill="#112233"');
     expect(svg).not.toContain('fill="#ffffff"');
   });
+
+  it("inclui imagens embutidas no SVG exportado", () => {
+    const withImage: SketchDocument = {
+      ...sketch,
+      elements: [
+        ...sketch.elements,
+        {
+          id: "img",
+          kind: "image",
+          style: { ...DEFAULT_SKETCH_STYLE, opacity: 0.75 },
+          rect: { x: 20, y: 30, w: 160, h: 90 },
+          src: "data:image/png;base64,AAAA",
+        },
+      ],
+    };
+    const svg = sketchToSvg(withImage);
+    expect(svg).toContain(
+      '<image x="20" y="30" width="160" height="90" href="data:image/png;base64,AAAA" preserveAspectRatio="none" opacity="0.75"/>',
+    );
+  });
 });

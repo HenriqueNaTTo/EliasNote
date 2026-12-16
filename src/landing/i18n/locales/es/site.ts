@@ -279,7 +279,7 @@ export const esSite: SiteContent = {
       "desenho-nativo": {
         title: "Motor de dibujo de la app",
         description:
-          "Lápiz, líneas, flechas, formas y texto en un editor SVG propio, con paleta, color de fondo libre, zoom, deshacer, trazo discontinuo, relleno y exportación a PNG, SVG y PDF.",
+          "Lápiz, líneas, flechas, formas, texto e imágenes en un editor SVG propio, con tiradores de redimensionado, pegar imágenes del portapapeles, tamaño de texto ajustable, opacidad, capas, color de fondo libre, zoom, deshacer y exportación a PNG, SVG y PDF.",
       },
       "mesclar-cenas": {
         title: "Combinar escenas",
@@ -421,7 +421,7 @@ export const esSite: SiteContent = {
         },
         desenho: {
           name: "Dibujo",
-          description: "Excalidraw completo, miniatura en el canvas, biblioteca local y exportación.",
+          description: "Editor nativo en SVG con redimensionado, imágenes pegadas, capas, vista previa vectorial y exportación; las escenas Excalidraw antiguas siguen editables.",
         },
         "desenho-nota": {
           name: "Dibujo en nota",
@@ -454,9 +454,10 @@ export const esSite: SiteContent = {
     drawing: {
       title: "Dibujar sin cambiar de app",
       description:
-        "El editor nativo de la app y Excalidraw conviven en el mismo tablero: lápiz, formas, flechas y texto con guardado automático y exportación. Las escenas Excalidraw antiguas siguen editables con la biblioteca local.",
+        "El editor nativo de la app y Excalidraw conviven en el mismo tablero: lápiz, formas, flechas, texto e imágenes pegadas del portapapeles, con tiradores de redimensionado, capas, guardado automático y exportación. Las escenas Excalidraw antiguas siguen editables con la biblioteca local.",
       items: [
         "Editor SVG propio, sin biblioteca de dibujo",
+        "Imágenes pegadas, redimensionado y capas",
         "Excalidraw disponible para escenas antiguas y avanzadas",
         "Exportación del dibujo en PNG, SVG y PDF",
       ],

@@ -180,7 +180,7 @@ A suíte usa `vitest` + `jsdom` + Testing Library. `src/test/setup.ts` registra 
 | Obsidian | `obsidian.test.ts`, `obsidianExample.test.ts`, `importVault.test.ts`, `ObsidianImportDialog.test.tsx` |
 | Exportação/importação | `exporter.test.ts` |
 | Notas/Markdown | `markdown.test.ts`, `livePreview.test.ts`, `MarkdownEditor.test.tsx`, `MarkdownView.test.tsx` |
-| Desenho | `SketchDialog.test.tsx`, `SketchEditor.test.tsx`, `SketchTools.test.tsx`, `sketchExport.test.ts`, `sceneMerge.test.ts` |
+| Desenho | `SketchDialog.test.tsx`, `SketchEditor.test.tsx`, `SketchTools.test.tsx`, `sketchImages.test.ts`, `sketchExport.test.ts`, `sceneMerge.test.ts` |
 | Canvas | `canvasPan.test.tsx`, `nodeDragTransfer.test.tsx`, `panelMove.test.tsx`, `duplicateNode.test.tsx`, `TagFilter.test.tsx` |
 | Outros recursos | `tasks`, `presentation`, `update`, `duplicateHotkey` |
 

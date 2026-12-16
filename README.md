@@ -13,7 +13,7 @@ O EliasNote é um aplicativo desktop inspirado no Milanote, pensado para quem pr
 
 - **Canvas infinito** com zoom, pan, minimapa, seleção múltipla, colunas e painéis de fundo.
 - **Notas em Markdown com live preview**: a marcação só aparece na linha ativa.
-- **Desenho nativo em SVG**: caneta, formas, setas, texto, undo/redo, autosave e exportação.
+- **Desenho nativo em SVG**: caneta, formas, setas, texto, imagens coladas, redimensionamento por alças, undo/redo, autosave e exportação.
 - **Excalidraw integrado** para cenas antigas e avançadas, com mesclagem de cenas.
 - **Organização real**: workspaces, subquadros recursivos, abas, árvore lateral e busca global.
 - **Dados seus**: SQLite local, backups, exportação e importação de cofres Obsidian.
@@ -43,7 +43,7 @@ Os instaladores não são assinados. O Windows pode exibir SmartScreen e o macOS
 | --- | --- |
 | **Escrever** | Notas Markdown com formatação ao vivo, cor do texto, ortografia nativa, texto livre, cartões, código com realce, tarefas e checklists. |
 | **Organizar** | Workspaces, quadros aninhados, abas, colunas, painéis, camadas, alinhamento/distribuição, bloqueio e ocultação. |
-| **Desenhar** | Editor nativo SVG com ferramentas, estilos, histórico e exportação PNG/SVG/PDF; Excalidraw preservado para cenas antigas. |
+| **Desenhar** | Editor nativo SVG com ferramentas, estilos, imagens coladas do clipboard, redimensionamento por alças, camadas, histórico e exportação PNG/SVG/PDF; Excalidraw preservado para cenas antigas. |
 | **Conectar** | Conectores curvos/retos/cotovelo, referências bidirecionais, etiquetas e comentários locais. |
 | **Encontrar** | Busca global, filtro por etiqueta, painel de tarefas por prazo/prioridade e modo apresentação. |
 | **Levar embora** | Exportação PNG, PDF, Markdown e JSON; importação de JSON, Markdown, `.excalidraw` e cofres Obsidian. |

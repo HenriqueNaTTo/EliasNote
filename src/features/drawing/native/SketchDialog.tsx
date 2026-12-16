@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+  BringToFront,
   Circle,
   Copy,
   Diamond,
   Download,
   Eraser,
   Hand,
+  ImagePlus,
   Layers,
   Loader2,
   Minus,
@@ -16,6 +18,7 @@ import {
   PenTool,
   Redo2,
   Save,
+  SendToBack,
   Slash,
   Square,
   Trash2,
@@ -34,6 +37,8 @@ import {
   createSketch,
   createSketchStyle,
   duplicateElements,
+  moveElement,
+  reorderElements,
   sketchBackground,
   type SketchDocument,
   type SketchElement,
@@ -52,8 +57,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import { SketchEditor } from "./SketchEditor";
+import { cn, isEditableTarget } from "@/lib/utils";
+import { SketchEditor, type SketchEditorHandle } from "./SketchEditor";
 import { sketchToPdfBlob, sketchToPngBlob, sketchToSvg, type SketchExportFormat } from "./sketchExport";
 
 const TOOLS: { id: SketchTool; label: string; shortcut: string; icon: LucideIcon }[] = [
@@ -68,6 +73,23 @@ const TOOLS: { id: SketchTool; label: string; shortcut: string; icon: LucideIcon
   { id: "text", label: "Texto", shortcut: "T", icon: Type },
   { id: "eraser", label: "Borracha", shortcut: "E", icon: Eraser },
 ];
+
+const TEXT_SIZES = [
+  { value: 14, label: "Pequeno" },
+  { value: 20, label: "Normal" },
+  { value: 28, label: "Médio" },
+  { value: 40, label: "Grande" },
+  { value: 56, label: "Título" },
+] as const;
+
+const OPACITIES = [
+  { value: 1, label: "100%" },
+  { value: 0.75, label: "75%" },
+  { value: 0.5, label: "50%" },
+  { value: 0.25, label: "25%" },
+] as const;
+
+const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif";
 
 /**
  * Editor do desenho nativo do app: ferramentas vetoriais, histórico próprio,
@@ -92,10 +114,13 @@ export function SketchDialog() {
   const [title, setTitle] = useState(node?.title ?? "Desenho");
   const [tool, setTool] = useState<SketchTool>("select");
   const [style, setStyle] = useState<SketchStyle>(() => createSketchStyle());
+  const [textSize, setTextSize] = useState<number>(SKETCH_FONT_SIZE);
   const [selection, setSelection] = useState<string[]>([]);
   const [fitNonce, setFitNonce] = useState(0);
   const [saving, setSaving] = useState(false);
   const [historyCounts, setHistoryCounts] = useState({ past: 0, future: 0 });
+  const editorRef = useRef<SketchEditorHandle>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const nodeRef = useRef(node);
   nodeRef.current = node;
@@ -115,6 +140,7 @@ export function SketchDialog() {
     setTitle(current?.title ?? "Desenho");
     setTool("select");
     setStyle(createSketchStyle());
+    setTextSize(SKETCH_FONT_SIZE);
     setSelection([]);
     past.current = [];
     future.current = [];
@@ -159,9 +185,15 @@ export function SketchDialog() {
   }, [updateSketch]);
 
   const applyElements = useCallback(
-    (elements: SketchElement[], options: { history?: boolean } = {}) => {
+    (
+      elements: SketchElement[],
+      options: { history?: boolean; historyBase?: SketchElement[] } = {},
+    ) => {
       if (options.history) {
-        past.current = [...past.current, docRef.current].slice(-80);
+        const snapshot = options.historyBase
+          ? { ...docRef.current, elements: options.historyBase }
+          : docRef.current;
+        past.current = [...past.current, snapshot].slice(-80);
         future.current = [];
         setHistoryCounts({ past: past.current.length, future: future.current.length });
       }
@@ -240,50 +272,51 @@ export function SketchDialog() {
     );
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
-      ) {
-        return;
+  const applyTextSize = (size: number) => {
+    setTextSize(size);
+    if (selection.length === 0) return;
+    const ids = new Set(selection);
+    let changed = false;
+    const elements = docRef.current.elements.map((element) => {
+      if (ids.has(element.id) && element.kind === "text" && element.fontSize !== size) {
+        changed = true;
+        return { ...element, fontSize: size };
       }
-      const mod = event.ctrlKey || event.metaKey;
-      const key = event.key.toLowerCase();
-      if (mod && key === "d") {
-        event.preventDefault();
-        duplicateSelected();
-        return;
-      }
-      if (mod && key === "z") {
-        event.preventDefault();
-        if (event.shiftKey) redo();
-        else undo();
-        return;
-      }
-      if (mod && key === "y") {
-        event.preventDefault();
-        redo();
-        return;
-      }
-      if (event.key === "Delete" || event.key === "Backspace") {
-        event.preventDefault();
-        removeSelected();
-        return;
-      }
-      if (event.key === "Escape") {
-        setSelection([]);
-        return;
-      }
-      if (event.key === "?" || event.key === "1") {
-        setFitNonce((value) => value + 1);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, undo, redo, removeSelected, duplicateSelected]);
+      return element;
+    });
+    if (changed) applyElements(elements, { history: true });
+  };
+
+  const moveSelectionLayer = useCallback(
+    (direction: "front" | "back") => {
+      if (selection.length === 0) return;
+      const current = docRef.current.elements;
+      const reordered = reorderElements(current, selection, direction);
+      if (reordered.every((element, index) => element === current[index])) return;
+      applyElements(reordered, { history: true });
+    },
+    [applyElements, selection],
+  );
+
+  const nudgeSelection = useCallback(
+    (dx: number, dy: number) => {
+      if (selection.length === 0) return;
+      const ids = new Set(selection);
+      applyElements(
+        docRef.current.elements.map((element) =>
+          ids.has(element.id) ? moveElement(element, { x: dx, y: dy }) : element,
+        ),
+        { history: true },
+      );
+    },
+    [applyElements, selection],
+  );
+
+  const handleImageInput = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (files.length > 0) void editorRef.current?.insertImages(files);
+  };
 
   const exportSketch = async (format: SketchExportFormat) => {
     try {
@@ -322,6 +355,86 @@ export function SketchDialog() {
     useAppStore.getState().openDrawing(current.id);
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isEditableTarget(event.target)) return;
+      const mod = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
+      if (mod && key === "d") {
+        event.preventDefault();
+        duplicateSelected();
+        return;
+      }
+      if (mod && key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (mod && key === "y") {
+        event.preventDefault();
+        redo();
+        return;
+      }
+      if (mod && key === "a") {
+        event.preventDefault();
+        setSelection(docRef.current.elements.map((element) => element.id));
+        return;
+      }
+      if (mod) return;
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        removeSelected();
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (selection.length > 0) setSelection([]);
+        else handleClose();
+        return;
+      }
+      if (event.key.startsWith("Arrow")) {
+        if (selection.length === 0) return;
+        event.preventDefault();
+        const step = event.shiftKey ? 10 : 1;
+        const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+        const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+        if (dx !== 0 || dy !== 0) nudgeSelection(dx, dy);
+        return;
+      }
+      if (event.key === "]") {
+        if (selection.length > 0) {
+          event.preventDefault();
+          moveSelectionLayer("front");
+        }
+        return;
+      }
+      if (event.key === "[") {
+        if (selection.length > 0) {
+          event.preventDefault();
+          moveSelectionLayer("back");
+        }
+        return;
+      }
+      if (event.key === "?" || event.key === "1") {
+        setFitNonce((value) => value + 1);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    open,
+    selection,
+    undo,
+    redo,
+    removeSelected,
+    duplicateSelected,
+    nudgeSelection,
+    moveSelectionLayer,
+    handleClose,
+  ]);
+
   if (!open || !node) return null;
 
   const canUndo = historyCounts.past > 0;
@@ -334,8 +447,19 @@ export function SketchDialog() {
       <DialogContent
         className="flex h-[92vh] w-[96vw] max-w-none flex-col gap-0 overflow-hidden p-0"
         hideClose
+        onEscapeKeyDown={(event) => event.preventDefault()}
       >
         <DialogTitle className="sr-only">Editor de desenho nativo</DialogTitle>
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept={IMAGE_ACCEPT}
+          multiple
+          className="hidden"
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={handleImageInput}
+        />
 
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3">
           <span className="grid h-7 w-7 place-items-center rounded-md bg-primary/10 text-primary">
@@ -525,6 +649,34 @@ export function SketchDialog() {
             ))}
           </select>
 
+          <select
+            value={String(style.opacity)}
+            onChange={(event) => applyStyle({ opacity: Number(event.target.value) })}
+            aria-label="Opacidade"
+            title="Opacidade"
+            className="h-6 rounded bg-transparent px-1 text-[10.5px] outline-none hover:bg-accent"
+          >
+            {OPACITIES.map((opacity) => (
+              <option key={opacity.value} value={String(opacity.value)}>
+                {opacity.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={String(textSize)}
+            onChange={(event) => applyTextSize(Number(event.target.value))}
+            aria-label="Tamanho do texto"
+            title="Tamanho do texto"
+            className="h-6 rounded bg-transparent px-1 text-[10.5px] outline-none hover:bg-accent"
+          >
+            {TEXT_SIZES.map((size) => (
+              <option key={size.value} value={String(size.value)}>
+                Texto {size.label.toLowerCase()}
+              </option>
+            ))}
+          </select>
+
           <label
             className="flex h-6 cursor-pointer items-center gap-1 rounded px-1 text-[10px] text-foreground/70 hover:bg-accent"
             title="Cor personalizada do traço"
@@ -557,6 +709,41 @@ export function SketchDialog() {
 
           <button
             type="button"
+            aria-label="Inserir imagem"
+            title="Inserir imagem (Ctrl+V cola do clipboard)"
+            onClick={() => imageInputRef.current?.click()}
+            className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent"
+          >
+            <ImagePlus className="h-3.5 w-3.5" />
+          </button>
+
+          <span className="mx-1 h-5 w-px bg-border" />
+
+          <button
+            type="button"
+            aria-label="Trazer para frente"
+            title="Trazer para frente (])"
+            disabled={selectedCount === 0}
+            onClick={() => moveSelectionLayer("front")}
+            className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
+          >
+            <BringToFront className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Enviar para trás"
+            title="Enviar para trás ([)"
+            disabled={selectedCount === 0}
+            onClick={() => moveSelectionLayer("back")}
+            className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
+          >
+            <SendToBack className="h-3.5 w-3.5" />
+          </button>
+
+          <span className="mx-1 h-5 w-px bg-border" />
+
+          <button
+            type="button"
             aria-label="Excluir seleção"
             title="Excluir seleção (Delete)"
             disabled={selectedCount === 0}
@@ -582,22 +769,24 @@ export function SketchDialog() {
 
         <div className="relative min-h-0 flex-1">
           <SketchEditor
+            ref={editorRef}
             doc={doc}
             tool={tool}
             style={style}
             selectedIds={selection}
             fitNonce={fitNonce}
+            fontSize={textSize}
             onToolChange={setTool}
             onSelectionChange={setSelection}
             onChange={(elements, options) => applyElements(elements, options)}
           />
         </div>
 
-        <footer className="flex shrink-0 items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
+        <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
           <span>
-            Roda move a tela · Ctrl/Cmd + roda dá zoom · Delete apaga · Ctrl/Cmd+D duplica
+            Arraste as alças para redimensionar · Setas movem · Shift mantém proporção · Ctrl+V cola imagens
           </span>
-          <span className="tabular-nums">Desenho nativo · {SKETCH_FONT_SIZE}px de texto</span>
+          <span className="shrink-0 tabular-nums">Desenho nativo · {textSize}px de texto</span>
         </footer>
       </DialogContent>
     </Dialog>

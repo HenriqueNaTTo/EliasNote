@@ -278,7 +278,7 @@ export const enSite: SiteContent = {
       "desenho-nativo": {
         title: "App drawing engine",
         description:
-          "Pen, lines, arrows, shapes and text in the app's own SVG editor — with palette, free background color, zoom, undo, dashed strokes, fill and export to PNG, SVG and PDF.",
+          "Pen, lines, arrows, shapes, text and images in the app's own SVG editor — with resize handles, image paste from the clipboard, adjustable text size, opacity, layers, free background color, zoom, undo and export to PNG, SVG and PDF.",
       },
       "mesclar-cenas": {
         title: "Merge scenes",
@@ -420,7 +420,7 @@ export const enSite: SiteContent = {
         },
         desenho: {
           name: "Drawing",
-          description: "Full Excalidraw, thumbnail on the canvas, local library and export.",
+          description: "Native SVG editor with resize handles, pasted images, layers, vector preview and export; legacy Excalidraw scenes stay editable.",
         },
         "desenho-nota": {
           name: "Drawing in a note",
@@ -453,9 +453,10 @@ export const enSite: SiteContent = {
     drawing: {
       title: "Drawing without switching apps",
       description:
-        "The app's native editor and Excalidraw live in the same board: pen, shapes, arrows and text with autosave and export. Old Excalidraw scenes stay editable with the local library.",
+        "The app's native editor and Excalidraw live in the same board: pen, shapes, arrows, text and images pasted from the clipboard, with resize handles, layers, autosave and export. Old Excalidraw scenes stay editable with the local library.",
       items: [
         "An in-house SVG editor, no drawing library",
+        "Pasted images, resize handles and layers",
         "Excalidraw available for old and advanced scenes",
         "Drawing export as PNG, SVG and PDF",
       ],

@@ -1,6 +1,7 @@
 import {
   arrowHeadPath,
   elementPath,
+  normalizeRect,
   sketchBackground,
   sketchBounds,
   sketchViewBox,
@@ -34,6 +35,11 @@ function elementToSvg(element: SketchElement): string {
   const opacity = style.opacity < 1 ? ` opacity="${style.opacity}"` : "";
   const dash = strokeDashArray(style);
   const dashAttribute = dash ? ` stroke-dasharray="${dash}"` : "";
+
+  if (element.kind === "image") {
+    const rect = normalizeRect(element.rect);
+    return `<image x="${rect.x}" y="${rect.y}" width="${rect.w}" height="${rect.h}" href="${escapeXml(element.src)}" preserveAspectRatio="none"${opacity}/>`;
+  }
 
   if (element.kind === "text") {
     const lines = textLines(element.text);

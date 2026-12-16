@@ -147,6 +147,7 @@ O app não tem analytics, crash reporting, login ou sincronização. A CSP do Ta
 - Campos desconhecidos são preservados; campos ausentes recebem padrões.
 - Painéis antigos (colunas com `panel: true`) são convertidos para o tipo `panel`, com os ex-filhos desanexados e as posições mantidas.
 - Desenhos antigos mantêm `scene` (Excalidraw); desenhos novos usam `sketch` (motor nativo) e o campo `drawingEngine`.
+- Imagens inseridas no desenho nativo ficam embutidas em `sketch.elements` como data URL; por isso fazem parte dos snapshots, exportações e backups do quadro (diferente dos anexos, que ficam fora dos backups).
 - Um documento parcialmente corrompido é normalizado; nós inválidos podem ser descartados em vez de derrubar o app.
 
 ## Ver também

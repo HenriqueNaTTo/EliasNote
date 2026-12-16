@@ -18,6 +18,17 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.10.0": {
+      title: "Desenho nativo com redimensionamento, imagens e camadas",
+      summary:
+        "O quadro de desenho ganhou alças de redimensionamento, imagens coladas do clipboard, texto com tamanho ajustável, camadas e correções de edição.",
+      changes: [
+        "Redimensione formas, textos, traços e grupos pelas alças (Shift mantém a proporção) e linhas/setas pelas pontas",
+        "Cole imagens do clipboard (Ctrl/Cmd+V), insira pelo botão ou arraste e solte arquivos; imagens ficam embutidas e saem na exportação",
+        "Texto com tamanho ajustável, opacidade, caixa de seleção, copiar/cortar/colar e atalhos de camadas (] e [)",
+        "Correções: digitação não troca mais a ferramenta, Esc cancela o texto/limpa a seleção e cada edição de texto conta como uma única etapa no histórico",
+      ],
+    },
     "0.9.3": {
       title: "Pacotes Linux republicados",
       summary: "Recompilação dos instaladores da v0.9.2 após uma falha de infraestrutura no build Linux.",

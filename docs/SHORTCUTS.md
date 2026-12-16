@@ -122,6 +122,15 @@ Valem enquanto o editor de desenho está aberto, fora de campos de texto:
 | Losango | `D` |
 | Texto | `T` |
 | Borracha | `E` |
+| Mover seleção (1 px) | setas |
+| Mover seleção (10 px) | `Shift + setas` |
+| Redimensionar | arrastar as alças (cantos/laterais; `Shift` mantém proporção) |
+| Copiar seleção | `Mod + C` |
+| Cortar seleção | `Mod + X` |
+| Colar elementos, texto ou imagem | `Mod + V` |
+| Selecionar tudo | `Mod + A` |
+| Trazer seleção para frente | `]` |
+| Enviar seleção para trás | `[` |
 | Excluir seleção | `Delete` ou `Backspace` |
 | Duplicar seleção | `Mod + D` |
 | Desfazer | `Mod + Z` |
@@ -130,8 +139,9 @@ Valem enquanto o editor de desenho está aberto, fora de campos de texto:
 | Rolar a tela | roda do mouse |
 | Zoom no ponteiro | `Mod + roda` |
 | Sair da seleção / cancelar texto | `Esc` |
+| Fechar o editor (sem seleção) | `Esc` |
 
-No texto do desenho, `Shift + Enter` cria uma nova linha; `Enter` confirma. A barra de ferramentas mostra as mesmas teclas nos tooltips.
+No texto do desenho, `Shift + Enter` cria uma nova linha; `Enter` confirma. `Shift` ao desenhar trava ângulos em 15° (linhas/setas) e cria quadrados/círculos. A barra de ferramentas mostra as mesmas teclas nos tooltips.
 
 ## Modo apresentação
 

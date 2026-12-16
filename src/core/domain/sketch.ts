@@ -60,11 +60,38 @@ export interface SketchTextElement extends SketchElementBase {
   fontSize: number;
 }
 
+export interface SketchImageElement extends SketchElementBase {
+  kind: "image";
+  rect: SketchRect;
+  /** Imagem raster embutida como data URL (`data:image/...;base64,...`). */
+  src: string;
+}
+
 export type SketchElement =
   | SketchStrokeElement
   | SketchSegmentElement
   | SketchShapeElement
-  | SketchTextElement;
+  | SketchTextElement
+  | SketchImageElement;
+
+/** Tipos raster aceitos em elementos de imagem (sem SVG, para manter a exportação segura). */
+export const SKETCH_IMAGE_MIME_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/bmp",
+  "image/avif",
+] as const;
+
+const SKETCH_IMAGE_SRC_PATTERN = /^data:image\/(png|jpeg|jpg|webp|gif|bmp|avif);base64,/i;
+/** Limite de tamanho da data URL de uma imagem embutida no desenho. */
+export const SKETCH_IMAGE_MAX_DATA_URL = 4_000_000;
+/** Prefixo do formato de elementos copiados para o clipboard do sistema. */
+export const SKETCH_CLIPBOARD_PREFIX = "eliasnote-sketch:1:";
+
+/** Alças de redimensionamento de um retângulo (cantos e pontos médios). */
+export type SketchResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 
 export type SketchTool =
   | "select"
@@ -193,6 +220,14 @@ export function normalizeRect(rect: SketchRect): SketchRect {
   return { x, y, w: Math.abs(rect.w), h: Math.abs(rect.h) };
 }
 
+function sanitizeImageSrc(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const src = value.trim();
+  if (!SKETCH_IMAGE_SRC_PATTERN.test(src)) return null;
+  if (src.length > SKETCH_IMAGE_MAX_DATA_URL) return null;
+  return src;
+}
+
 function sanitizeElement(raw: unknown): SketchElement | null {
   if (!isRecord(raw) || typeof raw.id !== "string") return null;
   const style = sanitizeStyle(raw.style);
@@ -230,18 +265,30 @@ function sanitizeElement(raw: unknown): SketchElement | null {
         fontSize: clamp(finite(raw.fontSize, SKETCH_FONT_SIZE), 8, 96),
       };
     }
+    case "image": {
+      const rect = sanitizeRect(raw.rect);
+      const src = sanitizeImageSrc(raw.src);
+      if (!rect || !src || rect.w < 1 || rect.h < 1) return null;
+      return { id: raw.id, kind: "image", style, rect, src };
+    }
     default:
       return null;
   }
 }
 
-/** Normaliza dados lidos do disco. Devolve `null` quando não há documento válido. */
-export function sanitizeSketch(raw: unknown): SketchDocument | null {
-  if (!isRecord(raw) || !Array.isArray(raw.elements)) return null;
-  const elements = raw.elements
+/** Normaliza uma lista de elementos vinda de clipboard, importação ou disco. */
+export function sanitizeSketchElements(raw: unknown): SketchElement[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
     .slice(0, MAX_ELEMENTS)
     .map(sanitizeElement)
     .filter((element): element is SketchElement => Boolean(element));
+}
+
+/** Normaliza dados lidos do disco. Devolve `null` quando não há documento válido. */
+export function sanitizeSketch(raw: unknown): SketchDocument | null {
+  if (!isRecord(raw) || !Array.isArray(raw.elements)) return null;
+  const elements = sanitizeSketchElements(raw.elements);
   return {
     version: SKETCH_VERSION,
     elements,
@@ -308,6 +355,7 @@ export function elementBounds(element: SketchElement): SketchRect {
     case "rect":
     case "ellipse":
     case "diamond":
+    case "image":
       return normalizeRect(element.rect);
     case "text": {
       const lines = textLines(element.text);
@@ -387,6 +435,15 @@ export function hitTestElement(element: SketchElement, point: SketchPoint, toler
         point.y <= bounds.y + bounds.h + tolerance
       );
     }
+    case "image": {
+      const rect = normalizeRect(element.rect);
+      return (
+        point.x >= rect.x - tolerance &&
+        point.x <= rect.x + rect.w + tolerance &&
+        point.y >= rect.y - tolerance &&
+        point.y <= rect.y + rect.h + tolerance
+      );
+    }
     default:
       return false;
   }
@@ -423,6 +480,7 @@ export function moveElement(element: SketchElement, delta: SketchPoint): SketchE
     case "rect":
     case "ellipse":
     case "diamond":
+    case "image":
       return { ...element, rect: { ...element.rect, x: element.rect.x + dx, y: element.rect.y + dy } };
     case "text":
       return { ...element, at: { x: element.at.x + dx, y: element.at.y + dy } };
@@ -535,4 +593,258 @@ export function duplicateElements(
   return elements
     .filter((element) => selected.has(element.id))
     .map((element) => moveElement({ ...element, id: uid("sk") } as SketchElement, offset));
+}
+
+/** Clona uma lista avulsa de elementos (clipboard) com novos IDs e deslocamento. */
+export function cloneElements(
+  elements: readonly SketchElement[],
+  offset: SketchPoint = { x: 24, y: 24 },
+): SketchElement[] {
+  return elements.map((element) => moveElement({ ...element, id: uid("sk") } as SketchElement, offset));
+}
+
+/** Serializa elementos para o clipboard do sistema em um formato reconhecido pelo app. */
+export function serializeSketchClipboard(elements: readonly SketchElement[]): string {
+  return `${SKETCH_CLIPBOARD_PREFIX}${JSON.stringify(elements)}`;
+}
+
+/** Lê elementos do clipboard; devolve `null` quando o texto não é do EliasNote. */
+export function parseSketchClipboard(text: string | null | undefined): SketchElement[] | null {
+  if (!text || !text.startsWith(SKETCH_CLIPBOARD_PREFIX)) return null;
+  try {
+    const parsed: unknown = JSON.parse(text.slice(SKETCH_CLIPBOARD_PREFIX.length));
+    if (!Array.isArray(parsed)) return null;
+    const elements = sanitizeSketchElements(parsed);
+    return elements.length > 0 ? elements : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Reordena os elementos selecionados para frente (topo) ou para trás (base). */
+export function reorderElements(
+  elements: readonly SketchElement[],
+  ids: Iterable<string>,
+  direction: "front" | "back",
+): SketchElement[] {
+  const selectedIds = new Set(ids);
+  const selected = elements.filter((element) => selectedIds.has(element.id));
+  if (selected.length === 0) return [...elements];
+  const rest = elements.filter((element) => !selectedIds.has(element.id));
+  return direction === "front" ? [...rest, ...selected] : [...selected, ...rest];
+}
+
+/** Limita um ponto à direção do outro extremo em múltiplos de `stepDegrees`. */
+export function constrainPointToAngle(
+  origin: SketchPoint,
+  point: SketchPoint,
+  stepDegrees = 15,
+): SketchPoint {
+  const dx = point.x - origin.x;
+  const dy = point.y - origin.y;
+  const length = Math.hypot(dx, dy);
+  if (length === 0) return point;
+  const step = (Math.PI * stepDegrees) / 180;
+  const angle = Math.round(Math.atan2(dy, dx) / step) * step;
+  return { x: origin.x + Math.cos(angle) * length, y: origin.y + Math.sin(angle) * length };
+}
+
+/** Move um dos extremos de uma linha/seta, opcionalmente travando o ângulo. */
+export function moveSegmentEndpoint(
+  element: SketchSegmentElement,
+  endpoint: "from" | "to",
+  point: SketchPoint,
+  options: { constrainAngle?: boolean } = {},
+): SketchSegmentElement {
+  const anchor = endpoint === "from" ? element.to : element.from;
+  const target = options.constrainAngle ? constrainPointToAngle(anchor, point) : point;
+  return endpoint === "from" ? { ...element, from: target } : { ...element, to: target };
+}
+
+/** Calcula o novo retângulo ao arrastar uma alça de redimensionamento. */
+export function resizeRectFromHandle(
+  rect: SketchRect,
+  handle: SketchResizeHandle,
+  delta: SketchPoint,
+  options: { minSize?: number; preserveAspect?: boolean } = {},
+): SketchRect {
+  const min = options.minSize ?? 2;
+  const base = normalizeRect(rect);
+  const left = handle === "nw" || handle === "w" || handle === "sw";
+  const right = handle === "ne" || handle === "e" || handle === "se";
+  const top = handle === "nw" || handle === "n" || handle === "ne";
+  const bottom = handle === "sw" || handle === "s" || handle === "se";
+  let x = base.x;
+  let width = base.w;
+  if (left) {
+    const nextX = Math.min(base.x + delta.x, base.x + base.w - min);
+    width = base.x + base.w - nextX;
+    x = nextX;
+  } else if (right) {
+    width = Math.max(min, base.w + delta.x);
+  }
+  let y = base.y;
+  let height = base.h;
+  if (top) {
+    const nextY = Math.min(base.y + delta.y, base.y + base.h - min);
+    height = base.y + base.h - nextY;
+    y = nextY;
+  } else if (bottom) {
+    height = Math.max(min, base.h + delta.y);
+  }
+  if (
+    options.preserveAspect &&
+    (left || right) &&
+    (top || bottom) &&
+    base.w > 0 &&
+    base.h > 0
+  ) {
+    const sx = width / base.w;
+    const sy = height / base.h;
+    const scale = Math.abs(sx - 1) >= Math.abs(sy - 1) ? sx : sy;
+    const nextW = Math.max(min, base.w * scale);
+    const nextH = Math.max(min, base.h * scale);
+    x = left ? base.x + base.w - nextW : base.x;
+    y = top ? base.y + base.h - nextH : base.y;
+    width = nextW;
+    height = nextH;
+  }
+  return { x, y, w: width, h: height };
+}
+
+function mapPointBetweenRects(point: SketchPoint, from: SketchRect, to: SketchRect): SketchPoint {
+  const sx = from.w > 0.0001 ? to.w / from.w : 1;
+  const sy = from.h > 0.0001 ? to.h / from.h : 1;
+  return {
+    x: to.x + (point.x - from.x) * sx,
+    y: to.y + (point.y - from.y) * sy,
+  };
+}
+
+/** Redimensiona um único elemento mantendo seu tipo e estilo. */
+export function resizeElement(
+  element: SketchElement,
+  handle: SketchResizeHandle,
+  delta: SketchPoint,
+  options: { preserveAspect?: boolean } = {},
+): SketchElement {
+  const bounds = elementBounds(element);
+  if (element.kind === "text") {
+    const next = resizeRectFromHandle(bounds, handle, delta, { minSize: 4 });
+    const sx = bounds.w > 0 ? next.w / bounds.w : 1;
+    const sy = bounds.h > 0 ? next.h / bounds.h : 1;
+    let scale: number;
+    if (handle === "n" || handle === "s") scale = sy;
+    else if (handle === "e" || handle === "w") scale = sx;
+    else scale = Math.abs(sx - 1) >= Math.abs(sy - 1) ? sx : sy;
+    const fontSize = clamp(element.fontSize * scale, 8, 96);
+    const actual = fontSize / element.fontSize;
+    const newW = bounds.w * actual;
+    const newH = bounds.h * actual;
+    const left = handle === "nw" || handle === "w" || handle === "sw";
+    const top = handle === "nw" || handle === "n" || handle === "ne";
+    return {
+      ...element,
+      at: {
+        x: left ? bounds.x + bounds.w - newW : bounds.x,
+        y: top ? bounds.y + bounds.h - newH : bounds.y,
+      },
+      fontSize,
+    };
+  }
+  const next = resizeRectFromHandle(bounds, handle, delta, {
+    minSize: 4,
+    preserveAspect: options.preserveAspect,
+  });
+  switch (element.kind) {
+    case "rect":
+    case "ellipse":
+    case "diamond":
+    case "image":
+      return { ...element, rect: next };
+    case "line":
+    case "arrow":
+      return {
+        ...element,
+        from: mapPointBetweenRects(element.from, bounds, next),
+        to: mapPointBetweenRects(element.to, bounds, next),
+      };
+    case "stroke":
+      return {
+        ...element,
+        points: element.points.map((point) => mapPointBetweenRects(point, bounds, next)),
+      };
+    default:
+      return element;
+  }
+}
+
+/** Redimensiona um elemento ou um grupo de elementos selecionados em conjunto. */
+export function resizeElements(
+  elements: readonly SketchElement[],
+  ids: Iterable<string>,
+  handle: SketchResizeHandle,
+  delta: SketchPoint,
+  options: { preserveAspect?: boolean } = {},
+): SketchElement[] {
+  const selectedIds = new Set(ids);
+  const selected = elements.filter((element) => selectedIds.has(element.id));
+  if (selected.length === 0) return [...elements];
+  if (selected.length === 1) {
+    return elements.map((element) =>
+      selectedIds.has(element.id) ? resizeElement(element, handle, delta, options) : element,
+    );
+  }
+  const groupBounds = sketchBounds(selected);
+  if (!groupBounds) return [...elements];
+  const nextBounds = resizeRectFromHandle(groupBounds, handle, delta, {
+    minSize: 4,
+    preserveAspect: options.preserveAspect,
+  });
+  const sx = groupBounds.w > 0.0001 ? nextBounds.w / groupBounds.w : 1;
+  const sy = groupBounds.h > 0.0001 ? nextBounds.h / groupBounds.h : 1;
+  const mapPoint = (point: SketchPoint): SketchPoint => ({
+    x: nextBounds.x + (point.x - groupBounds.x) * sx,
+    y: nextBounds.y + (point.y - groupBounds.y) * sy,
+  });
+  return elements.map((element) => {
+    if (!selectedIds.has(element.id)) return element;
+    switch (element.kind) {
+      case "rect":
+      case "ellipse":
+      case "diamond":
+      case "image": {
+        const rect = normalizeRect(element.rect);
+        return {
+          ...element,
+          rect: {
+            x: nextBounds.x + (rect.x - groupBounds.x) * sx,
+            y: nextBounds.y + (rect.y - groupBounds.y) * sy,
+            w: rect.w * sx,
+            h: rect.h * sy,
+          },
+        };
+      }
+      case "line":
+      case "arrow":
+        return { ...element, from: mapPoint(element.from), to: mapPoint(element.to) };
+      case "stroke":
+        return { ...element, points: element.points.map(mapPoint) };
+      case "text": {
+        const textBounds = elementBounds(element);
+        const uniform = Math.max(0.05, (sx + sy) / 2);
+        const fontSize = clamp(element.fontSize * uniform, 8, 96);
+        return {
+          ...element,
+          at: {
+            x: nextBounds.x + (textBounds.x - groupBounds.x) * sx,
+            y: nextBounds.y + (textBounds.y - groupBounds.y) * sy,
+          },
+          fontSize,
+        };
+      }
+      default:
+        return element;
+    }
+  });
 }

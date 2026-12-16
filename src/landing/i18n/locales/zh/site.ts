@@ -242,7 +242,7 @@ export const zhSite: SiteContent = {
       },
       "desenho-nativo": {
         title: "应用内原生绘图",
-        description: "钢笔、线条、箭头、形状和文字都使用应用自研的 SVG 编辑器，支持调色板、自由背景色、缩放、撤销、虚线、填充以及 PNG、SVG、PDF 导出。",
+        description: "钢笔、线条、箭头、形状、文字和图片都使用应用自研的 SVG 编辑器，支持拖拽手柄调整大小、从剪贴板粘贴图片、可调文字大小、不透明度、图层、自由背景色、缩放、撤销以及 PNG、SVG、PDF 导出。",
       },
       "mesclar-cenas": {
         title: "合并场景",
@@ -353,7 +353,7 @@ export const zhSite: SiteContent = {
         quadro: { name: "画板", description: "真正的子画板，带统计、彩色预览，可在标签页中打开。" },
         coluna: { name: "列", description: "可拖动子项、折叠、调整大小，以及快速创建菜单。" },
         comentario: { name: "评论", description: "本地作者、解决状态、回复和检查器内的独立面板。" },
-        desenho: { name: "绘图", description: "完整的 Excalidraw、画布缩略图、本地元素库和导出。" },
+        desenho: { name: "绘图", description: "原生 SVG 编辑器，支持调整大小、粘贴图片、图层、矢量预览和导出；旧 Excalidraw 场景仍可编辑。" },
         "desenho-nota": {
           name: "笔记内绘图",
           description: "把绘图关联到笔记：缩略图显示在卡片里，点击即可打开编辑器。",
@@ -384,9 +384,10 @@ export const zhSite: SiteContent = {
     drawing: {
       title: "不切换应用就能绘图",
       description:
-        "应用自带的绘图引擎与 Excalidraw 共存于同一个画板：钢笔、形状、箭头和文字，支持自动保存和导出。旧的 Excalidraw 场景仍可通过本地素材库继续编辑。",
+        "应用自带的绘图引擎与 Excalidraw 共存于同一个画板：钢笔、形状、箭头、文字以及从剪贴板粘贴的图片，支持拖拽调整大小、图层、自动保存和导出。旧的 Excalidraw 场景仍可通过本地素材库继续编辑。",
       items: [
         "自研 SVG 编辑器，不依赖绘图库",
+        "粘贴图片、拖拽调整大小与图层",
         "Excalidraw 可继续用于旧场景和高级场景",
         "把绘图导出为 PNG、SVG 和 PDF",
       ],
