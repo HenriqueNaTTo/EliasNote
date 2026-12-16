@@ -82,7 +82,7 @@ export const esSite: SiteContent = {
       titleHighlight: "lienzo infinito",
       titleAfter: ".",
       description:
-        "Notas, tareas, imágenes, tableros y dibujos de Excalidraw en un mismo espacio visual. Todo se guarda en tu computadora: sin cuenta, sin nube y sin sincronización.",
+        "Un lienzo infinito para estudiar, crear y planificar: notas, tareas, imágenes, tableros y dibujos de Excalidraw en un mismo espacio visual. Todo se guarda en tu computadora: sin cuenta, sin nube y sin sincronización.",
       primaryCta: "Descargar EliasNote",
       secondaryCta: "Ver funciones",
       footnote: "Windows, Linux y macOS · instaladores adjuntos en la versión oficial · licencia MIT",
@@ -194,6 +194,10 @@ export const esSite: SiteContent = {
           label: "Guion & GDD",
           description: "Escenas conectadas para visualizar la estructura del juego.",
         },
+        notes: {
+          label: "Notas",
+          description: "Notas, citas y fuentes para estudiar o registrar ideas.",
+        },
       },
       moodboard: {
         noteTitle: "Dirección de arte",
@@ -230,6 +234,27 @@ export const esSite: SiteContent = {
         taskPriority: "Alta",
         taskDue: "Vie",
       },
+      notes: {
+        summaryTitle: "Resumen del capítulo 3",
+        summaryBody: "Idea central, tres argumentos y una pregunta abierta para revisar después.",
+        summaryMeta: "Nota · Markdown",
+        checklistTitle: "Repasar para el examen",
+        checklistItems: ["Releer apuntes", "Hacer un resumen", "Armar un mapa mental"],
+        checklistMeta: "1 de 3 completados",
+        quoteTitle: "Tomar notas es pensar dos veces la misma cosa.",
+        quoteBody: "Cita de la clase 4 · página 38 · repasar antes del examen.",
+        quoteMeta: "Cita · Clase 4",
+        sourcesTitle: "Fuentes",
+        sources: [
+          { title: "Capítulo 3 — PDF", meta: "Lectura obligatoria · 24 páginas" },
+          { title: "Artículo complementario", meta: "enlace guardado localmente" },
+        ],
+        conceptsTitle: "Conceptos clave",
+        concepts: ["Método", "Ejemplo", "Excepción"],
+        taskTitle: "Hacer resumen del capítulo 4",
+        taskPriority: "Media",
+        taskDue: "Jue",
+      },
     },
     showcases: {
       drawing: {
@@ -254,17 +279,17 @@ export const esSite: SiteContent = {
           },
         },
         excalidraw: {
-          sceneLabel: "Flujo del jugador",
+          sceneLabel: "Viaje del usuario",
           nodes: [
-            { title: "Entrada", detail: "Botón o teclado" },
-            { title: "Física", detail: "Gravedad y salto" },
-            { title: "Tomar pieza", detail: "Imán magnético" },
-            { title: "Abrir puerta", detail: "3 piezas reunidas" },
+            { title: "Descubrimiento", detail: "Anuncio o búsqueda" },
+            { title: "Primer uso", detail: "Bienvenida" },
+            { title: "Rutina", detail: "Uso semanal" },
+            { title: "Recomendación", detail: "Invita al equipo" },
           ],
           footnote: "Biblioteca local · guardado automático",
         },
         native: {
-          sceneTitle: "Mapa del escondite",
+          sceneTitle: "Boceto del proyecto",
           sceneMeta: "Dibujo nativo · SVG editable",
           paletteLabel: "Herramientas",
           tags: ["Trazo libre", "Formas", "Flechas"],
@@ -274,8 +299,8 @@ export const esSite: SiteContent = {
           description: "Combina dibujos que ya están en otros tableros o importa un archivo .excalidraw.",
           scenes: [
             { name: "Mapa del nivel", source: "Diseño de nivel", count: "12 elementos" },
-            { name: "Sistema de combate", source: "Sistemas y mecánicas", count: "8 elementos" },
-            { name: "HUD", source: "hud.excalidraw", count: "5 elementos" },
+            { name: "Flujo de la app", source: "Investigación", count: "8 elementos" },
+            { name: "Resumen de clase", source: "apuntes.excalidraw", count: "5 elementos" },
           ],
           mergeAction: "Combinar seleccionados",
           importAction: "Importar .excalidraw",
@@ -329,15 +354,15 @@ export const esSite: SiteContent = {
             {
               label: "Hoy",
               items: [
-                { title: "Cerrar el diseño del nivel 2", board: "Diseño de nivel", priority: "Alta", due: "Vie" },
-                { title: "Revisar curva de daño", board: "Sistemas", priority: "Media", due: "Hoy" },
+                { title: "Preparar presentación del proyecto", board: "Proyecto", priority: "Alta", due: "Vie" },
+                { title: "Revisar apuntes de la reunión", board: "Estudios", priority: "Media", due: "Hoy" },
               ],
             },
             {
               label: "Esta semana",
               items: [
-                { title: "Exportar referencias de arte", board: "Moodboard", priority: "Baja", due: "Mié" },
-                { title: "Probar contraste de la paleta", board: "Dirección de arte", priority: "Media", due: "Jue" },
+                { title: "Probar contraste de la paleta", board: "Identidad", priority: "Baja", due: "Mié" },
+                { title: "Cerrar el guion del nivel 2", board: "Diseño de juego", priority: "Media", due: "Jue" },
               ],
             },
           ],
@@ -361,7 +386,7 @@ export const esSite: SiteContent = {
         tabs: {
           models: {
             label: "Plantillas",
-            description: "Trece estructuras listas para juegos y proyectos, del GDD al sprint de producción.",
+            description: "Trece estructuras listas para juegos, proyectos y estudios, del GDD a la lluvia de ideas.",
           },
           import: {
             label: "Importar Obsidian",
@@ -375,7 +400,7 @@ export const esSite: SiteContent = {
         models: {
           title: "Plantillas",
           count: "13 listas",
-          items: ["GDD", "Diseño de nivel", "Kanban", "Sprint de juego", "Moodboard", "Investigación"],
+          items: ["Moodboard", "Lluvia de ideas", "Kanban", "Acta de reunión", "GDD", "Investigación"],
           action: "Usar plantilla",
           footnote: "Cada plantilla trae tableros, notas y tareas de ejemplo.",
         },
@@ -414,44 +439,61 @@ export const esSite: SiteContent = {
       },
     },
     workflows: {
-      eyebrow: "Para game devs",
-      title: "Hecho para el trabajo creativo.",
+      eyebrow: "Game dev, diseño y notas",
+      title: "Un tablero para cada forma de crear.",
       description:
-        "Del GDD al sprint de producción, cada etapa del desarrollo de juegos tiene un tablero visual con imágenes, notas y conexiones en un mismo lugar.",
-      scrollAria: "Flujos creativos para desarrollo de juegos",
+        "Del GDD al moodboard, del acta de reunión al resumen de estudio: cada etapa del trabajo creativo tiene un tablero visual con imágenes, notas y conexiones en un mismo lugar.",
+      scrollAria: "Flujos creativos para game dev, diseño y notas",
       previous: "Anterior",
       next: "Siguiente",
       items: [
         {
-          tag: "Diseño",
+          tag: "Game dev",
           title: "Documento de juego (GDD)",
           description:
             "Reúne pilares, referencias, mecánicas y decisiones en el mismo tablero, sin perder el porqué de cada elección.",
         },
         {
-          tag: "Guion",
-          title: "Guion y narrativa",
-          description: "Organiza escenas, diálogos y ramificaciones en tarjetas conectadas que muestran la historia de un vistazo.",
-        },
-        {
-          tag: "Diseño de nivel",
+          tag: "Game dev",
           title: "Diseño de nivel",
           description: "Esboza mapas, marca encuentros y reúne referencias visuales junto al dibujo del nivel.",
         },
         {
-          tag: "Balanceo",
-          title: "Sistemas y balanceo",
-          description: "Compara atributos, curvas de daño y economía en tablas y notas editables dentro del lienzo.",
+          tag: "Game dev",
+          title: "Producción y sprint",
+          description: "Convierte decisiones en tareas con prioridad y fecha y sigue el avance en un solo panel.",
         },
         {
-          tag: "Dirección de arte",
-          title: "Dirección de arte",
+          tag: "Diseño",
+          title: "Moodboard y dirección de arte",
           description: "Arma moodboards con imágenes locales, paletas y notas para alinear el tono visual del proyecto.",
         },
         {
-          tag: "Producción",
-          title: "Producción y sprint",
-          description: "Convierte decisiones en tareas con prioridad y fecha y sigue el avance en un solo panel.",
+          tag: "Diseño",
+          title: "Sistema de diseño",
+          description:
+            "Organiza colores, tipografía, componentes y referencias para mantener la identidad coherente en cada entrega.",
+        },
+        {
+          tag: "Diseño",
+          title: "Investigación y referencias",
+          description:
+            "Registra entrevistas, referencias e ideas en tarjetas conectadas que muestran el camino hasta la decisión.",
+        },
+        {
+          tag: "Notas",
+          title: "Estudios y resúmenes",
+          description: "Reúne resúmenes, citas, fuentes y listas de repaso en un cuaderno visual que crece contigo.",
+        },
+        {
+          tag: "Notas",
+          title: "Reuniones y actas",
+          description: "Anota la agenda, registra decisiones y asigna tareas con fecha, todo en un tablero fácil de revisar.",
+        },
+        {
+          tag: "Notas",
+          title: "Proyectos personales",
+          description: "Planifica la semana, guarda enlaces y sigue tareas en un espacio ligero, sin conexión y siempre a mano.",
         },
       ],
     },

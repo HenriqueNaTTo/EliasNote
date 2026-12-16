@@ -48,64 +48,6 @@ function GddPreview() {
   );
 }
 
-function NarrativePreview() {
-  const scenes = [
-    { left: "6%", top: "8%", w: "33%" },
-    { left: "36%", top: "36%", w: "31%" },
-    { left: "65%", top: "62%", w: "29%" },
-  ];
-  return (
-    <>
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 280 168"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M92 48 C 118 48, 112 86, 138 86"
-          fill="none"
-          stroke="hsl(var(--primary) / 0.5)"
-          strokeWidth="1.2"
-          strokeDasharray="4 3"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          d="M174 104 C 198 104, 196 124, 220 124"
-          fill="none"
-          stroke="hsl(var(--primary) / 0.5)"
-          strokeWidth="1.2"
-          strokeDasharray="4 3"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      {scenes.map((scene, index) => (
-        <div
-          key={scene.top}
-          className="node-color-none node-surface absolute border p-1.5 shadow-node"
-          style={{ left: scene.left, top: scene.top, width: scene.w }}
-        >
-          <div className="flex items-center gap-1">
-            <span className="grid h-3 w-3 shrink-0 place-items-center border border-primary/25 bg-primary/10 font-mono text-[6px] font-semibold leading-none text-primary">
-              {index + 1}
-            </span>
-            <span className="h-1 flex-1 bg-current opacity-40" aria-hidden />
-          </div>
-          <MiniLine className="mt-1.5" />
-          <MiniLine className="mt-1 w-3/4" />
-        </div>
-      ))}
-      <div className="node-color-lilac node-surface absolute right-[7%] top-[10%] flex w-[24%] items-start gap-1 border p-1.5 shadow-node">
-        <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-[var(--node-accent)]" aria-hidden />
-        <span className="min-w-0 flex-1 space-y-1">
-          <MiniLine className="w-full opacity-40" />
-          <MiniLine className="w-2/3" />
-        </span>
-      </div>
-    </>
-  );
-}
-
 function LevelPreview() {
   return (
     <>
@@ -121,90 +63,15 @@ function LevelPreview() {
   );
 }
 
-const STAT_ROWS = [
-  { dot: "bg-sky-500", bar: "w-4/5", value: "84" },
-  { dot: "bg-emerald-500", bar: "w-3/5", value: "62" },
-  { dot: "bg-amber-500", bar: "w-2/5", value: "41" },
-  { dot: "bg-rose-500", bar: "w-1/4", value: "27" },
-];
-
-function SystemsPreview() {
-  return (
-    <div className="node-color-none node-surface flex h-full flex-col border p-2 shadow-node">
-      <div className="flex items-center justify-between gap-2">
-        <span className="h-1.5 w-14 bg-current opacity-40" aria-hidden />
-        <span className="font-mono text-[7px] font-medium text-primary">+12%</span>
-      </div>
-      <div className="mt-2 space-y-1.5">
-        {STAT_ROWS.map((row) => (
-          <div key={row.value} className="flex items-center gap-1.5">
-            <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", row.dot)} aria-hidden />
-            <span className="h-1.5 flex-1 bg-muted" aria-hidden>
-              <span className={cn("block h-full", row.dot, row.bar)} />
-            </span>
-            <span className="w-5 shrink-0 text-right font-mono text-[7px] text-muted-foreground">{row.value}</span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-auto border-t border-border pt-1.5">
-        <svg viewBox="0 0 100 22" className="h-6 w-full" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            d="M0 20 C 20 18, 30 16, 45 12 S 70 8, 100 2"
-            fill="none"
-            stroke="hsl(var(--primary))"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d="M0 20 C 20 18, 30 16, 45 12 S 70 8, 100 2 L 100 22 L 0 22 Z"
-            fill="hsl(var(--primary) / 0.12)"
-          />
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-function ArtPreview() {
-  return (
-    <>
-      <div className="absolute left-[6%] top-[10%] w-[36%] overflow-hidden border border-border shadow-node">
-        <div className="aspect-[4/3]">
-          <PosterArt />
-        </div>
-      </div>
-      <div className="absolute right-[8%] top-[6%] w-[34%] overflow-hidden border border-border shadow-node">
-        <div className="aspect-[4/3]">
-          <HorizonArt />
-        </div>
-      </div>
-      <div className="node-color-none node-surface absolute bottom-[8%] left-[34%] w-[36%] border p-1.5 shadow-node">
-        <div className="flex gap-1">
-          <span className="h-4 flex-1 bg-[#FFBF00]" aria-hidden />
-          <span className="h-4 flex-1 bg-[#D42511]" aria-hidden />
-          <span className="h-4 flex-1 bg-[#257EF4]" aria-hidden />
-        </div>
-        <MiniLine className="mt-1.5 w-2/3" />
-      </div>
-      <div className="absolute bottom-[9%] right-[7%] hidden w-[19%] overflow-hidden border border-border shadow-node min-[380px]:block">
-        <div className="aspect-square">
-          <OrbitArt />
-        </div>
-      </div>
-    </>
-  );
-}
-
-const KANBAN_COLUMNS = [
-  { dot: "bg-sky-500", cards: 2 },
-  { dot: "bg-amber-500", cards: 2 },
-  { dot: "bg-emerald-500", cards: 1 },
-];
-
 function ProductionPreview() {
+  const columns = [
+    { dot: "bg-sky-500", cards: 2 },
+    { dot: "bg-amber-500", cards: 2 },
+    { dot: "bg-emerald-500", cards: 1 },
+  ];
   return (
     <div className="grid h-full grid-cols-3 gap-1.5 p-3">
-      {KANBAN_COLUMNS.map((column, columnIndex) => (
+      {columns.map((column, columnIndex) => (
         <div key={column.dot} className="node-color-none node-surface flex flex-col gap-1.5 border p-1.5 shadow-node">
           <div className="flex items-center gap-1">
             <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", column.dot)} aria-hidden />
@@ -241,17 +108,241 @@ function ProductionPreview() {
   );
 }
 
+function ArtPreview() {
+  return (
+    <>
+      <div className="absolute left-[6%] top-[10%] w-[36%] overflow-hidden border border-border shadow-node">
+        <div className="aspect-[4/3]">
+          <PosterArt />
+        </div>
+      </div>
+      <div className="absolute right-[8%] top-[6%] w-[34%] overflow-hidden border border-border shadow-node">
+        <div className="aspect-[4/3]">
+          <HorizonArt />
+        </div>
+      </div>
+      <div className="node-color-none node-surface absolute bottom-[8%] left-[34%] w-[36%] border p-1.5 shadow-node">
+        <div className="flex gap-1">
+          <span className="h-4 flex-1 bg-[#FFBF00]" aria-hidden />
+          <span className="h-4 flex-1 bg-[#D42511]" aria-hidden />
+          <span className="h-4 flex-1 bg-[#257EF4]" aria-hidden />
+        </div>
+        <MiniLine className="mt-1.5 w-2/3" />
+      </div>
+      <div className="absolute bottom-[9%] right-[7%] hidden w-[19%] overflow-hidden border border-border shadow-node min-[380px]:block">
+        <div className="aspect-square">
+          <OrbitArt />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function DesignSystemPreview() {
+  return (
+    <>
+      <div className="node-color-none node-surface absolute left-[6%] top-[8%] w-[42%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-2/5 bg-current opacity-50" aria-hidden />
+        <div className="mt-1.5 flex gap-1">
+          {["#FFBF00", "#D42511", "#257EF4", "#1F6B4F"].map((color) => (
+            <span key={color} className="h-5 flex-1 border border-black/10" style={{ backgroundColor: color }} />
+          ))}
+        </div>
+        <div className="mt-1.5 flex items-end gap-1">
+          <span className="h-3 w-3 border border-current opacity-30" aria-hidden />
+          <span className="h-4 w-4 rounded-full border border-current opacity-30" aria-hidden />
+          <span className="h-4 w-6 border border-current opacity-30" aria-hidden />
+          <MiniLine className="mb-1" />
+        </div>
+      </div>
+      <div className="node-color-none node-surface absolute right-[7%] top-[7%] w-[34%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-1/2 bg-current opacity-50" aria-hidden />
+        <span className="mt-1.5 block font-serif text-[13px] font-semibold leading-none">Aa</span>
+        <MiniLine className="mt-1.5" />
+        <MiniLine className="mt-1 w-3/4" />
+        <MiniLine className="mt-1 w-1/2 opacity-10" />
+      </div>
+      <div className="node-color-lilac node-surface absolute bottom-[8%] left-[28%] w-[42%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-1/3 bg-current opacity-50" aria-hidden />
+        <div className="mt-1.5 flex items-center gap-1">
+          <span className="h-2.5 w-2.5 border border-current opacity-40" aria-hidden />
+          <MiniLine className="flex-1" />
+          <span className="h-3 w-3 bg-current opacity-20" aria-hidden />
+        </div>
+        <MiniLine className="mt-1 w-2/3" />
+      </div>
+    </>
+  );
+}
+
+function ResearchPreview() {
+  return (
+    <>
+      <div className="node-color-amber node-surface absolute left-[6%] top-[8%] w-[40%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-3/5 bg-current opacity-50" aria-hidden />
+        <MiniLine className="mt-1.5" />
+        <MiniLine className="mt-1 w-4/5" />
+        <div className="mt-1.5 flex gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary/60" aria-hidden />
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500/60" aria-hidden />
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/60" aria-hidden />
+        </div>
+      </div>
+      <div className="node-color-sky node-surface absolute right-[7%] top-[8%] w-[30%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-1/2 bg-current opacity-50" aria-hidden />
+        <div className="mt-1.5 flex flex-wrap gap-0.5">
+          {[0, 1, 2, 3, 4].map((index) => (
+            <span key={index} className="h-3 w-3 rounded-full border border-current opacity-30" aria-hidden />
+          ))}
+        </div>
+        <MiniLine className="mt-1.5 w-3/4" />
+      </div>
+      <div className="node-color-mint node-surface absolute bottom-[9%] left-[8%] w-[36%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-1/2 bg-current opacity-50" aria-hidden />
+        <MiniLine className="mt-1.5" />
+        <MiniLine className="mt-1 w-2/3" />
+        <span className="mt-1.5 inline-block w-fit border border-current px-1 py-0.5 text-[5px] font-semibold opacity-70">
+          insight
+        </span>
+      </div>
+      <div className="node-color-none node-surface absolute bottom-[10%] right-[8%] flex w-[34%] items-center gap-1.5 border px-1.5 py-1.5 shadow-node">
+        <span className="text-[9px] leading-none opacity-50" aria-hidden>
+          “
+        </span>
+        <span className="min-w-0 flex-1 space-y-1">
+          <MiniLine className="opacity-40" />
+          <MiniLine className="w-2/3" />
+        </span>
+      </div>
+    </>
+  );
+}
+
+function StudyPreview() {
+  return (
+    <>
+      <div className="node-color-amber node-surface absolute left-[6%] top-[7%] w-[46%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-1/2 bg-current opacity-50" aria-hidden />
+        <MiniLine className="mt-1.5" />
+        <span className="mt-1 block h-1.5 w-full bg-current opacity-30" aria-hidden />
+        <MiniLine className="mt-1 w-4/5" />
+        <div className="mt-1.5 flex gap-1">
+          <span className="h-1 w-1 rounded-full bg-current opacity-40" aria-hidden />
+          <span className="h-1 w-1 rounded-full bg-current opacity-25" aria-hidden />
+          <span className="h-1 flex-1 bg-current opacity-15" aria-hidden />
+        </div>
+      </div>
+      <div className="node-color-mint node-surface absolute right-[7%] top-[9%] w-[32%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-2/3 bg-current opacity-50" aria-hidden />
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="mt-1 flex items-center gap-1 first:mt-1.5">
+            <span
+              className={cn(
+                "h-1.5 w-1.5 shrink-0 border",
+                index === 0 ? "border-transparent bg-[var(--node-accent)]" : "border-current opacity-50",
+              )}
+              aria-hidden
+            />
+            <span className="h-1 flex-1 bg-current opacity-20" aria-hidden />
+          </div>
+        ))}
+      </div>
+      <div className="node-color-lilac node-surface absolute bottom-[9%] left-[22%] w-[46%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-2/5 bg-current opacity-50" aria-hidden />
+        <p className="mt-1 text-[9px] font-medium italic leading-tight">“Anotar é pensar duas vezes.”</p>
+        <span className="mt-1 block h-1 w-1/2 bg-current opacity-20" aria-hidden />
+      </div>
+    </>
+  );
+}
+
+function MeetingPreview() {
+  return (
+    <>
+      <div className="node-color-sky node-surface absolute left-[6%] top-[8%] w-[40%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-1/2 bg-current opacity-50" aria-hidden />
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="mt-1 flex items-center gap-1 first:mt-1.5">
+            <span className="h-1 w-1 rounded-full bg-current opacity-40" aria-hidden />
+            <span className="h-1 flex-1 bg-current opacity-20" aria-hidden />
+          </div>
+        ))}
+      </div>
+      <div className="node-color-mint node-surface absolute right-[7%] top-[7%] w-[36%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-3/5 bg-current opacity-50" aria-hidden />
+        <MiniLine className="mt-1.5" />
+        <MiniLine className="mt-1 w-3/4" />
+        <span className="mt-1.5 inline-block w-fit border border-current px-1 py-0.5 text-[5px] font-semibold opacity-70">
+          decisão
+        </span>
+      </div>
+      <div className="node-color-none node-surface absolute bottom-[9%] left-[14%] w-[68%] border p-1.5 shadow-node">
+        <div className="flex items-center gap-1">
+          <span className="h-1.5 w-1.5 border border-current opacity-60" aria-hidden />
+          <span className="h-1 flex-1 bg-current opacity-25" aria-hidden />
+          <span className="h-1 w-5 bg-current opacity-40" aria-hidden />
+        </div>
+        <div className="mt-1.5 flex items-center gap-1">
+          <span className="h-1.5 w-1.5 border border-current opacity-60" aria-hidden />
+          <span className="h-1 flex-1 bg-current opacity-25" aria-hidden />
+          <span className="h-1 w-4 bg-current opacity-40" aria-hidden />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function PersonalPreview() {
+  return (
+    <>
+      <div className="node-color-none node-surface absolute left-[6%] top-[7%] w-[58%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-2/5 bg-current opacity-50" aria-hidden />
+        <div className="mt-1.5 grid grid-cols-5 gap-1">
+          {[0, 1, 2, 3, 4].map((column) => (
+            <div key={column} className="space-y-1">
+              <span className="block h-1 w-2/3 bg-current opacity-30" aria-hidden />
+              {column === 1 || column === 3 ? (
+                <span className="block h-3 w-full bg-primary/25" aria-hidden />
+              ) : (
+                <span className="block h-2 w-full bg-current opacity-10" aria-hidden />
+              )}
+              {column === 2 ? <span className="block h-2 w-full bg-current opacity-10" aria-hidden /> : null}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="node-color-rose node-surface absolute right-[7%] top-[8%] w-[28%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-2/3 bg-current opacity-50" aria-hidden />
+        <MiniLine className="mt-1.5" />
+        <MiniLine className="mt-1 w-3/4" />
+        <div className="mt-1.5 flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-current opacity-40" aria-hidden />
+          <span className="h-1 flex-1 bg-current opacity-20" aria-hidden />
+        </div>
+      </div>
+      <div className="node-color-amber node-surface absolute bottom-[9%] right-[14%] w-[38%] border p-1.5 shadow-node">
+        <span className="block h-1.5 w-1/2 bg-current opacity-50" aria-hidden />
+        <span className="mt-1.5 block h-1 w-full bg-current opacity-20" aria-hidden />
+        <span className="mt-1 block h-1 w-2/3 bg-current opacity-20" aria-hidden />
+      </div>
+    </>
+  );
+}
+
 function WorkflowPreview({ index }: { index: number }) {
-  const variant = index % 6;
+  const variant = index % 9;
   return (
     <div className="landing-canvas relative h-full w-full" aria-hidden="true">
       <div className="landing-workflow-art absolute inset-0">
         {variant === 0 ? <GddPreview /> : null}
-        {variant === 1 ? <NarrativePreview /> : null}
-        {variant === 2 ? <LevelPreview /> : null}
-        {variant === 3 ? <SystemsPreview /> : null}
-        {variant === 4 ? <ArtPreview /> : null}
-        {variant === 5 ? <ProductionPreview /> : null}
+        {variant === 1 ? <LevelPreview /> : null}
+        {variant === 2 ? <ProductionPreview /> : null}
+        {variant === 3 ? <ArtPreview /> : null}
+        {variant === 4 ? <DesignSystemPreview /> : null}
+        {variant === 5 ? <ResearchPreview /> : null}
+        {variant === 6 ? <StudyPreview /> : null}
+        {variant === 7 ? <MeetingPreview /> : null}
+        {variant === 8 ? <PersonalPreview /> : null}
       </div>
     </div>
   );
@@ -329,11 +420,7 @@ export function WorkflowRail() {
             className="landing-workflow-track flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2"
           >
             {c.items.map((item, index) => (
-              <li
-                key={item.title}
-                data-workflow-card
-                className="w-[272px] shrink-0 snap-start sm:w-[292px]"
-              >
+              <li key={item.title} data-workflow-card className="w-[272px] shrink-0 snap-start sm:w-[292px]">
                 <article className="landing-lift landing-workflow-card flex h-full flex-col overflow-hidden border border-border bg-card">
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2">

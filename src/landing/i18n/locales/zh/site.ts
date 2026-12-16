@@ -80,7 +80,7 @@ export const zhSite: SiteContent = {
       titleHighlight: "无限画布",
       titleAfter: "开始。",
       description:
-        "笔记、任务、图片、画板和 Excalidraw 绘图都在同一个视觉空间里。全部保存在你自己的电脑上——没有账户、没有云、没有同步。",
+        "一个用来学习、创作和规划的无限画布：笔记、任务、图片、画板和 Excalidraw 绘图都在同一个视觉空间里。全部保存在你自己的电脑上——没有账户、没有云、没有同步。",
       primaryCta: "下载 EliasNote",
       secondaryCta: "查看功能",
       footnote: "Windows、Linux 和 macOS · 安装包附在官方 release 中 · MIT 许可证",
@@ -185,6 +185,10 @@ export const zhSite: SiteContent = {
           label: "剧本 & GDD",
           description: "用相连的场景卡片梳理游戏结构。",
         },
+        notes: {
+          label: "笔记",
+          description: "用笔记、引文和资料来学习或记录想法。",
+        },
       },
       moodboard: {
         noteTitle: "美术方向",
@@ -221,6 +225,27 @@ export const zhSite: SiteContent = {
         taskPriority: "高",
         taskDue: "周五",
       },
+      notes: {
+        summaryTitle: "第 3 章总结",
+        summaryBody: "核心观点、三个论据，以及一个之后要回头思考的问题。",
+        summaryMeta: "笔记 · Markdown",
+        checklistTitle: "考前复习",
+        checklistItems: ["重读笔记", "整理摘要", "制作思维导图"],
+        checklistMeta: "已完成 1/3",
+        quoteTitle: "做笔记，就是反复思考同一件事。",
+        quoteBody: "第 4 节课的摘录 · 第 38 页 · 考前再看一遍。",
+        quoteMeta: "摘录 · 第 4 课",
+        sourcesTitle: "参考资料",
+        sources: [
+          { title: "第 3 章 — PDF", meta: "必读 · 24 页" },
+          { title: "补充文章", meta: "本地保存的链接" },
+        ],
+        conceptsTitle: "关键概念",
+        concepts: ["方法", "例子", "例外"],
+        taskTitle: "整理第 4 章摘要",
+        taskPriority: "中",
+        taskDue: "周四",
+      },
     },
     showcases: {
       drawing: {
@@ -244,17 +269,17 @@ export const zhSite: SiteContent = {
           },
         },
         excalidraw: {
-          sceneLabel: "玩家流程",
+          sceneLabel: "用户旅程",
           nodes: [
-            { title: "输入", detail: "按键或键盘" },
-            { title: "物理", detail: "重力与跳跃" },
-            { title: "拾取零件", detail: "磁铁吸附" },
-            { title: "打开大门", detail: "集齐 3 个零件" },
+            { title: "发现", detail: "广告或搜索" },
+            { title: "首次使用", detail: "新手引导" },
+            { title: "日常使用", detail: "每周使用" },
+            { title: "推荐", detail: "邀请团队" },
           ],
           footnote: "本地元素库 · 自动保存",
         },
         native: {
-          sceneTitle: "藏身处地图",
+          sceneTitle: "项目草图",
           sceneMeta: "原生绘图 · 可编辑 SVG",
           paletteLabel: "工具",
           tags: ["自由手绘", "形状", "箭头"],
@@ -264,8 +289,8 @@ export const zhSite: SiteContent = {
           description: "组合其他画板中已有的绘图，或导入 .excalidraw 文件。",
           scenes: [
             { name: "关卡地图", source: "关卡设计", count: "12 个元素" },
-            { name: "战斗系统", source: "系统与机制", count: "8 个元素" },
-            { name: "HUD", source: "hud.excalidraw", count: "5 个元素" },
+            { name: "应用流程", source: "调研", count: "8 个元素" },
+            { name: "课堂总结", source: "notes.excalidraw", count: "5 个元素" },
           ],
           mergeAction: "合并所选",
           importAction: "导入 .excalidraw",
@@ -318,15 +343,15 @@ export const zhSite: SiteContent = {
             {
               label: "今天",
               items: [
-                { title: "确定第 2 关布局", board: "关卡设计", priority: "高", due: "周五" },
-                { title: "复查伤害曲线", board: "系统", priority: "中", due: "今天" },
+                { title: "准备项目演示", board: "项目", priority: "高", due: "周五" },
+                { title: "复习会议笔记", board: "学习", priority: "中", due: "今天" },
               ],
             },
             {
               label: "本周",
               items: [
-                { title: "导出美术参考", board: "情绪板", priority: "低", due: "周三" },
-                { title: "测试色板对比度", board: "美术方向", priority: "中", due: "周四" },
+                { title: "测试色板对比度", board: "视觉识别", priority: "低", due: "周三" },
+                { title: "确定第 2 关剧本", board: "游戏设计", priority: "中", due: "周四" },
               ],
             },
           ],
@@ -349,7 +374,7 @@ export const zhSite: SiteContent = {
         tabs: {
           models: {
             label: "现成模板",
-            description: "十三个为游戏和项目准备的结构——从 GDD 到制作冲刺。",
+            description: "十三个为游戏、项目和学习准备的结构——从 GDD 到头脑风暴。",
           },
           import: {
             label: "导入 Obsidian",
@@ -363,7 +388,7 @@ export const zhSite: SiteContent = {
         models: {
           title: "模板",
           count: "13 个现成",
-          items: ["GDD", "关卡设计", "看板", "游戏冲刺", "情绪板", "调研"],
+          items: ["情绪板", "头脑风暴", "看板", "会议记录", "GDD", "调研"],
           action: "使用模板",
           footnote: "每个模板都自带示例画板、笔记和任务。",
         },
@@ -402,19 +427,22 @@ export const zhSite: SiteContent = {
       },
     },
     workflows: {
-      eyebrow: "面向游戏开发者",
-      title: "为创意工作而生。",
-      description: "从 GDD 到制作冲刺，游戏开发的每个阶段都有专属的可视化画板——图片、笔记与连接都在一处。",
-      scrollAria: "面向游戏开发的创意工作流",
+      eyebrow: "游戏开发、设计与笔记",
+      title: "为每种创作方式准备一个画板。",
+      description: "从 GDD 到情绪板，从会议记录到学习总结：创意工作的每个阶段都有可视化画板——图片、笔记与连接都在一处。",
+      scrollAria: "面向游戏开发、设计与笔记的创意工作流",
       previous: "上一个",
       next: "下一个",
       items: [
-        { tag: "游戏设计", title: "游戏设计文档（GDD）", description: "在同一个画板上汇总核心支柱、参考、机制与决策，不丢失每个选择背后的理由。" },
-        { tag: "剧本", title: "故事与叙事", description: "用相连的卡片整理场景、对话和分支，一眼看清故事结构。" },
-        { tag: "关卡设计", title: "关卡设计", description: "在关卡草图旁绘制地图、标记遭遇点并收集视觉参考。" },
-        { tag: "数值平衡", title: "系统与数值平衡", description: "在画布上的可编辑表格和笔记中对比属性、伤害曲线与经济系统。" },
-        { tag: "美术方向", title: "美术方向", description: "用本地图片、色板和笔记搭建情绪板，统一项目的视觉基调。" },
-        { tag: "制作管理", title: "制作与冲刺", description: "把决策变成带优先级和截止日期的任务，并在一个面板里跟踪进度。" },
+        { tag: "游戏开发", title: "游戏设计文档（GDD）", description: "在同一个画板上汇总核心支柱、参考、机制与决策，不丢失每个选择背后的理由。" },
+        { tag: "游戏开发", title: "关卡设计", description: "在关卡草图旁绘制地图、标记遭遇点并收集视觉参考。" },
+        { tag: "游戏开发", title: "制作与冲刺", description: "把决策变成带优先级和截止日期的任务，并在一个面板里跟踪进度。" },
+        { tag: "设计", title: "情绪板与美术方向", description: "用本地图片、色板和笔记搭建情绪板，统一项目的视觉基调。" },
+        { tag: "设计", title: "设计系统", description: "整理颜色、字体、组件与参考，让每次交付都保持一致的品牌识别。" },
+        { tag: "设计", title: "调研与参考", description: "用相连的卡片记录访谈、参考与洞察，清晰呈现通向决策的路径。" },
+        { tag: "笔记", title: "学习与总结", description: "把总结、摘录、资料和复习清单放进一本随你成长的视觉笔记本。" },
+        { tag: "笔记", title: "会议与纪要", description: "记下议程、记录决策并分配带截止日期的任务——都在同一个方便回看的画板里。" },
+        { tag: "笔记", title: "个人项目", description: "在一个轻量、离线、随手可用的空间里规划一周、保存链接并跟踪任务。" },
       ],
     },
     templates: ["头脑风暴", "项目", "看板", "会议记录", "调研", "情绪板", "周计划", "脚本", "复盘", "GDD", "关卡设计", "系统与机制", "游戏冲刺"],

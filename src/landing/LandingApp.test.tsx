@@ -156,6 +156,10 @@ describe("landing page do EliasNote", () => {
     await user.click(screen.getByRole("button", { name: showcase.reset }));
     expect(card.style.left).toBe("4%");
     expect(card.style.top).toBe("10%");
+
+    await user.click(screen.getByRole("tab", { name: showcase.modes.notes.label }));
+    expect(within(board).getByText(showcase.notes.summaryTitle)).toBeInTheDocument();
+    expect(within(board).getByText(showcase.notes.taskTitle)).toBeInTheDocument();
   });
 
   it("alterna as cenas das vitrines de desenho, organização e modelos", async () => {

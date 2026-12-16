@@ -8,7 +8,20 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Check, GitBranch, Image as ImageIcon, Keyboard, ListChecks, MousePointer2, Palette, Play, RotateCcw, StickyNote } from "lucide-react";
+import {
+  Check,
+  GitBranch,
+  Image as ImageIcon,
+  Keyboard,
+  Link2,
+  ListChecks,
+  MousePointer2,
+  NotebookPen,
+  Palette,
+  Play,
+  RotateCcw,
+  StickyNote,
+} from "lucide-react";
 import { AppMark } from "@/components/brand/AppMark";
 import { Reveal } from "@/landing/components/animate";
 import { BubblesArt, HorizonArt, OrbitArt, PixelHeroArt, PosterArt } from "@/landing/components/ArtTiles";
@@ -17,7 +30,7 @@ import { useContent } from "@/landing/i18n/LocaleContext";
 import type { SiteContent } from "@/landing/i18n/types";
 import { cn } from "@/lib/utils";
 
-type BoardMode = "moodboard" | "story";
+type BoardMode = "moodboard" | "story" | "notes";
 type AnchorSide = "left" | "right" | "top" | "bottom";
 
 interface Position {
@@ -88,8 +101,35 @@ const STORY_CONNECTORS: Connector[] = [
   { from: "sprite", fromSide: "bottom", to: "scene3", toSide: "top" },
 ];
 
-const MODES: BoardMode[] = ["moodboard", "story"];
-const MODE_ICONS = { moodboard: Palette, story: GitBranch } as const;
+const NOTES_LAYOUT: CardLayout[] = [
+  { id: "notesSummary", x: 3, y: 7, w: 23 },
+  { id: "notesQuote", x: 28, y: 4, w: 21 },
+  { id: "notesConcepts", x: 51, y: 6, w: 18 },
+  { id: "notesChecklist", x: 73, y: 4, w: 23 },
+  { id: "notesSources", x: 10, y: 52, w: 26 },
+  { id: "notesTask", x: 44, y: 68, w: 28 },
+];
+
+const NOTES_CONNECTORS: Connector[] = [
+  { from: "notesSummary", fromSide: "right", to: "notesQuote", toSide: "left" },
+  { from: "notesQuote", fromSide: "bottom", to: "notesSources", toSide: "top" },
+  { from: "notesConcepts", fromSide: "bottom", to: "notesTask", toSide: "top" },
+];
+
+const LAYOUTS: Record<BoardMode, CardLayout[]> = {
+  moodboard: MOODBOARD_LAYOUT,
+  story: STORY_LAYOUT,
+  notes: NOTES_LAYOUT,
+};
+
+const CONNECTORS_BY_MODE: Record<BoardMode, Connector[]> = {
+  moodboard: MOODBOARD_CONNECTORS,
+  story: STORY_CONNECTORS,
+  notes: NOTES_CONNECTORS,
+};
+
+const MODES: BoardMode[] = ["moodboard", "story", "notes"];
+const MODE_ICONS = { moodboard: Palette, story: GitBranch, notes: NotebookPen } as const;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -157,6 +197,18 @@ function cardLabel(id: string, c: ShowcaseContent): string {
       return c.story.spriteTitle;
     case "task":
       return c.story.taskTitle;
+    case "notesSummary":
+      return c.notes.summaryTitle;
+    case "notesChecklist":
+      return c.notes.checklistTitle;
+    case "notesQuote":
+      return c.notes.quoteTitle;
+    case "notesSources":
+      return c.notes.sourcesTitle;
+    case "notesConcepts":
+      return c.notes.conceptsTitle;
+    case "notesTask":
+      return c.notes.taskTitle;
     default:
       return id;
   }
@@ -187,6 +239,7 @@ function useIsNarrow(): boolean {
 function BoardCardBody({ id, c }: { id: string; c: ShowcaseContent }) {
   const moodboard = c.moodboard;
   const story = c.story;
+  const notes = c.notes;
 
   if (id === "poster" || id === "orbit" || id === "horizon") {
     const art =
@@ -364,6 +417,138 @@ function BoardCardBody({ id, c }: { id: string; c: ShowcaseContent }) {
     );
   }
 
+  if (id === "notesSummary") {
+    return (
+      <div className="node-color-amber node-surface flex w-full flex-col border p-2 shadow-node sm:p-2.5">
+        <p className="flex items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.14em] opacity-55 sm:text-[9px]">
+          <StickyNote className="h-2.5 w-2.5" aria-hidden />
+          {notes.summaryMeta}
+        </p>
+        <p className="mt-1 text-[11px] font-semibold leading-tight sm:text-[12.5px] lg:text-[13px]">
+          {notes.summaryTitle}
+        </p>
+        <p className="mt-1 line-clamp-4 text-[9.5px] leading-relaxed opacity-75 sm:text-[11px] lg:text-[11.5px]">
+          {notes.summaryBody}
+        </p>
+      </div>
+    );
+  }
+
+  if (id === "notesChecklist") {
+    return (
+      <div className="node-color-mint node-surface w-full border p-2 shadow-node sm:p-2.5">
+        <p className="flex items-center gap-1 text-[9.5px] font-semibold sm:text-[10.5px]">
+          <ListChecks className="h-3 w-3 opacity-70" aria-hidden />
+          {notes.checklistTitle}
+        </p>
+        <ul className="mt-1.5 space-y-1">
+          {notes.checklistItems.map((item, index) => {
+            const done = index < 1;
+            return (
+              <li key={item} className="flex items-center gap-1.5 text-[9px] sm:text-[10px]">
+                <span
+                  className={cn(
+                    "grid h-3 w-3 shrink-0 place-items-center border",
+                    done ? "border-transparent bg-[var(--node-accent)] text-white" : "border-current opacity-50",
+                  )}
+                >
+                  {done ? <Check className="h-2 w-2" strokeWidth={3} aria-hidden /> : null}
+                </span>
+                <span className={cn("truncate", done && "line-through opacity-60")}>{item}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-2 h-1 w-full bg-black/10">
+          <div className="h-full w-1/3 bg-[var(--node-accent)]" />
+        </div>
+        <p className="mt-1 text-[8px] opacity-60 sm:text-[8.5px]">{notes.checklistMeta}</p>
+      </div>
+    );
+  }
+
+  if (id === "notesQuote") {
+    return (
+      <div className="node-color-lilac node-surface flex w-full flex-col border p-2 shadow-node sm:p-2.5">
+        <p className="flex items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.14em] opacity-55 sm:text-[9px]">
+          <NotebookPen className="h-2.5 w-2.5" aria-hidden />
+          {notes.quoteMeta}
+        </p>
+        <p className="mt-1 text-[14px] leading-none opacity-40" aria-hidden>
+          “
+        </p>
+        <p className="mt-0.5 text-[10.5px] font-medium italic leading-snug sm:text-[11.5px] lg:text-[12.5px]">
+          {notes.quoteTitle}
+        </p>
+        <p className="mt-1 line-clamp-3 text-[9px] leading-relaxed opacity-75 sm:text-[10.5px]">{notes.quoteBody}</p>
+      </div>
+    );
+  }
+
+  if (id === "notesConcepts") {
+    return (
+      <div className="node-color-sand node-surface w-full border p-2 shadow-node sm:p-2.5">
+        <p className="text-[9px] font-semibold uppercase tracking-[0.14em] opacity-55 sm:text-[9.5px]">
+          {notes.conceptsTitle}
+        </p>
+        <ul className="mt-1.5 space-y-1">
+          {notes.concepts.map((concept, index) => (
+            <li key={concept} className="flex items-center gap-1.5 text-[9.5px] font-medium leading-tight sm:text-[10.5px]">
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 shrink-0 rounded-full",
+                  ["bg-foreground/70", "bg-primary", "bg-amber-500"][index % 3],
+                )}
+                aria-hidden
+              />
+              <span className="truncate">{concept}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  if (id === "notesSources") {
+    return (
+      <div className="node-color-none node-surface w-full overflow-hidden border shadow-node">
+        <p className="flex items-center gap-1 border-b px-2 py-1.5 text-[9.5px] font-semibold sm:text-[10.5px]">
+          <Link2 className="h-2.5 w-2.5 opacity-60" aria-hidden />
+          {notes.sourcesTitle}
+        </p>
+        <ul className="divide-y divide-border">
+          {notes.sources.map((source) => (
+            <li key={source.title} className="flex items-center gap-2 px-2 py-1.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[9.5px] font-medium leading-tight sm:text-[10.5px]">
+                  {source.title}
+                </span>
+                <span className="block truncate text-[8px] text-muted-foreground sm:text-[9px]">{source.meta}</span>
+              </span>
+              <span className="shrink-0 text-[8.5px] text-muted-foreground" aria-hidden>
+                ↗
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  if (id === "notesTask") {
+    return (
+      <div className="node-color-sky node-surface flex w-full items-center gap-1.5 border px-2 py-1.5 shadow-node">
+        <span className="h-3 w-3 shrink-0 border border-current opacity-60" aria-hidden />
+        <p className="min-w-0 flex-1 truncate text-[9.5px] font-medium sm:text-[10.5px]">{notes.taskTitle}</p>
+        <span className="shrink-0 border border-black/10 bg-black/5 px-1 py-0.5 text-[7.5px] sm:text-[8px]">
+          {notes.taskPriority}
+        </span>
+        <span className="shrink-0 text-[7.5px] opacity-60 sm:text-[8px]">{notes.taskDue}</span>
+      </div>
+    );
+  }
+
   return null;
 }
 
@@ -377,6 +562,7 @@ export function InteractiveBoard() {
   const [positions, setPositions] = useState<Record<BoardMode, Record<string, Position>>>(() => ({
     moodboard: toPositions(MOODBOARD_LAYOUT),
     story: toPositions(STORY_LAYOUT),
+    notes: toPositions(NOTES_LAYOUT),
   }));
   const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
@@ -384,7 +570,7 @@ export function InteractiveBoard() {
 
   const boardRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const tabRefs = useRef<Record<BoardMode, HTMLButtonElement | null>>({ moodboard: null, story: null });
+  const tabRefs = useRef<Record<BoardMode, HTMLButtonElement | null>>({ moodboard: null, story: null, notes: null });
   const dragRef = useRef<{
     id: string;
     mode: BoardMode;
@@ -397,8 +583,8 @@ export function InteractiveBoard() {
     cardRect: DOMRect;
   } | null>(null);
 
-  const layout = mode === "moodboard" ? MOODBOARD_LAYOUT : STORY_LAYOUT;
-  const connectors = mode === "moodboard" ? MOODBOARD_CONNECTORS : STORY_CONNECTORS;
+  const layout = LAYOUTS[mode];
+  const connectors = CONNECTORS_BY_MODE[mode];
   const modePositions = positions[mode];
   const activeContent = c.modes[mode];
 
@@ -449,8 +635,13 @@ export function InteractiveBoard() {
   function handleTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, current: BoardMode) {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
+    const index = MODES.indexOf(current);
     const next: BoardMode =
-      event.key === "Home" ? "moodboard" : event.key === "End" ? "story" : current === "moodboard" ? "story" : "moodboard";
+      event.key === "Home"
+        ? MODES[0]
+        : event.key === "End"
+          ? MODES[MODES.length - 1]
+          : MODES[(index + (event.key === "ArrowRight" ? 1 : -1) + MODES.length) % MODES.length];
     selectMode(next);
     window.requestAnimationFrame(() => tabRefs.current[next]?.focus());
   }
@@ -590,7 +781,7 @@ export function InteractiveBoard() {
               <div
                 role="tablist"
                 aria-label={c.tabsAria}
-                className="inline-flex w-fit border border-border bg-card p-1"
+                className="flex w-fit max-w-full flex-wrap border border-border bg-card p-1"
               >
                 {MODES.map((item) => {
                   const active = item === mode;
@@ -682,7 +873,7 @@ export function InteractiveBoard() {
                     aria-hidden
                   >
                     <ImageIcon className="h-2.5 w-2.5 text-primary" />
-                    {mode === "moodboard" ? c.modes.moodboard.label : c.modes.story.label}
+                    {c.modes[mode].label}
                   </span>
 
                   <svg

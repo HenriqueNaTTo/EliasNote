@@ -376,7 +376,7 @@ export interface SiteContent {
       reset: string;
       tabsAria: string;
       boardAria: string;
-      modes: Record<"moodboard" | "story", { label: string; description: string }>;
+      modes: Record<"moodboard" | "story" | "notes", { label: string; description: string }>;
       moodboard: {
         noteTitle: string;
         noteBody: string;
@@ -396,6 +396,24 @@ export interface SiteContent {
         scenes: { title: string; body: string }[];
         spriteTitle: string;
         spriteMeta: string;
+        taskTitle: string;
+        taskPriority: string;
+        taskDue: string;
+      };
+      notes: {
+        summaryTitle: string;
+        summaryBody: string;
+        summaryMeta: string;
+        checklistTitle: string;
+        checklistItems: string[];
+        checklistMeta: string;
+        quoteTitle: string;
+        quoteBody: string;
+        quoteMeta: string;
+        sourcesTitle: string;
+        sources: { title: string; meta: string }[];
+        conceptsTitle: string;
+        concepts: string[];
         taskTitle: string;
         taskPriority: string;
         taskDue: string;

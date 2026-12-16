@@ -82,7 +82,7 @@ export const enSite: SiteContent = {
       titleHighlight: "infinite canvas",
       titleAfter: ".",
       description:
-        "Notes, tasks, images, boards and Excalidraw drawings in the same visual space. Everything saved on your computer — no account, no cloud, no sync.",
+        "An infinite canvas to study, create and plan: notes, tasks, images, boards and Excalidraw drawings in the same visual space. Everything saved on your computer — no account, no cloud, no sync.",
       primaryCta: "Download EliasNote",
       secondaryCta: "See features",
       footnote: "Windows, Linux and macOS · installers attached to the official release · MIT license",
@@ -194,6 +194,10 @@ export const enSite: SiteContent = {
           label: "Story & GDD",
           description: "Connected scenes to visualize your game's structure.",
         },
+        notes: {
+          label: "Notes",
+          description: "Notes, quotes and sources to study or capture ideas.",
+        },
       },
       moodboard: {
         noteTitle: "Art direction",
@@ -230,6 +234,27 @@ export const enSite: SiteContent = {
         taskPriority: "High",
         taskDue: "Fri",
       },
+      notes: {
+        summaryTitle: "Chapter 3 summary",
+        summaryBody: "Main idea, three arguments and one open question to revisit later.",
+        summaryMeta: "Note · Markdown",
+        checklistTitle: "Review for the exam",
+        checklistItems: ["Reread notes", "Write a summary sheet", "Build a mind map"],
+        checklistMeta: "1 of 3 done",
+        quoteTitle: "Taking notes is thinking twice about the same thing.",
+        quoteBody: "Quote from class 4 · page 38 · revisit before the exam.",
+        quoteMeta: "Quote · Class 4",
+        sourcesTitle: "Sources",
+        sources: [
+          { title: "Chapter 3 — PDF", meta: "Required reading · 24 pages" },
+          { title: "Companion article", meta: "link saved locally" },
+        ],
+        conceptsTitle: "Key concepts",
+        concepts: ["Method", "Example", "Exception"],
+        taskTitle: "Write summary sheet for chapter 4",
+        taskPriority: "Medium",
+        taskDue: "Thu",
+      },
     },
     showcases: {
       drawing: {
@@ -254,17 +279,17 @@ export const enSite: SiteContent = {
           },
         },
         excalidraw: {
-          sceneLabel: "Player flow",
+          sceneLabel: "User journey",
           nodes: [
-            { title: "Input", detail: "Button or keyboard" },
-            { title: "Physics", detail: "Gravity and jump" },
-            { title: "Collect piece", detail: "Magnet pull" },
-            { title: "Open gate", detail: "3 pieces gathered" },
+            { title: "Discovery", detail: "Ad or search" },
+            { title: "First use", detail: "Welcome flow" },
+            { title: "Routine", detail: "Weekly use" },
+            { title: "Referral", detail: "Invites the team" },
           ],
           footnote: "Local library · autosave included",
         },
         native: {
-          sceneTitle: "Hideout map",
+          sceneTitle: "Project sketch",
           sceneMeta: "Native drawing · editable SVG",
           paletteLabel: "Tools",
           tags: ["Freehand", "Shapes", "Arrows"],
@@ -274,8 +299,8 @@ export const enSite: SiteContent = {
           description: "Combine drawings that already live in other boards or import a .excalidraw file.",
           scenes: [
             { name: "Level map", source: "Level design", count: "12 elements" },
-            { name: "Combat system", source: "Systems & mechanics", count: "8 elements" },
-            { name: "HUD", source: "hud.excalidraw", count: "5 elements" },
+            { name: "App flow", source: "Research", count: "8 elements" },
+            { name: "Class summary", source: "notes.excalidraw", count: "5 elements" },
           ],
           mergeAction: "Merge selected",
           importAction: "Import .excalidraw",
@@ -329,15 +354,15 @@ export const enSite: SiteContent = {
             {
               label: "Today",
               items: [
-                { title: "Lock the level 2 layout", board: "Level design", priority: "High", due: "Fri" },
-                { title: "Review damage curve", board: "Systems", priority: "Medium", due: "Today" },
+                { title: "Prepare project presentation", board: "Project", priority: "High", due: "Fri" },
+                { title: "Review meeting notes", board: "Studies", priority: "Medium", due: "Today" },
               ],
             },
             {
               label: "This week",
               items: [
-                { title: "Export art references", board: "Moodboard", priority: "Low", due: "Wed" },
-                { title: "Test palette contrast", board: "Art direction", priority: "Medium", due: "Thu" },
+                { title: "Test palette contrast", board: "Identity", priority: "Low", due: "Wed" },
+                { title: "Lock the level 2 script", board: "Game design", priority: "Medium", due: "Thu" },
               ],
             },
           ],
@@ -361,7 +386,7 @@ export const enSite: SiteContent = {
         tabs: {
           models: {
             label: "Templates",
-            description: "Thirteen ready-made structures for games and projects — from the GDD to the production sprint.",
+            description: "Thirteen ready-made structures for games, projects and studies — from the GDD to the brainstorm.",
           },
           import: {
             label: "Import Obsidian",
@@ -375,7 +400,7 @@ export const enSite: SiteContent = {
         models: {
           title: "Templates",
           count: "13 ready",
-          items: ["GDD", "Level design", "Kanban", "Game sprint", "Moodboard", "Research"],
+          items: ["Moodboard", "Brainstorm", "Kanban", "Meeting notes", "GDD", "Research"],
           action: "Use template",
           footnote: "Every template comes with sample boards, notes and tasks.",
         },
@@ -414,44 +439,64 @@ export const enSite: SiteContent = {
       },
     },
     workflows: {
-      eyebrow: "For game devs",
-      title: "Made for creative work.",
+      eyebrow: "Game dev, design and notes",
+      title: "A board for every way of creating.",
       description:
-        "From the GDD to the production sprint, every stage of game development gets a visual board — with images, notes and connections in one place.",
-      scrollAria: "Creative workflows for game dev",
+        "From the GDD to the moodboard, from meeting notes to a study summary: every step of creative work gets a visual board — with images, notes and connections in one place.",
+      scrollAria: "Creative workflows for game dev, design and notes",
       previous: "Previous",
       next: "Next",
       items: [
         {
-          tag: "Design",
+          tag: "Game dev",
           title: "Game design document",
           description:
             "Gather pillars, references, mechanics and decisions on one board — without losing the reasoning behind each choice.",
         },
         {
-          tag: "Script",
-          title: "Story and narrative",
-          description: "Organize scenes, dialogue and branches on connected cards that show the story at a glance.",
-        },
-        {
-          tag: "Level design",
+          tag: "Game dev",
           title: "Level design",
           description: "Sketch maps, mark encounters and collect visual references right next to your level drawing.",
         },
         {
-          tag: "Balancing",
-          title: "Systems and balancing",
-          description: "Compare stats, damage curves and economy in editable tables and notes on the canvas.",
+          tag: "Game dev",
+          title: "Production and sprints",
+          description: "Turn decisions into tasks with priority and due dates and track progress in one panel.",
         },
         {
-          tag: "Art direction",
-          title: "Art direction",
+          tag: "Design",
+          title: "Moodboard and art direction",
           description: "Build moodboards with local images, palettes and notes to align the project's visual tone.",
         },
         {
-          tag: "Production",
-          title: "Production and sprints",
-          description: "Turn decisions into tasks with priority and due dates and track progress in one panel.",
+          tag: "Design",
+          title: "Design system",
+          description:
+            "Organize colors, typography, components and references to keep the identity consistent across every deliverable.",
+        },
+        {
+          tag: "Design",
+          title: "Research and references",
+          description:
+            "Capture interviews, references and insights on connected cards that show the path to the decision.",
+        },
+        {
+          tag: "Notes",
+          title: "Study and summaries",
+          description:
+            "Bring together summaries, quotes, sources and review checklists in a visual notebook that grows with you.",
+        },
+        {
+          tag: "Notes",
+          title: "Meetings and minutes",
+          description:
+            "Write the agenda, record decisions and assign tasks with due dates — all on one board that is easy to revisit.",
+        },
+        {
+          tag: "Notes",
+          title: "Personal projects",
+          description:
+            "Plan the week, save links and track tasks in a lightweight, offline space that is always at hand.",
         },
       ],
     },
