@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LandingApp } from "./LandingApp";
 import { LocaleProvider } from "./i18n/LocaleContext";
@@ -131,6 +131,31 @@ describe("landing page do EliasNote", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Tudo o que mudou, versão por versão." }),
     ).toBeInTheDocument();
+  });
+
+  it("troca a cena do quadro interativo, move cartões pelo teclado e restaura as posições", async () => {
+    const user = userEvent.setup();
+    const showcase = SITE_CONTENT.pt.home.showcase;
+    renderSite();
+
+    const board = screen.getByRole("tabpanel", { name: showcase.boardAria });
+    expect(within(board).getByText(showcase.moodboard.noteTitle)).toBeInTheDocument();
+    expect(within(board).getByText(showcase.moodboard.artTitles.horizon)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: showcase.modes.story.label }));
+    expect(within(board).getByText(showcase.story.scenes[0].title)).toBeInTheDocument();
+    expect(within(board).queryByText(showcase.moodboard.noteTitle)).not.toBeInTheDocument();
+
+    const card = within(board).getByRole("group", { name: showcase.story.loopTitle });
+    card.focus();
+    fireEvent.keyDown(card, { key: "ArrowRight" });
+    expect(card.style.left).toBe("5.5%");
+    fireEvent.keyDown(card, { key: "ArrowDown", shiftKey: true });
+    expect(card.style.top).toBe("15%");
+
+    await user.click(screen.getByRole("button", { name: showcase.reset }));
+    expect(card.style.left).toBe("4%");
+    expect(card.style.top).toBe("10%");
   });
 
   it("troca a cor de destaque pelo dropdown do topo", async () => {

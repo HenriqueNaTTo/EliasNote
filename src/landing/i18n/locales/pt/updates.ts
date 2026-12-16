@@ -18,6 +18,17 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.11.0": {
+      title: "Landing page com canvas interativo e fluxos criativos",
+      summary:
+        "A página inicial do site ganhou um quadro interativo com cartões arrastáveis, um carrossel de fluxos criativos para game dev e novas ilustrações vetoriais.",
+      changes: [
+        "Novo quadro interativo: arraste os cartões entre Moodboard e Roteiro & GDD e veja as conexões acompanharem em tempo real",
+        "Seção “Feito para o trabalho criativo” com carrossel de seis fluxos para game dev e prévias ilustradas",
+        "Ilustrações vetoriais próprias no quadro e na prévia do app, sem imagens externas nem requisições",
+        "Prévia do app atualizada com moodboard ilustrado e atalhos de teclado para mover os cartões do quadro",
+      ],
+    },
     "0.10.1": {
       title: "Correção ao inserir texto no desenho",
       summary:

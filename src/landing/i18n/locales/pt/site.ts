@@ -175,6 +175,104 @@ export const ptSite: SiteContent = {
       primary: "Baixar agora",
       secondary: "Ver no GitHub",
     },
+    showcase: {
+      eyebrow: "Do caos ao quadro",
+      title: "Salve ideias e inspirações",
+      description:
+        "Imagens, paletas, notas, vídeos e checklists convivendo no mesmo canvas. Arraste os cartões: as conexões acompanham — exatamente como no app.",
+      hint: "Arraste os cartões",
+      keyboardHint: "Selecione um cartão e use as setas do teclado para ajustar a posição.",
+      reset: "Restaurar posições",
+      tabsAria: "Cenas do quadro interativo",
+      boardAria: "Quadro interativo do EliasNote",
+      modes: {
+        moodboard: {
+          label: "Moodboard",
+          description: "Paleta, imagens e referências no mesmo quadro.",
+        },
+        story: {
+          label: "Roteiro & GDD",
+          description: "Cenas conectadas para visualizar a estrutura do jogo.",
+        },
+      },
+      moodboard: {
+        noteTitle: "Direção de arte",
+        noteBody: "Formas recortadas, sombras fortes, contraste alto e um toque retrô. O tom é sombrio, mas acolhedor.",
+        noteMeta: "Nota · Markdown",
+        paletteTitle: "Paleta da fase",
+        palette: [
+          { hex: "#FFBF00", name: "Manhã" },
+          { hex: "#D42511", name: "Coral" },
+          { hex: "#257EF4", name: "Cobalto" },
+        ],
+        videoTitle: "Animação de bolhas futuristas",
+        videoMeta: "Vídeo · 0:14 · embutido local",
+        checklistTitle: "Próximos passos",
+        checklistItems: ["Fechar paleta", "Testar contraste", "Exportar referências"],
+        checklistMeta: "2 de 3 concluídos",
+        artTitles: {
+          poster: "Pôster geométrico",
+          orbit: "Estudo orbital",
+          horizon: "Horizonte retrô",
+        },
+      },
+      story: {
+        loopTitle: "Loop principal",
+        loopBody: "Explorar → coletar peças → abrir atalhos → enfrentar o guardião.",
+        scenes: [
+          { title: "Cena 1 · Oficina", body: "O jogador aprende a mover peças e a ler o cenário." },
+          { title: "Cena 2 · Ponte", body: "Primeiro salto entre plataformas e o uso do ímã." },
+          { title: "Cena 3 · Torre", body: "Combina as peças coletadas para abrir o portão final." },
+        ],
+        spriteTitle: "Herói em pixel art",
+        spriteMeta: "Desenho nativo · SVG",
+        taskTitle: "Bloquear o layout da fase 2",
+        taskPriority: "Alta",
+        taskDue: "Sex",
+      },
+    },
+    workflows: {
+      eyebrow: "Para game devs",
+      title: "Feito para o trabalho criativo.",
+      description:
+        "Do GDD ao sprint de produção, cada etapa do desenvolvimento de jogos ganha um quadro visual — com imagens, notas e conexões no mesmo lugar.",
+      scrollAria: "Fluxos criativos para game dev",
+      previous: "Anterior",
+      next: "Próximo",
+      items: [
+        {
+          tag: "Design",
+          title: "Documento de jogo (GDD)",
+          description:
+            "Reúna pilares, referências, mecânicas e decisões no mesmo quadro — sem perder o porquê de cada escolha.",
+        },
+        {
+          tag: "Roteiro",
+          title: "Roteiro e narrativa",
+          description: "Organize cenas, diálogos e ramificações em cartões conectados que mostram a história de relance.",
+        },
+        {
+          tag: "Level design",
+          title: "Level design",
+          description: "Esboce mapas, marque encontros e reúna referências visuais ao lado do desenho da fase.",
+        },
+        {
+          tag: "Balanceamento",
+          title: "Sistemas e balanceamento",
+          description: "Compare atributos, curvas de dano e economia em tabelas e notas editáveis no canvas.",
+        },
+        {
+          tag: "Direção de arte",
+          title: "Direção de arte",
+          description: "Monte moodboards com imagens locais, paletas e anotações para alinhar o tom visual do projeto.",
+        },
+        {
+          tag: "Produção",
+          title: "Produção e sprint",
+          description: "Transforme decisões em tarefas com prioridade e prazo e acompanhe o progresso em um painel único.",
+        },
+      ],
+    },
     templates: [
       "Brainstorm",
       "Projeto",

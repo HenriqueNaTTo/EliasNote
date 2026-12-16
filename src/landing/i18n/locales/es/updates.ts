@@ -18,6 +18,17 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.11.0": {
+      title: "Landing page con lienzo interactivo y flujos creativos",
+      summary:
+        "La página de inicio del sitio estrenó un tablero interactivo con tarjetas arrastrables, un carrusel de flujos creativos para desarrollo de juegos y nuevas ilustraciones vectoriales.",
+      changes: [
+        "Nuevo tablero interactivo: arrastra las tarjetas entre Moodboard y Guion & GDD y mira cómo las conexiones lo siguen en tiempo real",
+        "Sección «Hecho para el trabajo creativo» con un carrusel de seis flujos para desarrollo de juegos y vistas ilustradas",
+        "Ilustraciones vectoriales propias en el tablero y en la vista previa de la app, sin imágenes externas ni peticiones",
+        "Vista previa de la app actualizada con moodboard ilustrado y atajos de teclado para mover las tarjetas del tablero",
+      ],
+    },
     "0.10.1": {
       title: "Corrección al insertar texto en el dibujo",
       summary:

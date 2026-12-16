@@ -18,6 +18,17 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.11.0": {
+      title: "Landing page with an interactive canvas and creative workflows",
+      summary:
+        "The site's home page gained an interactive board with draggable cards, a carousel of creative workflows for game devs and original vector illustrations.",
+      changes: [
+        "New interactive board: drag cards across Moodboard and Story & GDD and watch the connections follow in real time",
+        "“Made for creative work” section with a six-workflow game dev carousel and illustrated previews",
+        "Original vector illustrations in the board and app preview, with no external images or requests",
+        "App preview updated with an illustrated moodboard and keyboard shortcuts to move board cards",
+      ],
+    },
     "0.10.1": {
       title: "Fix inserting text in drawings",
       summary:

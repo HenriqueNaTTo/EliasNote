@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { AppMark } from "@/components/brand/AppMark";
+import { HorizonArt, PosterArt } from "@/landing/components/ArtTiles";
 import { cn } from "@/lib/utils";
 
 function SidebarRow({
@@ -165,17 +166,9 @@ export function AppPreview() {
                 {/* Cartão com referência visual */}
                 <div className="node-color-none node-surface flex h-[86px] flex-col border p-1.5 sm:h-[104px]">
                   <p className="text-[7.5px] font-semibold leading-none">Moodboard</p>
-                  <div className="relative mt-1 h-[46px] overflow-hidden border border-black/5 bg-gradient-to-br from-sky-200 via-sky-100 to-emerald-100 sm:h-[62px]">
-                    <span className="absolute right-1.5 top-1 h-2.5 w-2.5 rounded-full bg-white/80" />
-                    <span
-                      className="absolute -bottom-3 left-1 h-8 w-10 bg-emerald-300/70"
-                      style={{ clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }}
-                    />
-                    <span
-                      className="absolute -bottom-4 right-2 h-9 w-12 bg-sky-400/50"
-                      style={{ clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }}
-                    />
-                    <span className="absolute bottom-1 left-1 flex items-center gap-0.5 text-[5.5px] text-slate-700/80">
+                  <div className="relative mt-1 h-[46px] overflow-hidden border border-black/5 bg-muted sm:h-[62px]">
+                    <HorizonArt className="h-full w-full" />
+                    <span className="absolute bottom-1 left-1 flex items-center gap-0.5 border border-white/20 bg-black/45 px-1 py-[1px] text-[5.5px] leading-none text-white/90 backdrop-blur-sm">
                       <Image className="h-2 w-2" /> 8 referências
                     </span>
                   </div>
@@ -220,9 +213,17 @@ export function AppPreview() {
                 <div className="node-color-lilac node-surface flex h-[86px] flex-col border p-1.5 sm:h-[104px]">
                   <p className="text-[7.5px] font-semibold leading-none">Identidade visual</p>
                   <div className="mt-1 flex gap-1">
-                    <div className="h-[34px] flex-1 border border-white/50 bg-white/60" />
-                    <div className="h-[34px] flex-1 border border-white/50 bg-white/40" />
-                    <div className="h-[34px] flex-1 border border-white/50 bg-white/25" />
+                    <div className="h-[34px] flex-1 overflow-hidden border border-white/50">
+                      <PosterArt className="h-full w-full" />
+                    </div>
+                    <div className="flex h-[34px] flex-1 flex-col border border-white/50">
+                      <span className="flex-1 bg-[#FFBF00]" aria-hidden />
+                      <span className="flex-1 bg-[#D42511]" aria-hidden />
+                      <span className="flex-1 bg-[#257EF4]" aria-hidden />
+                    </div>
+                    <div className="h-[34px] flex-1 overflow-hidden border border-white/50">
+                      <HorizonArt className="h-full w-full" />
+                    </div>
                   </div>
                   <p className="mt-auto flex items-center gap-1 text-[6px] opacity-55">12 elementos · 3 subquadros</p>
                 </div>

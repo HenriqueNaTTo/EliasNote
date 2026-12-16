@@ -2,6 +2,10 @@
 
 App desktop local-first (Tauri 2 + React + TypeScript + Tailwind), canvas infinito estilo Milanote com Excalidraw embutido. Público-alvo principal: **game developers** (GDD, sistemas, balanceamento, produção).
 
+# Regras sobre Subagents
+
+Voce pode usar subagents para operações que exigem paralelismo ou execução paralela
+
 ## Comandos
 
 ```bash

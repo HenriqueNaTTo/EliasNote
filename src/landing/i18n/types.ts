@@ -64,7 +64,8 @@ export type ReleaseId =
   | "0.9.2"
   | "0.9.3"
   | "0.10.0"
-  | "0.10.1";
+  | "0.10.1"
+  | "0.11.0";
 
 export type ReleaseKind = "initial" | "feature" | "fix" | "infra";
 
@@ -258,6 +259,49 @@ export interface SiteContent {
       description: string;
       primary: string;
       secondary: string;
+    };
+    showcase: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      hint: string;
+      keyboardHint: string;
+      reset: string;
+      tabsAria: string;
+      boardAria: string;
+      modes: Record<"moodboard" | "story", { label: string; description: string }>;
+      moodboard: {
+        noteTitle: string;
+        noteBody: string;
+        noteMeta: string;
+        paletteTitle: string;
+        palette: { hex: string; name: string }[];
+        videoTitle: string;
+        videoMeta: string;
+        checklistTitle: string;
+        checklistItems: string[];
+        checklistMeta: string;
+        artTitles: { poster: string; orbit: string; horizon: string };
+      };
+      story: {
+        loopTitle: string;
+        loopBody: string;
+        scenes: { title: string; body: string }[];
+        spriteTitle: string;
+        spriteMeta: string;
+        taskTitle: string;
+        taskPriority: string;
+        taskDue: string;
+      };
+    };
+    workflows: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      scrollAria: string;
+      previous: string;
+      next: string;
+      items: { title: string; description: string; tag: string }[];
     };
     templates: string[];
   };

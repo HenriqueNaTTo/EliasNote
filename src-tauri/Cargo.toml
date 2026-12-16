@@ -1,6 +1,6 @@
 [package]
 name = "eliasnote"
-version = "0.10.1"
+version = "0.11.0"
 description = "EliasNote - organizacao visual local-first"
 authors = ["EliasNote"]
 edition = "2021"

@@ -175,6 +175,104 @@ export const enSite: SiteContent = {
       primary: "Download now",
       secondary: "View on GitHub",
     },
+    showcase: {
+      eyebrow: "From chaos to board",
+      title: "Save ideas and inspiration",
+      description:
+        "Images, palettes, notes, videos and checklists living on the same canvas. Drag the cards: connections follow along — just like in the app.",
+      hint: "Drag the cards",
+      keyboardHint: "Select a card and use the arrow keys to fine-tune its position.",
+      reset: "Reset positions",
+      tabsAria: "Interactive board scenes",
+      boardAria: "EliasNote interactive board",
+      modes: {
+        moodboard: {
+          label: "Moodboard",
+          description: "Palette, images and references on one board.",
+        },
+        story: {
+          label: "Story & GDD",
+          description: "Connected scenes to visualize your game's structure.",
+        },
+      },
+      moodboard: {
+        noteTitle: "Art direction",
+        noteBody: "Cut-out shapes, strong shadows, high contrast and a retro touch. The tone is dark, but welcoming.",
+        noteMeta: "Note · Markdown",
+        paletteTitle: "Level palette",
+        palette: [
+          { hex: "#FFBF00", name: "Morning" },
+          { hex: "#D42511", name: "Coral" },
+          { hex: "#257EF4", name: "Cobalt" },
+        ],
+        videoTitle: "Futuristic bubble animation",
+        videoMeta: "Video · 0:14 · local embed",
+        checklistTitle: "Next steps",
+        checklistItems: ["Lock the palette", "Test contrast", "Export references"],
+        checklistMeta: "2 of 3 done",
+        artTitles: {
+          poster: "Geometric poster",
+          orbit: "Orbital study",
+          horizon: "Retro horizon",
+        },
+      },
+      story: {
+        loopTitle: "Core loop",
+        loopBody: "Explore → collect pieces → open shortcuts → face the guardian.",
+        scenes: [
+          { title: "Scene 1 · Workshop", body: "The player learns to move pieces and read the scenery." },
+          { title: "Scene 2 · Bridge", body: "First jump between platforms and the first use of the magnet." },
+          { title: "Scene 3 · Tower", body: "Combine the collected pieces to open the final gate." },
+        ],
+        spriteTitle: "Pixel art hero",
+        spriteMeta: "Native drawing · SVG",
+        taskTitle: "Lock the level 2 layout",
+        taskPriority: "High",
+        taskDue: "Fri",
+      },
+    },
+    workflows: {
+      eyebrow: "For game devs",
+      title: "Made for creative work.",
+      description:
+        "From the GDD to the production sprint, every stage of game development gets a visual board — with images, notes and connections in one place.",
+      scrollAria: "Creative workflows for game dev",
+      previous: "Previous",
+      next: "Next",
+      items: [
+        {
+          tag: "Design",
+          title: "Game design document",
+          description:
+            "Gather pillars, references, mechanics and decisions on one board — without losing the reasoning behind each choice.",
+        },
+        {
+          tag: "Script",
+          title: "Story and narrative",
+          description: "Organize scenes, dialogue and branches on connected cards that show the story at a glance.",
+        },
+        {
+          tag: "Level design",
+          title: "Level design",
+          description: "Sketch maps, mark encounters and collect visual references right next to your level drawing.",
+        },
+        {
+          tag: "Balancing",
+          title: "Systems and balancing",
+          description: "Compare stats, damage curves and economy in editable tables and notes on the canvas.",
+        },
+        {
+          tag: "Art direction",
+          title: "Art direction",
+          description: "Build moodboards with local images, palettes and notes to align the project's visual tone.",
+        },
+        {
+          tag: "Production",
+          title: "Production and sprints",
+          description: "Turn decisions into tasks with priority and due dates and track progress in one panel.",
+        },
+      ],
+    },
     templates: [
       "Brainstorm",
       "Project",

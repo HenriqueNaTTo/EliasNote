@@ -175,6 +175,104 @@ export const esSite: SiteContent = {
       primary: "Descargar ahora",
       secondary: "Ver en GitHub",
     },
+    showcase: {
+      eyebrow: "Del caos al tablero",
+      title: "Guarda ideas e inspiración",
+      description:
+        "Imágenes, paletas, notas, videos y listas conviven en el mismo lienzo. Arrastra las tarjetas: las conexiones las acompañan, igual que en la app.",
+      hint: "Arrastra las tarjetas",
+      keyboardHint: "Selecciona una tarjeta y usa las flechas del teclado para ajustar su posición.",
+      reset: "Restaurar posiciones",
+      tabsAria: "Escenas del tablero interactivo",
+      boardAria: "Tablero interactivo de EliasNote",
+      modes: {
+        moodboard: {
+          label: "Moodboard",
+          description: "Paleta, imágenes y referencias en un mismo tablero.",
+        },
+        story: {
+          label: "Guion & GDD",
+          description: "Escenas conectadas para visualizar la estructura del juego.",
+        },
+      },
+      moodboard: {
+        noteTitle: "Dirección de arte",
+        noteBody: "Formas recortadas, sombras fuertes, alto contraste y un toque retro. El tono es oscuro, pero acogedor.",
+        noteMeta: "Nota · Markdown",
+        paletteTitle: "Paleta del nivel",
+        palette: [
+          { hex: "#FFBF00", name: "Mañana" },
+          { hex: "#D42511", name: "Coral" },
+          { hex: "#257EF4", name: "Cobalto" },
+        ],
+        videoTitle: "Animación de burbujas futuristas",
+        videoMeta: "Video · 0:14 · incrustado local",
+        checklistTitle: "Próximos pasos",
+        checklistItems: ["Cerrar la paleta", "Probar el contraste", "Exportar referencias"],
+        checklistMeta: "2 de 3 completados",
+        artTitles: {
+          poster: "Póster geométrico",
+          orbit: "Estudio orbital",
+          horizon: "Horizonte retro",
+        },
+      },
+      story: {
+        loopTitle: "Bucle principal",
+        loopBody: "Explorar → reunir piezas → abrir atajos → enfrentar al guardián.",
+        scenes: [
+          { title: "Escena 1 · Taller", body: "El jugador aprende a mover piezas y a leer el escenario." },
+          { title: "Escena 2 · Puente", body: "Primer salto entre plataformas y primer uso del imán." },
+          { title: "Escena 3 · Torre", body: "Combina las piezas reunidas para abrir la puerta final." },
+        ],
+        spriteTitle: "Héroe en pixel art",
+        spriteMeta: "Dibujo nativo · SVG",
+        taskTitle: "Cerrar el diseño del nivel 2",
+        taskPriority: "Alta",
+        taskDue: "Vie",
+      },
+    },
+    workflows: {
+      eyebrow: "Para game devs",
+      title: "Hecho para el trabajo creativo.",
+      description:
+        "Del GDD al sprint de producción, cada etapa del desarrollo de juegos tiene un tablero visual con imágenes, notas y conexiones en un mismo lugar.",
+      scrollAria: "Flujos creativos para desarrollo de juegos",
+      previous: "Anterior",
+      next: "Siguiente",
+      items: [
+        {
+          tag: "Diseño",
+          title: "Documento de juego (GDD)",
+          description:
+            "Reúne pilares, referencias, mecánicas y decisiones en el mismo tablero, sin perder el porqué de cada elección.",
+        },
+        {
+          tag: "Guion",
+          title: "Guion y narrativa",
+          description: "Organiza escenas, diálogos y ramificaciones en tarjetas conectadas que muestran la historia de un vistazo.",
+        },
+        {
+          tag: "Diseño de nivel",
+          title: "Diseño de nivel",
+          description: "Esboza mapas, marca encuentros y reúne referencias visuales junto al dibujo del nivel.",
+        },
+        {
+          tag: "Balanceo",
+          title: "Sistemas y balanceo",
+          description: "Compara atributos, curvas de daño y economía en tablas y notas editables dentro del lienzo.",
+        },
+        {
+          tag: "Dirección de arte",
+          title: "Dirección de arte",
+          description: "Arma moodboards con imágenes locales, paletas y notas para alinear el tono visual del proyecto.",
+        },
+        {
+          tag: "Producción",
+          title: "Producción y sprint",
+          description: "Convierte decisiones en tareas con prioridad y fecha y sigue el avance en un solo panel.",
+        },
+      ],
+    },
     templates: [
       "Lluvia de ideas",
       "Proyecto",
