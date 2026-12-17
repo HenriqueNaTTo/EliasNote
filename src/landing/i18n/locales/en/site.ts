@@ -145,7 +145,7 @@ export const enSite: SiteContent = {
       description:
         "Visual organization and diagrams live in the same workspace. No switching apps in the middle of an idea.",
       items: [
-        "Thirteen element types, from Markdown notes to editable drawings",
+        "Fourteen element types, from Markdown notes to editable drawings",
         "Global search across titles, notes, tasks, links, comments and tags",
         "Nested boards, independent workspaces and tabs per board",
         "Native Excalidraw with a local library, autosave and scene merging",
@@ -557,9 +557,9 @@ export const enSite: SiteContent = {
           "Drag the selection onto a board card or into the sidebar tree. Hold Alt to copy instead of moving.",
       },
       "tipos-de-elementos": {
-        title: "13 element types",
+        title: "14 element types",
         description:
-          "Notes, text, cards, tasks, checklists, images, videos, files, links, boards, columns, comments and drawings.",
+          "Notes, text, cards, tasks, checklists, images, videos, files, links, boards, columns, comments, drawings and tables.",
       },
       "notas-markdown": {
         title: "Markdown notes",
@@ -585,6 +585,11 @@ export const enSite: SiteContent = {
         title: "Color palettes",
         description:
           "Build color palettes on the board with editable hex swatches and names; add colors, copy each tone or the whole palette and export it with the board Markdown.",
+      },
+      tabelas: {
+        title: "Editable tables",
+        description:
+          "Create tables on the canvas with inline editable columns and rows, add or remove rows and columns, copy as TSV for spreadsheets and export to Markdown.",
       },
       colunas: {
         title: "Columns and background panels",
@@ -639,6 +644,11 @@ export const enSite: SiteContent = {
         title: "Task panel",
         description:
           "Due dates, priorities and tasks from every board in a horizontal timeline, from nearest to farthest: complete them or open the element on the canvas in one click.",
+      },
+      "auto-layout": {
+        title: "Diagram auto-layout",
+        description:
+          "Arrange connected elements as a tree or mind map in one click, using connectors as a guide and keeping the root in place.",
       },
       etiquetas: {
         title: "Tags and filters",
@@ -759,6 +769,11 @@ export const enSite: SiteContent = {
         paleta: {
           name: "Palette",
           description: "Hex and named swatches, editable colors, quick copy and color count for moodboards and art direction.",
+        },
+        tabela: {
+          name: "Table",
+          description:
+            "Inline editable columns and rows, add and remove cells, TSV copy and Markdown export for balancing and lists.",
         },
         codigo: {
           name: "Code",

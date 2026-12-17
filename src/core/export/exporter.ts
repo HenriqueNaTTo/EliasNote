@@ -1,5 +1,6 @@
 import type { Board, CanvasNode, Connector, NodeColor } from "@/core/domain/types";
 import { NODE_LABELS } from "@/core/domain/constants";
+import { tableToMarkdown } from "@/core/domain/table";
 import { boardPath } from "@/core/domain/tree";
 import { formatDateTime, safeJsonParse } from "@/lib/utils";
 import { markdownToSearchText } from "@/core/search/search";
@@ -121,6 +122,20 @@ function nodeMarkdown(node: CanvasNode, depth: number): string {
       for (const swatch of node.palette ?? []) {
         const label = swatch.name?.trim() ? ` — ${swatch.name.trim()}` : "";
         lines.push(`${indent}- \`${swatch.color.toUpperCase()}\`${label}`);
+      }
+      break;
+    }
+    case "table": {
+      lines.push(`${indent}### ${title}`);
+      const markdown = node.table ? tableToMarkdown(node.table) : "";
+      if (markdown) {
+        lines.push(
+          "",
+          markdown
+            .split("\n")
+            .map((line) => `${indent}${line}`)
+            .join("\n"),
+        );
       }
       break;
     }

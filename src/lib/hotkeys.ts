@@ -23,6 +23,7 @@ export const SHORTCUTS: ShortcutDefinition[] = [
   { id: "new-drawing", label: "Novo desenho", group: "edição", combo: "D" },
   { id: "new-comment", label: "Novo comentário", group: "edição", combo: "M" },
   { id: "new-palette", label: "Nova paleta", group: "edição", combo: "P" },
+  { id: "new-table", label: "Nova tabela", group: "edição", combo: "B" },
   { id: "connector-tool", label: "Ferramenta conector", group: "canvas", combo: "R" },
   { id: "select-tool", label: "Ferramenta seleção", group: "canvas", combo: "V" },
   { id: "pan-tool", label: "Ferramenta mão", group: "canvas", combo: "H" },

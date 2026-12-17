@@ -77,6 +77,33 @@ describe("exportação", () => {
     expect(markdown).toContain("- `#257EF4` — Cobalto");
   });
 
+  it("exporta tabelas como tabela Markdown", () => {
+    const test = makePayload();
+    const board = test.payload.boards[test.boardId];
+    addNodeToPayload(test, {
+      type: "table",
+      x: 0,
+      y: 0,
+      title: "Balanceamento",
+      table: {
+        columns: [
+          { id: "c1", name: "Item" },
+          { id: "c2", name: "Dano" },
+        ],
+        rows: [
+          { id: "r1", cells: { c1: "Espada", c2: "8" } },
+          { id: "r2", cells: { c1: "Poção", c2: "—" } },
+        ],
+      },
+    });
+    const markdown = boardToMarkdown(board);
+    expect(markdown).toContain("### Balanceamento");
+    expect(markdown).toContain("| Item | Dano |");
+    expect(markdown).toContain("| --- | --- |");
+    expect(markdown).toContain("| Espada | 8 |");
+    expect(markdown).toContain("| Poção | — |");
+  });
+
   it("interpreta fragmentos de elementos e arquivos markdown", () => {
     const fragment = JSON.stringify({
       nodes: [

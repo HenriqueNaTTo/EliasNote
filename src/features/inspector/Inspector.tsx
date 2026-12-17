@@ -7,11 +7,13 @@ import {
   AlignVerticalDistributeCenter,
   ArrowDownToLine,
   ArrowUpToLine,
+  Brain,
   Copy,
   ExternalLink,
   Eye,
   EyeOff,
   Link2,
+  ListTree,
   Lock,
   Maximize2,
   MessageCircle,
@@ -69,6 +71,8 @@ import { NodeTypeIcon } from "@/features/nodes/nodeUi";
 import { TagEditor } from "./TagEditor";
 import { PaletteControls } from "./PaletteControls";
 import { TextFormatBar } from "@/features/nodes/TextFormatBar";
+import { applyAutoLayout } from "@/features/canvas/autoLayoutActions";
+import { TableControls } from "./TableControls";
 import { openDialogs } from "@/features/shell/dialogActions";
 
 /** Largura mínima/máxima do inspector e quanto o canvas precisa manter livre. */
@@ -804,6 +808,8 @@ function NodeSpecificPanel({
       );
     case "palette":
       return <PaletteControls node={node} />;
+    case "table":
+      return <TableControls node={node} />;
     case "panel":
       return (
         <>
@@ -1085,6 +1091,30 @@ function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
           <AlignVerticalDistributeCenter />
         </IconAction>
       </div>
+
+      <SectionTitle>Auto-layout</SectionTitle>
+      <div className="flex flex-col gap-1.5">
+        <Button
+          variant="outline"
+          size="sm"
+          className="justify-start"
+          onClick={() => applyAutoLayout("tree")}
+        >
+          <ListTree className="h-3.5 w-3.5" /> Organizar em árvore
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="justify-start"
+          onClick={() => applyAutoLayout("mindmap")}
+        >
+          <Brain className="h-3.5 w-3.5" /> Organizar em mapa mental
+        </Button>
+      </div>
+      <p className="mt-1.5 text-[10px] leading-snug text-muted-foreground">
+        Reposiciona os elementos selecionados usando os conectores entre eles. Selecione um único
+        elemento para usá-lo como raiz do diagrama.
+      </p>
 
       <SectionTitle>Ações</SectionTitle>
       <div className="flex flex-col gap-1.5">

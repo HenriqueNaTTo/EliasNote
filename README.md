@@ -41,9 +41,9 @@ Os instaladores não são assinados. O Windows pode exibir SmartScreen e o macOS
 
 | Área | O que você encontra |
 | --- | --- |
-| **Escrever** | Notas Markdown com formatação ao vivo, cor do texto, ortografia nativa, texto livre, cartões, código com realce, tarefas e checklists. |
+| **Escrever** | Notas Markdown com formatação ao vivo, cor do texto, ortografia nativa, texto livre, cartões, código com realce, tarefas, checklists, tabelas editáveis e paletas. |
 | **Colorir** | Paletas de cores no canvas com amostras em hexadecimal, nomes editáveis, cópia rápida e exportação no Markdown. |
-| **Organizar** | Workspaces, quadros aninhados, abas, colunas, painéis, camadas, alinhamento/distribuição, bloqueio e ocultação. |
+| **Organizar** | Workspaces, quadros aninhados, abas, colunas, painéis, camadas, alinhamento/distribuição, auto-layout de diagramas em árvore ou mapa mental, bloqueio e ocultação. |
 | **Desenhar** | Editor nativo SVG com ferramentas, estilos, imagens coladas do clipboard, redimensionamento por alças, camadas, histórico e exportação PNG/SVG/PDF; Excalidraw preservado para cenas antigas. |
 | **Conectar** | Conectores curvos/retos/cotovelo, referências bidirecionais, etiquetas e comentários locais. |
 | **Encontrar** | Busca global, filtro por etiqueta, painel de tarefas por prazo/prioridade e modo apresentação. |

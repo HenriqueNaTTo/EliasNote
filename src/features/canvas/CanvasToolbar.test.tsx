@@ -20,6 +20,19 @@ describe("barra do canvas", () => {
     expect(useAppStore.getState().activeTool).toBe("palette");
   });
 
+  it("seleciona a ferramenta de tabela", async () => {
+    const test = makePayload();
+    useAppStore.getState().hydrate(test.payload);
+    const user = userEvent.setup();
+    render(
+      <TooltipProvider>
+        <CanvasToolbar />
+      </TooltipProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Tabela" }));
+    expect(useAppStore.getState().activeTool).toBe("table");
+  });
+
   it("cria um painel colorido de fundo", async () => {
     const test = makePayload();
     useAppStore.getState().hydrate(test.payload);

@@ -18,6 +18,7 @@ import {
   Redo2,
   Square,
   StickyNote,
+  Table2,
   Type,
   Undo2,
 } from "lucide-react";
@@ -48,6 +49,7 @@ const TOOLS: { id: ToolId; label: string; shortcut?: string; icon: typeof Sticky
   { id: "drawing", label: "Desenho", shortcut: "D", icon: PenTool },
   { id: "comment", label: "Comentário", shortcut: "M", icon: MessageCircle },
   { id: "palette", label: "Paleta", shortcut: "P", icon: Palette },
+  { id: "table", label: "Tabela", shortcut: "B", icon: Table2 },
   { id: "connector", label: "Conector", shortcut: "R", icon: MoveUpRight },
 ];
 

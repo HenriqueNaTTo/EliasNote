@@ -127,6 +127,9 @@ export function ColumnNode({ node }: NodeProps) {
             <DropdownMenuItem onClick={() => addChild("palette")}>
               <NodeTypeIcon type="palette" /> Paleta
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => addChild("table")}>
+              <NodeTypeIcon type="table" /> Tabela
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => updateNode(node.id, { collapsed: !node.collapsed })}>
               {node.collapsed ? <ChevronDown /> : <ChevronUpGlyph />}

@@ -37,6 +37,7 @@
 | Novo quadro | `Mod + Shift + N` |
 | Novo desenho | `D` |
 | Nova paleta | `P` |
+| Nova tabela | `B` |
 | Novo comentário | `M` |
 | Novo subquadro na árvore | menu do quadro → **Novo subquadro** |
 

@@ -145,7 +145,7 @@ export const esSite: SiteContent = {
       description:
         "La organización visual y el diagrama viven en el mismo espacio de trabajo. Sin cambiar de app a mitad de la idea.",
       items: [
-        "Trece tipos de elementos, de notas Markdown a dibujos editables",
+        "Catorce tipos de elementos, de notas Markdown a dibujos editables",
         "Búsqueda global en títulos, notas, tareas, enlaces, comentarios y etiquetas",
         "Tableros anidados, espacios de trabajo independientes y pestañas por tablero",
         "Excalidraw nativo con biblioteca local, guardado automático y combinación de escenas",
@@ -554,9 +554,9 @@ export const esSite: SiteContent = {
           "Arrastra la selección a una tarjeta de tablero o al árbol lateral. Mantén pulsado Alt para copiar en lugar de mover.",
       },
       "tipos-de-elementos": {
-        title: "13 tipos de elementos",
+        title: "14 tipos de elementos",
         description:
-          "Notas, texto, tarjetas, tareas, listas de verificación, imágenes, videos, archivos, enlaces, tableros, columnas, comentarios y dibujos.",
+          "Notas, texto, tarjetas, tareas, listas de verificación, imágenes, videos, archivos, enlaces, tableros, columnas, comentarios, dibujos y tablas.",
       },
       "notas-markdown": {
         title: "Notas Markdown",
@@ -582,6 +582,11 @@ export const esSite: SiteContent = {
         title: "Paletas de color",
         description:
           "Crea paletas en el tablero con muestras hexadecimales y nombres editables; añade colores, copia cada tono o la paleta completa y expórtala con el Markdown del tablero.",
+      },
+      tabelas: {
+        title: "Tablas editables",
+        description:
+          "Crea tablas en el canvas con columnas y filas editables en línea, añade o quita filas y columnas, copia como TSV para hojas de cálculo y exporta a Markdown.",
       },
       colunas: {
         title: "Columnas y paneles de fondo",
@@ -637,6 +642,11 @@ export const esSite: SiteContent = {
         title: "Panel de tareas",
         description:
           "Fechas límite, prioridades y tareas de todos los tableros en una línea de tiempo horizontal, de la más próxima a la más lejana: complétalas o abre el elemento en el canvas con un clic.",
+      },
+      "auto-layout": {
+        title: "Auto-layout de diagramas",
+        description:
+          "Organiza elementos conectados en árbol o mapa mental con un clic, usando los conectores como guía y manteniendo la raíz en su lugar.",
       },
       etiquetas: {
         title: "Etiquetas y filtros",
@@ -757,6 +767,11 @@ export const esSite: SiteContent = {
         paleta: {
           name: "Paleta",
           description: "Muestras con hex y nombre, colores editables, copia rápida y contador de tonos para moodboards y dirección de arte.",
+        },
+        tabela: {
+          name: "Tabla",
+          description:
+            "Columnas y filas editables en línea, añadir y quitar celdas, copia en TSV y exportación a Markdown para balanceo y listas.",
         },
         codigo: {
           name: "Código",

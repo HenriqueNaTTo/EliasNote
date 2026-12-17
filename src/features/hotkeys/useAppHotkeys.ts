@@ -88,6 +88,9 @@ function runAction(actionId: string): void {
     case "new-palette":
       createNodeAtCenter("palette");
       break;
+    case "new-table":
+      createNodeAtCenter("table");
+      break;
     case "new-board":
       state.createBoard({});
       break;

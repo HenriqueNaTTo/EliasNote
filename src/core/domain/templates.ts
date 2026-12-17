@@ -1,5 +1,6 @@
 import type { Point } from "@/lib/geometry";
 import { DEFAULT_PALETTE_COLORS } from "./palette";
+import { cloneTableData } from "./table";
 import {
   columnContentHeight,
   createChecklistItem,
@@ -13,6 +14,7 @@ import type {
   Connector,
   NodeColor,
   NodeType,
+  TableData,
   TemplateDefinition,
   TemplateItem,
   TemplatePayload,
@@ -44,6 +46,7 @@ function item(key: string, type: NodeType, x: number, y: number, options: ItemOp
     drawing: { w: 420, h: 300 },
     comment: { w: 260, h: 160 },
     palette: { w: 260, h: 230 },
+    table: { w: 440, h: 240 },
   };
   const size = defaults[type];
   return {
@@ -99,6 +102,31 @@ const palette = (
       palette: colors.map((entry) => ({ id: "", color: entry.color, name: entry.name })),
     },
   });
+
+const table = (
+  key: string,
+  x: number,
+  y: number,
+  title: string,
+  columns: string[],
+  rows: string[][],
+  color: NodeColor = "none",
+) => {
+  const data: TableData = {
+    columns: columns.map((name, index) => ({ id: `col-${index + 1}`, name })),
+    rows: rows.map((cells, index) => ({
+      id: `row-${index + 1}`,
+      cells: Object.fromEntries(
+        columns.map((_, columnIndex) => [`col-${columnIndex + 1}`, cells[columnIndex] ?? ""]),
+      ),
+    })),
+  };
+  return item(key, "table", x, y, {
+    color,
+    h: Math.max(180, 92 + rows.length * 30),
+    fields: { title, table: data },
+  });
+};
 
 const code = (
   key: string,
@@ -324,7 +352,7 @@ export const TEMPLATES: TemplateDefinition[] = [
   {
     id: "gdd",
     name: "Documento de jogo (GDD)",
-    description: "Visão, pilares, sistemas e um par de snippets para começar o documento do jogo.",
+    description: "Visão, pilares, sistemas, tabela de balanceamento e um par de snippets para começar o documento do jogo.",
     category: "jogo",
     accent: "mint",
     build: () => ({
@@ -361,7 +389,19 @@ export const TEMPLATES: TemplateDefinition[] = [
           '{\n  "enemy_hp": 40,\n  "player_damage": 8,\n  "crit_chance": 0.15\n}',
           "json",
         ),
-        note("refs", 100, 680, "Referências", "Jogos, artigos e vídeos que inspiram este projeto.", "sand", 180),
+        table(
+          "balance-table",
+          100,
+          680,
+          "Balanceamento inicial",
+          ["Item", "Dano", "Custo"],
+          [
+            ["Espada", "8", "20"],
+            ["Poção", "—", "10"],
+          ],
+          "sky",
+        ),
+        note("refs", 100, 936, "Referências", "Jogos, artigos e vídeos que inspiram este projeto.", "sand", 180),
       ],
     }),
   },
@@ -574,6 +614,10 @@ export function boardToTemplatePayload(board: Board, name?: string): TemplatePay
     if (node.priority) fields.priority = node.priority;
     if (node.items?.length) fields.items = node.items.map((item) => ({ ...item }));
     if (node.palette?.length) fields.palette = node.palette.map((swatch) => ({ ...swatch }));
+    if (node.table) {
+      const tableCopy = cloneTableData(node.table);
+      if (tableCopy) fields.table = tableCopy;
+    }
     if (node.caption) fields.caption = node.caption;
     if (node.fit) fields.fit = node.fit;
     if (node.url) fields.url = node.url;

@@ -74,6 +74,36 @@ describe("templates", () => {
     expect(palette?.palette?.every((swatch) => Boolean(swatch.id))).toBe(true);
   });
 
+  it("inclui uma tabela editável no modelo de GDD e preserva no round-trip de modelo", () => {
+    const gdd = TEMPLATES.find((template) => template.id === "gdd");
+    expect(gdd).toBeDefined();
+    const payload = gdd!.build();
+    const tableItem = payload.items.find((item) => item.type === "table");
+    expect(tableItem?.fields?.table?.columns.map((column) => column.name)).toEqual([
+      "Item",
+      "Dano",
+      "Custo",
+    ]);
+    const target = board();
+    const { nodes } = instantiateTemplate(target, payload, { x: 0, y: 0 });
+    const table = nodes.find((node) => node.type === "table");
+    expect(table?.title).toBe("Balanceamento inicial");
+    expect(table?.table?.rows).toHaveLength(2);
+    const columns = table?.table?.columns ?? [];
+    expect(columns).toHaveLength(3);
+    expect(table?.table?.rows[0].cells[columns[0].id]).toBe("Espada");
+
+    for (const node of nodes) target.nodes[node.id] = node;
+    const exported = boardToTemplatePayload(target, "GDD");
+    const exportedTable = exported.items.find((item) => item.type === "table");
+    expect(exportedTable?.fields?.table?.rows).toHaveLength(2);
+    const second = board();
+    const reimported = instantiateTemplate(second, exported, { x: 0, y: 0 });
+    const reimportedTable = reimported.nodes.find((node) => node.type === "table");
+    const reimportedColumns = reimportedTable?.table?.columns ?? [];
+    expect(reimportedTable?.table?.rows[0].cells[reimportedColumns[0].id]).toBe("Espada");
+  });
+
   it("exporta o quadro como modelo e reimporta preservando conteúdo", () => {
     const target = board();
     const payload = TEMPLATE_PAYLOAD;

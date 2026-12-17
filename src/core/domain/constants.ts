@@ -20,6 +20,7 @@ export const NODE_WIDTHS: Record<NodeType, { w: number; h: number; minW: number;
   drawing: { w: 420, h: 300, minW: 180, minH: 120 },
   comment: { w: 260, h: 160, minW: 200, minH: 110 },
   palette: { w: 260, h: 230, minW: 180, minH: 120 },
+  table: { w: 440, h: 240, minW: 240, minH: 120 },
 };
 
 export const NODE_LABELS: Record<NodeType, string> = {
@@ -39,6 +40,7 @@ export const NODE_LABELS: Record<NodeType, string> = {
   drawing: "Desenho",
   comment: "Comentário",
   palette: "Paleta",
+  table: "Tabela",
 };
 
 export const COLOR_OPTIONS: { value: NodeColor; label: string; hex: string }[] = [
@@ -150,6 +152,7 @@ export const NODE_ICONS: Record<NodeType, string> = {
   drawing: "pen-tool",
   comment: "message-circle",
   palette: "palette",
+  table: "table",
 };
 
 export function defaultSize(type: NodeType): { w: number; h: number } {
@@ -178,6 +181,12 @@ export function nodeTexts(node: CanvasNode): string[] {
     for (const swatch of node.palette) {
       push(swatch.color);
       push(swatch.name);
+    }
+  }
+  if (node.table) {
+    for (const column of node.table.columns) push(column.name);
+    for (const row of node.table.rows) {
+      for (const column of node.table.columns) push(row.cells[column.id]);
     }
   }
   if (node.replies?.length) {

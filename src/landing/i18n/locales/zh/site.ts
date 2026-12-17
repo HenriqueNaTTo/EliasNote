@@ -138,7 +138,7 @@ export const zhSite: SiteContent = {
       title: "所有东西都在一处——包括绘图。",
       description: "可视化整理和示意图在同一个工作区里。不用在想法中途切换应用。",
       items: [
-        "十三种元素类型，从 Markdown 笔记到可编辑绘图",
+        "十四种元素类型，从 Markdown 笔记到可编辑绘图",
         "在标题、笔记、任务、链接、评论和标签中全局搜索",
         "嵌套画板、独立工作区和按画板的标签页",
         "原生 Excalidraw，带本地元素库、自动保存和场景合并",
@@ -483,8 +483,8 @@ export const zhSite: SiteContent = {
         description: "把所选内容拖到画板卡片或侧边栏树。按住 Alt 是复制而不是移动。",
       },
       "tipos-de-elementos": {
-        title: "13 种元素类型",
-        description: "笔记、文本、卡片、任务、清单、图片、视频、文件、链接、画板、列、评论和绘图。",
+        title: "14 种元素类型",
+        description: "笔记、文本、卡片、任务、清单、图片、视频、文件、链接、画板、列、评论、绘图和表格。",
       },
       "notas-markdown": {
         title: "Markdown 笔记",
@@ -505,6 +505,10 @@ export const zhSite: SiteContent = {
       paletas: {
         title: "调色板",
         description: "在画板上创建带可编辑十六进制色块和名称的调色板；可添加颜色、复制单个色值或整组调色板，并随画板 Markdown 一起导出。",
+      },
+      tabelas: {
+        title: "可编辑表格",
+        description: "在画布上创建可内联编辑行列的表格，可添加或删除行列，复制为 TSV 粘贴到电子表格，并导出为 Markdown。",
       },
       colunas: {
         title: "智能列与背景面板",
@@ -549,6 +553,10 @@ export const zhSite: SiteContent = {
       "painel-tarefas": {
         title: "任务面板",
         description: "所有画板的截止日期、优先级和任务组成横向时间线，从最近到最远排列：一键完成或打开画布上的元素。",
+      },
+      "auto-layout": {
+        title: "图表自动布局",
+        description: "一键将连接的元素整理为树形或思维导图，以连接线为引导并保持根节点位置。",
       },
       etiquetas: {
         title: "标签与筛选",
@@ -643,6 +651,10 @@ export const zhSite: SiteContent = {
         paleta: {
           name: "调色板",
           description: "带十六进制色值和名称的色块、可编辑颜色、快速复制和颜色计数，适合情绪板与美术方向。",
+        },
+        tabela: {
+          name: "表格",
+          description: "可内联编辑的行列、添加和删除单元格、复制为 TSV，并导出 Markdown，适合数值平衡和清单。",
         },
         codigo: {
           name: "代码",

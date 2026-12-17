@@ -14,6 +14,7 @@ import {
   PenTool,
   Square,
   StickyNote,
+  Table2,
   Type,
   Video,
 } from "lucide-react";
@@ -37,6 +38,7 @@ export const NODE_ICONS: Record<NodeType, LucideIcon> = {
   drawing: PenTool,
   comment: MessageCircle,
   palette: Palette,
+  table: Table2,
 };
 
 export function nodeColorClass(color: NodeColor): string {
@@ -103,6 +105,8 @@ export function nodeDisplayName(type: NodeType): string {
       return "Comentário";
     case "palette":
       return "Paleta";
+    case "table":
+      return "Tabela";
     default:
       return "Elemento";
   }

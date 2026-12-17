@@ -61,6 +61,17 @@ describe("persistência local", () => {
         n2: { id: "n2", type: "column", x: 0, y: 0, w: 320, h: 320, panel: true, backgroundColor: "#2f5d3a" },
         n3: { id: "n3", type: "note", parentId: "n2", x: 10, y: 10, title: "Ex-filho" },
         p1: { id: "p1", type: "palette", x: 0, y: 0, palette: [{ id: "c1", color: "#ABC", name: " Tom " }, { color: "ruim" }] },
+        t1: {
+          id: "t1",
+          type: "table",
+          x: 0,
+          y: 0,
+          table: {
+            columns: [{ id: "col1", name: "Item" }, { name: "Qtd" }],
+            rows: [{ id: "row1", cells: { col1: "Espada", extra: "ignorado" } }],
+          },
+        },
+        t2: { id: "t2", type: "table", x: 0, y: 0, table: { columns: [], rows: [] } },
         invalido: { type: "note" },
       },
       connectors: {
@@ -76,6 +87,16 @@ describe("persistência local", () => {
     expect(board?.nodes.n2.parentId).toBeNull();
     expect(board?.nodes.n3.parentId).toBeNull();
     expect(board?.nodes.p1.palette).toEqual([{ id: "c1", color: "#aabbcc", name: "Tom" }]);
+    const table = board?.nodes.t1.table;
+    expect(table?.columns).toHaveLength(2);
+    expect(table?.columns[0]).toEqual({ id: "col1", name: "Item" });
+    expect(table?.columns[1].id).toBeTruthy();
+    expect(table?.rows).toHaveLength(1);
+    expect(table?.rows[0].cells.col1).toBe("Espada");
+    expect(table?.rows[0].cells.extra).toBeUndefined();
+    expect(Object.keys(table?.rows[0].cells ?? {})).toHaveLength(2);
+    expect(board?.nodes.t2.table?.columns).toHaveLength(3);
+    expect(board?.nodes.t2.table?.rows).toHaveLength(3);
     expect(board?.nodes.invalido).toBeUndefined();
     expect(board?.connectors.c1.kind).toBe("elbow");
     expect(board?.connectors.c1.arrowEnd).toBe(true);

@@ -19,7 +19,8 @@ export type NodeType =
   | "panel"
   | "drawing"
   | "comment"
-  | "palette";
+  | "palette"
+  | "table";
 
 export type NodeColor = "none" | "amber" | "rose" | "sky" | "mint" | "lilac" | "sand" | "slate";
 
@@ -46,6 +47,24 @@ export interface PaletteColor {
   /** Cor em `#rrggbb`. */
   color: string;
   name?: string;
+}
+
+/** Coluna de uma tabela: identificador estável e nome exibido no cabeçalho. */
+export interface TableColumn {
+  id: ID;
+  name: string;
+}
+
+/** Linha de uma tabela: células indexadas pelo id da coluna. */
+export interface TableRow {
+  id: ID;
+  cells: Record<ID, string>;
+}
+
+/** Conteúdo de um elemento de tabela. */
+export interface TableData {
+  columns: TableColumn[];
+  rows: TableRow[];
 }
 
 export interface CommentReply {
@@ -119,6 +138,9 @@ export interface CanvasNode {
 
   // Paletas de cores
   palette?: PaletteColor[];
+
+  // Tabelas
+  table?: TableData;
 
   // Mídia e arquivos
   attachmentId?: ID;
@@ -256,7 +278,8 @@ export type ToolId =
   | "drawing"
   | "comment"
   | "connector"
-  | "palette";
+  | "palette"
+  | "table";
 
 export interface HistoryEntry {
   id: string;

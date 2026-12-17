@@ -3,10 +3,12 @@ import {
   ArrowDownToLine,
   ArrowRightLeft,
   ArrowUpToLine,
+  Brain,
   Check,
   Copy,
   CornerDownRight,
   EyeOff,
+  ListTree,
   Lock,
   Maximize2,
   PenTool,
@@ -26,6 +28,7 @@ import { activeBoard, activeBoardId } from "@/core/store/helpers";
 import { NodeRenderer } from "@/features/nodes/NodeRenderer";
 import { TextFormatBar } from "@/features/nodes/TextFormatBar";
 import { duplicateSelection } from "@/features/canvas/duplicateSelection";
+import { applyAutoLayout } from "@/features/canvas/autoLayoutActions";
 import { cn, plural } from "@/lib/utils";
 import {
   ContextMenu,
@@ -309,7 +312,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
       else state.openSketch(node.id);
       return;
     }
-    if (node.type === "column" || node.type === "panel" || node.type === "palette") return;
+    if (node.type === "column" || node.type === "panel" || node.type === "palette" || node.type === "table") return;
     state.setEditingNode(node.id);
   };
 
@@ -439,7 +442,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
             <PenTool /> Editar desenho
           </ContextMenuItem>
         ) : null}
-        {node.type !== "panel" && node.type !== "palette" ? (
+        {node.type !== "panel" && node.type !== "palette" && node.type !== "table" ? (
           <ContextMenuItem onSelect={() => useAppStore.getState().setEditingNode(node.id)}>
             <Upload /> Editar conteúdo
           </ContextMenuItem>
@@ -469,6 +472,14 @@ export const CanvasNodeView = memo(function CanvasNodeView({
         >
           <Copy /> Copiar para outro quadro…
         </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={() => applyAutoLayout("tree")}>
+          <ListTree /> Organizar em árvore
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => applyAutoLayout("mindmap")}>
+          <Brain /> Organizar em mapa mental
+        </ContextMenuItem>
+        <ContextMenuSeparator />
         {node.type !== "panel" ? (
           <ContextMenuSub>
             <ContextMenuSubTrigger>

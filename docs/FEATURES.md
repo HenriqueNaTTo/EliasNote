@@ -68,6 +68,16 @@ Paletas são cartões para guardar a direção de arte do projeto (por exemplo, 
 - O botão **Copiar paleta** copia todos os hexadecimais, um por linha; a paleta também sai no Markdown exportado do quadro.
 - O modelo **Moodboard** já inclui um cartão de paleta editável, e o painel **Cores** do inspector continua disponível para colorir o cartão.
 
+### Tabelas
+
+Tabelas são elementos editáveis para balanceamento, listas de itens, atributos e planejamento:
+
+- Crie com a ferramenta **Tabela** na barra do canvas, pelo menu de uma coluna ou pelo atalho `B`.
+- Cada célula e cabeçalho de coluna é editado direto no cartão; `Enter` desce para a mesma coluna na linha seguinte.
+- Adicione ou remova linhas e colunas pelos botões do rodapé do cartão; o inspector também renomeia e remove colunas, adiciona linhas e limpa células.
+- O botão **Copiar tabela** copia o conteúdo em TSV (colunas separadas por tabulação), pronto para colar em planilhas.
+- O limite é de 12 colunas e 100 linhas por tabela; a tabela sai em Markdown no quadro exportado, entra na busca global e no modelo **GDD** com um exemplo de balanceamento.
+
 ### Quadros, workspaces e abas
 
 - **Workspaces** separam contextos grandes (por exemplo, “Pessoal” e “Estúdio”). Crie, renomeie e exclua pelo seletor da barra lateral.
@@ -107,6 +117,7 @@ Paletas são cartões para guardar a direção de arte do projeto (por exemplo, 
 | **Desenho** | Diagramas e esboços | Motor nativo em SVG; cenas Excalidraw antigas continuam editáveis |
 | **Desenho vinculado** | Ilustrar uma nota | Botão de caneta no cabeçalho da nota; a miniatura aparece dentro do cartão e abre o editor correspondente |
 | **Paleta** | Moodboards e direção de arte | Cores com hexadecimal e nome editáveis, amostras com seletor de cor, cópia rápida e exportação no Markdown |
+| **Tabela** | Balanceamento, listas e planejamento | Colunas e linhas editáveis inline, adicionar/remover linhas e colunas, cópia em TSV, limite de 12×100 e exportação no Markdown |
 
 ## Escrever e formatar
 
@@ -220,6 +231,7 @@ Com uma nota selecionada, clique no ícone de caneta no cabeçalho. O app cria u
 - **Busca global (`Mod+K`):** pesquisa títulos, notas, tarefas, checklists, links, comentários, etiquetas e quadros em todos os workspaces. Os resultados mostram trecho, tipo e caminho; `Enter` abre e centraliza o elemento.
 - **Filtro por etiqueta:** no topo do canvas, escolha uma etiqueta para isolar o contexto.
 - **Painel de tarefas (`Mod+Shift+P`):** visão global em linha do tempo horizontal, com prazos, prioridade, filtros, busca e conclusão.
+- **Auto-layout de diagramas:** com conectores entre os elementos selecionados, o menu de contexto ou o inspector organiza tudo em **árvore** (da esquerda para a direita) ou **mapa mental** (radial). Com um único elemento selecionado, ele vira a raiz do componente conectado; sem seleção, todos os componentes conectados do quadro são organizados. Elementos de coluna são desanexados e tudo acontece em uma única entrada de desfazer.
 - **Modo apresentação (`Mod+Shift+F`):** esconde sidebar, topbar, inspector e controles, enquadra o quadro e navega pela árvore do workspace com `←`/`→` ou `PageUp`/`PageDown`. É somente leitura e restaura abas/viewports ao sair com `Esc`.
 
 ## Exportar, importar e migrar

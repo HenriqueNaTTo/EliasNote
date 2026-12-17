@@ -2,6 +2,7 @@ import type { Viewport } from "@/lib/geometry";
 import { uid } from "@/lib/utils";
 import { COLUMN_HEADER_HEIGHT, COLUMN_ITEM_GAP, COLUMN_MIN_HEIGHT, COLUMN_PADDING, DEFAULT_PANEL_COLOR } from "./constants";
 import { createDefaultPalette, sanitizePaletteColors } from "./palette";
+import { cloneTableData, createDefaultTable, sanitizeTable } from "./table";
 import { createSketch } from "./sketch";
 import type {
   AppSettings,
@@ -112,6 +113,10 @@ export function createNode(boardId: string, seed: NodeSeed): CanvasNode {
       node.palette = node.palette ? sanitizePaletteColors(node.palette) : createDefaultPalette();
       if (!node.palette.length) node.palette = createDefaultPalette();
       break;
+    case "table":
+      node.title = node.title ?? "Tabela";
+      node.table = node.table ? sanitizeTable(node.table) : createDefaultTable();
+      break;
     default:
       break;
   }
@@ -176,6 +181,7 @@ export function cloneNode(node: CanvasNode, overrides: Partial<CanvasNode> = {})
     updatedAt: timestamp,
     items: node.items?.map((item) => ({ ...item, id: uid("item") })),
     palette: node.palette?.map((swatch) => ({ ...swatch, id: uid("swatch") })),
+    table: cloneTableData(node.table),
     replies: node.replies?.map((reply) => ({ ...reply, id: uid("reply") })),
     scene: node.scene ? { ...node.scene, updatedAt: timestamp } : undefined,
     ...overrides,

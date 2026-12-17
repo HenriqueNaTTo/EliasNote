@@ -19,6 +19,7 @@ import type {
   Workspace,
 } from "@/core/domain/types";
 import type { SketchDocument } from "@/core/domain/sketch";
+import type { DiagramLayoutMode } from "@/core/domain/autoLayout";
 import type { VaultImportPlan } from "@/core/import/vaultTypes";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
@@ -158,6 +159,8 @@ export interface NodeSlice {
   addConnector: (from: ConnectorEndpoint, to: ConnectorEndpoint) => ID | null;
   updateConnector: (id: ID, patch: Partial<Connector>) => void;
   removeConnector: (id: ID) => void;
+  /** Reorganiza os elementos a partir dos conectores (árvore ou mapa mental). */
+  autoLayout: (mode: DiagramLayoutMode) => { count: number; mode: DiagramLayoutMode } | null;
   addReference: (nodeId: ID, ref: EntityRef) => void;
   removeReference: (nodeId: ID, ref: EntityRef) => void;
   addCommentReply: (nodeId: ID, content: string) => void;

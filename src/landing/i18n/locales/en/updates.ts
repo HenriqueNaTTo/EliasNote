@@ -18,6 +18,17 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.14.0": {
+      title: "Canvas tables and diagram auto-layout",
+      summary:
+        "EliasNote gained an editable table element and automatically arranges connected diagrams as a tree or mind map.",
+      changes: [
+        "New Table element (B shortcut) with inline editable columns and rows, add/remove rows and columns, TSV copy and Markdown export",
+        "Table inspector renames and removes columns, adds rows, clears cells and shows counts",
+        "Auto-layout from the context menu or inspector arranges selected elements as a tree or mind map using connectors, with a single undo step",
+        "Table included in the GDD template, global search filters tables and exported board keeps the table as Markdown",
+      ],
+    },
     "0.13.0": {
       title: "Task panel as a horizontal timeline",
       summary:

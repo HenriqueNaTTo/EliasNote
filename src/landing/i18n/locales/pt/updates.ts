@@ -18,6 +18,17 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.14.0": {
+      title: "Tabelas no canvas e auto-layout de diagramas",
+      summary:
+        "O EliasNote ganhou um elemento de tabela editável e organiza diagramas conectados automaticamente em árvore ou mapa mental.",
+      changes: [
+        "Novo elemento Tabela (atalho B) com colunas e linhas editáveis inline, adicionar/remover linhas e colunas, copiar em TSV e exportar em Markdown",
+        "Inspector da tabela renomeia e remove colunas, adiciona linhas, limpa células e mostra a contagem",
+        "Auto-layout pelo menu de contexto ou inspector organiza os elementos selecionados em árvore ou mapa mental usando os conectores, com um único passo de desfazer",
+        "Tabela incluída no modelo GDD, busca global filtra por tabelas e quadro exportado mantém a tabela em Markdown",
+      ],
+    },
     "0.13.0": {
       title: "Painel de tarefas em linha do tempo horizontal",
       summary:

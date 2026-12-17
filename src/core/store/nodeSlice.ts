@@ -23,6 +23,7 @@ import {
   createConnector,
   createNode,
 } from "@/core/domain/factories";
+import { computeDiagramLayout } from "@/core/domain/autoLayout";
 import { parseRef, refForBoard, refForNode } from "@/core/domain/refs";
 import { visibleNodeIdsForTag } from "@/core/domain/tags";
 import { isDescendantOf } from "@/core/domain/tree";
@@ -879,6 +880,37 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
       }
       draft.selectedConnectors = draft.selectedConnectors.filter((candidate) => candidate !== id);
     });
+  },
+
+  autoLayout: (mode) => {
+    const state = get();
+    const board = activeBoard(state);
+    if (!board) return null;
+    const result = computeDiagramLayout(board, { mode, selectedIds: state.selection });
+    if (!result) return null;
+
+    get().commit(result.label, (draft) => {
+      const target = draft.boards[board.id];
+      if (!target) return;
+      const columns = new Set<string>();
+      const now = Date.now();
+      for (const patch of result.patches) {
+        const node = target.nodes[patch.id];
+        if (!node || node.locked) continue;
+        if (node.parentId) {
+          columns.add(node.parentId);
+          node.parentId = null;
+          node.order = undefined;
+        }
+        node.x = patch.x;
+        node.y = patch.y;
+        node.updatedAt = now;
+      }
+      for (const columnId of columns) relayoutColumn(draft, board.id, columnId);
+      target.updatedAt = now;
+    });
+
+    return { count: result.patches.length, mode };
   },
 
   addReference: (nodeId, ref: EntityRef) => {

@@ -356,6 +356,7 @@ const ELEMENT_TYPES: [string, string][] = [
   ["Comentário", "bg-amber-400"],
   ["Desenho", "bg-rose-400"],
   ["Código", "bg-sky-400"],
+  ["Tabela", "bg-cyan-400"],
 ];
 
 function ElementTypesScene() {
@@ -366,7 +367,7 @@ function ElementTypesScene() {
         <div className="relative w-[88%] border border-border bg-card p-1.5 shadow-panel">
           <div className="flex items-center justify-between">
             <p className="text-[5px] font-semibold">Inserir elemento</p>
-            <span className="text-[3.8px] text-muted-foreground">13 tipos</span>
+            <span className="text-[3.8px] text-muted-foreground">14 tipos</span>
           </div>
           <div className="mt-1 grid grid-cols-4 gap-0.5">
             {ELEMENT_TYPES.map(([label, dot]) => (
@@ -1197,6 +1198,101 @@ function TaskOverviewScene() {
   );
 }
 
+function TableScene() {
+  const rows = [
+    ["Espada", "8", "20"],
+    ["Poção", "—", "10"],
+    ["Escudo", "2", "15"],
+  ];
+  return (
+    <PreviewShell tab="GDD" sidebar={false}>
+      <div className="landing-canvas absolute inset-0 p-2">
+        <div className="absolute left-[6%] top-[8%] w-[88%] border border-border bg-card shadow-node">
+          <div className="flex items-center justify-between border-b border-border px-1.5 py-1">
+            <span className="flex items-center gap-0.5 text-[4.4px] font-semibold">
+              <span className="h-1.5 w-1.5 border border-muted-foreground/40" /> Tabela · Balanceamento inicial
+            </span>
+            <span className="text-[3.2px] text-muted-foreground">3×3</span>
+          </div>
+          <table className="w-full table-fixed border-collapse text-[3.6px]">
+            <thead>
+              <tr>
+                {["Item", "Dano", "Custo"].map((name) => (
+                  <th
+                    key={name}
+                    className="border-b border-r border-border/70 bg-muted/60 px-1 py-[1.5px] text-left font-semibold last:border-r-0"
+                  >
+                    {name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row[0]}>
+                  {row.map((cell, index) => (
+                    <td
+                      key={index}
+                      className="border-b border-r border-border/70 px-1 py-[1.5px] last:border-r-0"
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="flex items-center justify-between border-t border-border px-1.5 py-0.5 text-[3.1px] text-muted-foreground">
+            <span>+ linha · + coluna</span>
+            <span>copiar TSV</span>
+          </div>
+        </div>
+        <div className="absolute bottom-1 right-1 border border-border bg-popover px-1 py-0.5 text-[3.1px] text-muted-foreground">
+          edite células e cabeçalhos direto no quadro
+        </div>
+      </div>
+    </PreviewShell>
+  );
+}
+
+function AutoLayoutScene() {
+  return (
+    <PreviewShell tab="Sistemas" sidebar={false}>
+      <div className="landing-canvas absolute inset-0 p-2">
+        <span className="absolute left-1.5 top-1.5 border border-primary/40 bg-primary/10 px-1 py-0.5 text-[3.2px] font-medium text-primary">
+          Auto-layout · árvore
+        </span>
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 100 60"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M30 30 C 38 30, 38 16, 46 16" fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="0.45" />
+          <path d="M30 30 C 38 30, 38 44, 46 44" fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="0.45" />
+          <path d="M70 16 C 76 16, 76 10, 82 10" fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="0.45" />
+        </svg>
+        <div className="absolute left-[5%] top-[38%] w-[24%] border border-border bg-card p-1 shadow-node">
+          <p className="text-[4px] font-semibold">Combate</p>
+          <p className="text-[3px] text-muted-foreground">raiz</p>
+        </div>
+        <div className="absolute left-[46%] top-[12%] w-[24%] border border-border bg-card p-1 shadow-node">
+          <p className="text-[4px] font-semibold">Dano</p>
+          <p className="text-[3px] text-muted-foreground">nível 1</p>
+        </div>
+        <div className="absolute left-[46%] top-[58%] w-[24%] border border-border bg-card p-1 shadow-node">
+          <p className="text-[4px] font-semibold">Turnos</p>
+          <p className="text-[3px] text-muted-foreground">nível 1</p>
+        </div>
+        <div className="absolute right-[3%] top-[8%] w-[16%] border border-border bg-card p-1 shadow-node">
+          <p className="text-[3.6px] font-semibold">Crítico</p>
+          <p className="text-[2.8px] text-muted-foreground">nível 2</p>
+        </div>
+      </div>
+    </PreviewShell>
+  );
+}
+
 function TagsScene() {
   return (
     <PreviewShell tab="Pesquisa" sidebar={false}>
@@ -1731,12 +1827,16 @@ function sceneFor(feature: FeatureMeta) {
       return <MediaLocalScene />;
     case "paletas":
       return <PaletteScene />;
+    case "tabelas":
+      return <TableScene />;
     case "colunas":
       return <ColumnsScene />;
     case "comentarios":
       return <CommentsScene />;
     case "conectores":
       return <ConnectorsScene />;
+    case "auto-layout":
+      return <AutoLayoutScene />;
     case "excalidraw":
       return <ExcalidrawScene />;
     case "desenho-nativo":

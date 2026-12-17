@@ -247,6 +247,7 @@ O frontend consulta `releases/latest` ao abrir e a cada 6 horas; a seleção do 
 - `visibleNodeIdsForTag` mantém ancestrais de coluna e, se a coluna tem a tag, seus filhos.
 - Backlinks são derivados por varredura de `references`; não há tabela de índice.
 - `collectTasks` percorre quadros e ignora tarefas em colunas ocultas; o painel ordena os cartões em linha do tempo horizontal pelo prazo, do mais próximo ao mais distante.
+- `computeDiagramLayout` (`core/domain/autoLayout.ts`) calcula posições em árvore ou mapa mental a partir dos conectores; `nodeSlice.autoLayout` aplica os patches em um único `commit`, desanexando elementos de colunas e reorganizando as colunas afetadas. O elemento `table` guarda colunas e linhas em `CanvasNode.table` e é sanitizado em `core/domain/table.ts`.
 
 ## Importação do Obsidian
 

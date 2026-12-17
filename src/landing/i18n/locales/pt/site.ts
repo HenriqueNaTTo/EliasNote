@@ -145,7 +145,7 @@ export const ptSite: SiteContent = {
       description:
         "A organização visual e o diagrama vivem no mesmo workspace. Sem trocar de app no meio da ideia.",
       items: [
-        "Treze tipos de elementos, de notas Markdown a desenhos editáveis",
+        "Quatorze tipos de elementos, de notas Markdown a desenhos editáveis",
         "Busca global em títulos, notas, tarefas, links, comentários e etiquetas",
         "Quadros aninhados, workspaces independentes e abas por quadro",
         "Excalidraw nativo com biblioteca local, autosave e mesclagem de cenas",
@@ -557,9 +557,9 @@ export const ptSite: SiteContent = {
           "Arraste a seleção para um cartão de quadro ou para a árvore lateral. Segure Alt para copiar em vez de mover.",
       },
       "tipos-de-elementos": {
-        title: "13 tipos de elementos",
+        title: "14 tipos de elementos",
         description:
-          "Notas, texto, cartões, tarefas, checklists, imagens, vídeos, arquivos, links, quadros, colunas, comentários e desenhos.",
+          "Notas, texto, cartões, tarefas, checklists, imagens, vídeos, arquivos, links, quadros, colunas, comentários, desenhos e tabelas.",
       },
       "notas-markdown": {
         title: "Notas Markdown",
@@ -585,6 +585,11 @@ export const ptSite: SiteContent = {
         title: "Paletas de cores",
         description:
           "Crie paletas no quadro com amostras em hexadecimal e nomes editáveis; adicione cores, copie cada tom ou a paleta inteira e exporte junto do Markdown do quadro.",
+      },
+      tabelas: {
+        title: "Tabelas editáveis",
+        description:
+          "Crie tabelas no canvas com colunas e linhas editáveis inline, adicione ou remova linhas e colunas, copie como TSV para planilhas e exporte em Markdown.",
       },
       colunas: {
         title: "Colunas e painéis de fundo",
@@ -639,6 +644,11 @@ export const ptSite: SiteContent = {
         title: "Painel de tarefas",
         description:
           "Prazos, prioridades e tarefas de todos os quadros em uma linha do tempo horizontal, do mais próximo ao mais distante: conclua ou abra o elemento no canvas com um clique.",
+      },
+      "auto-layout": {
+        title: "Auto-layout de diagramas",
+        description:
+          "Organize elementos conectados em árvore ou mapa mental com um clique, usando os conectores como guia e mantendo a raiz no lugar.",
       },
       etiquetas: {
         title: "Etiquetas e filtros",
@@ -759,6 +769,11 @@ export const ptSite: SiteContent = {
         paleta: {
           name: "Paleta",
           description: "Cores com hex e nome, amostras editáveis, cópia rápida e contagem de tons para moodboards e direção de arte.",
+        },
+        tabela: {
+          name: "Tabela",
+          description:
+            "Colunas e linhas editáveis inline, adição e remoção de células, cópia em TSV e exportação em Markdown para balanceamento e listas.",
         },
         codigo: {
           name: "Código",

@@ -24,6 +24,7 @@ const FILTERS: { id: NodeType | "all"; label: string }[] = [
   { id: "image", label: "Imagens" },
   { id: "comment", label: "Comentários" },
   { id: "palette", label: "Paletas" },
+  { id: "table", label: "Tabelas" },
 ];
 
 export function GlobalSearchDialog() {
