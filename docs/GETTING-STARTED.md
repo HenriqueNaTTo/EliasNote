@@ -106,7 +106,8 @@ O indicador no rodapé da barra lateral mostra **Salvando…** e depois **Salvo*
 
 ## O que fazer depois
 
-- **Personalize:** `Mod+,` abre as configurações de tema, cor de destaque, textura do canvas, densidade, escala da interface, idioma e atalhos.
+- **Personalize:** `Mod+,` abre as configurações de tema, cor de destaque, textura do canvas, densidade, escala da interface, idioma, guias inteligentes e atalhos.
+- **Alinhe com guias:** ao arrastar ou redimensionar, o app encaixa bordas e centros nos elementos próximos com guias inteligentes; segure `Ctrl/Cmd` para desativar temporariamente.
 - **Modele:** abra **Modelos** (`Mod+Shift+T`) e comece por GDD, level design, sistemas, sprint de jogo, kanban ou ata de reunião.
 - **Importe:** use **Arquivo → Cofre do Obsidian** para trazer notas, pastas, canvas e anexos; veja [Importar do Obsidian](OBSIDIAN.md).
 - **Exporte:** `Mod+Shift+E` gera PNG, PDF, Markdown ou JSON do quadro.

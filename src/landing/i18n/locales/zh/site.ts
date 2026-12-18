@@ -472,11 +472,11 @@ export const zhSite: SiteContent = {
       },
       "encaixe-grade": {
         title: "吸附与对齐",
-        description: "可选 8、16、24 或 32 px 网格，检查器中的对齐工具，用方向键做精细移动。",
+        description: "可选 8、16、24 或 32 px 网格，拖动和缩放时提供类似 Figma/Photoshop 的智能对齐参考线，检查器中有对齐工具，并且可用方向键精细移动。",
       },
       "selecao-multipla": {
         title: "多选",
-        description: "框选、Shift+点击和 Ctrl/Cmd+A，支持批量复制、锁定、隐藏和排序。",
+        description: "框选、Shift+点击和 Ctrl/Cmd+A，支持批量复制、锁定、隐藏和排序，也支持多选连接线。",
       },
       "mover-entre-quadros": {
         title: "在画板之间移动",
@@ -520,7 +520,7 @@ export const zhSite: SiteContent = {
       },
       conectores: {
         title: "连接线与箭头",
-        description: "曲线、直线或折线，带标签、颜色、虚线样式和端点箭头，用来表达关系。",
+        description: "曲线、直线或折线，带标签、颜色、虚线样式和端点箭头，用来表达关系；按住 Shift/Ctrl/Cmd 点击或框选可同时选择多条连接线并批量编辑或删除。",
       },
       excalidraw: {
         title: "原生 Excalidraw",

@@ -35,7 +35,7 @@ import type {
   NodeColor,
   Priority,
 } from "@/core/domain/types";
-import { COLOR_OPTIONS, CONNECTOR_COLORS, DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS, nodeLabel, nodeTexts, priorityLabel } from "@/core/domain/constants";
+import { COLOR_OPTIONS, CONNECTOR_COLORS, DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS, colorLabel, nodeLabel, nodeTexts, priorityLabel } from "@/core/domain/constants";
 import { parseRef, refForBoard, refForNode } from "@/core/domain/refs";
 import { boardStats } from "@/core/domain/tree";
 import { expandPanelMoveIds } from "@/core/domain/layout";
@@ -112,7 +112,11 @@ export function Inspector() {
 
   if (!open) return null;
 
-  const connector = board && selectedConnectors[0] ? board.connectors[selectedConnectors[0]] : undefined;
+  const selectedConnectorObjects = board
+    ? selectedConnectors
+        .map((id) => board.connectors[id])
+        .filter((candidate): candidate is Connector => Boolean(candidate))
+    : [];
   const currentWidth = clampInspectorWidth(width || DEFAULT_SETTINGS.inspectorWidth, viewportWidth);
 
   return (
@@ -180,8 +184,10 @@ export function Inspector() {
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-3">
           {tab === "props" ? (
-            connector ? (
-              <ConnectorPanel connector={connector} />
+            selectedConnectorObjects.length > 1 ? (
+              <MultiConnectorPanel connectors={selectedConnectorObjects} />
+            ) : selectedConnectorObjects.length === 1 ? (
+              <ConnectorPanel connector={selectedConnectorObjects[0]} />
             ) : selectedNodes.length === 0 ? (
               <BoardPanel />
             ) : selectedNodes.length === 1 ? (
@@ -1218,7 +1224,7 @@ function ConnectorPanel({ connector }: { connector: Connector }) {
               connector.color === color ? "border-primary ring-2 ring-primary/40" : "border-border",
             )}
             style={{ backgroundColor: CONNECTOR_COLORS[color] }}
-            aria-label={t("inspector.connector.colorAria", { color })}
+            aria-label={t("inspector.connector.colorAria", { color: colorLabel(color) })}
           />
         ))}
       </div>
@@ -1253,6 +1259,120 @@ function ConnectorPanel({ connector }: { connector: Connector }) {
         onClick={() => removeConnector(connector.id)}
       >
         <Trash2 className="h-3.5 w-3.5" /> {t("inspector.connector.delete")}
+      </Button>
+    </div>
+  );
+}
+
+function MultiConnectorPanel({ connectors }: { connectors: Connector[] }) {
+  const t = useT();
+  const updateConnectors = useAppStore((state) => state.updateConnectors);
+  const removeConnectors = useAppStore((state) => state.removeConnectors);
+  const ids = useMemo(() => connectors.map((connector) => connector.id), [connectors]);
+  const kinds: Connector["kind"][] = ["curve", "straight", "elbow"];
+  const kindLabel = (kind: Connector["kind"]) =>
+    kind === "curve"
+      ? t("inspector.connector.shapeCurve")
+      : kind === "straight"
+        ? t("inspector.connector.shapeStraight")
+        : t("inspector.connector.shapeElbow");
+  const allKind = (kind: Connector["kind"]) =>
+    connectors.every((connector) => connector.kind === kind);
+  const allDashed = connectors.every((connector) => Boolean(connector.dashed));
+  const allArrowStart = connectors.every((connector) => Boolean(connector.arrowStart));
+  const allArrowEnd = connectors.every((connector) => connector.arrowEnd !== false);
+
+  return (
+    <div>
+      <div className="flex items-center gap-2">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
+          <Link2 className="h-4 w-4" />
+        </span>
+        <div>
+          <p className="text-[13px] font-semibold">
+            {t("inspector.connectors.title", { count: connectors.length })}
+          </p>
+          <p className="text-[10.5px] text-muted-foreground">{t("inspector.connectors.subtitle")}</p>
+        </div>
+      </div>
+
+      <SectionTitle>{t("inspector.connector.shapeTitle")}</SectionTitle>
+      <div className="grid grid-cols-3 gap-1">
+        {kinds.map((kind) => {
+          const active = allKind(kind);
+          return (
+            <button
+              key={kind}
+              type="button"
+              aria-pressed={active}
+              onClick={() => updateConnectors(ids, { kind })}
+              className={cn(
+                "rounded-md border px-1.5 py-1 text-[10.5px] transition-colors",
+                active
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-muted-foreground hover:bg-accent",
+              )}
+            >
+              {kindLabel(kind)}
+            </button>
+          );
+        })}
+      </div>
+
+      <SectionTitle>{t("inspector.section.color")}</SectionTitle>
+      <div className="flex flex-wrap gap-1.5">
+        {(Object.keys(CONNECTOR_COLORS) as NodeColor[]).map((color) => {
+          const active = connectors.every((connector) => connector.color === color);
+          return (
+            <button
+              key={color}
+              type="button"
+              aria-pressed={active}
+              onClick={() => updateConnectors(ids, { color })}
+              className={cn(
+                "h-6 w-6 rounded-full border",
+                active ? "border-primary ring-2 ring-primary/40" : "border-border",
+              )}
+              style={{ backgroundColor: CONNECTOR_COLORS[color] }}
+              aria-label={t("inspector.connector.colorAria", { color: colorLabel(color) })}
+            />
+          );
+        })}
+      </div>
+
+      <SectionTitle>{t("inspector.connector.styleTitle")}</SectionTitle>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-xs">{t("inspector.connector.dashed")}</span>
+          <Switch
+            checked={allDashed}
+            onCheckedChange={(dashed) => updateConnectors(ids, { dashed })}
+          />
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-xs">{t("inspector.connector.arrowStart")}</span>
+          <Switch
+            checked={allArrowStart}
+            onCheckedChange={(arrowStart) => updateConnectors(ids, { arrowStart })}
+          />
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-xs">{t("inspector.connector.arrowEnd")}</span>
+          <Switch
+            checked={allArrowEnd}
+            onCheckedChange={(arrowEnd) => updateConnectors(ids, { arrowEnd })}
+          />
+        </div>
+      </div>
+
+      <Separator className="my-4" />
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
+        onClick={() => removeConnectors(ids)}
+      >
+        <Trash2 className="h-3.5 w-3.5" /> {t("inspector.connectors.delete")}
       </Button>
     </div>
   );

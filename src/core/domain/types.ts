@@ -245,6 +245,8 @@ export interface AppSettings {
   density: Density;
   uiScale: number;
   snapToGrid: boolean;
+  /** Guias inteligentes de alinhamento (bordas/centros de elementos próximos). */
+  smartGuides: boolean;
   gridSize: number;
   animations: boolean;
   confirmDelete: boolean;

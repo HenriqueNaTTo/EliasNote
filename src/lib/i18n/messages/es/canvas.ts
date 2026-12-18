@@ -18,6 +18,7 @@ export const canvas: Record<keyof typeof ptCanvas, string> = {
   "canvas.selection.connectors.other": "{count} conectores",
   "canvas.selection.elements.one": "{count} elemento",
   "canvas.selection.elements.other": "{count} elementos",
+  "canvas.selection.both": "{elements} y {connectors}",
   "canvas.dropOverlay": "Suelta para añadir al tablero",
   "canvas.minimap.aria": "Minimapa del tablero",
   "canvas.minimap.empty": "Sin elementos",

@@ -12,6 +12,7 @@ import { parseExcalidrawScene, markdownToNoteSeed, parseImportJson } from "@/cor
 import { Button } from "@/components/ui/button";
 import { CanvasNodeView } from "./CanvasNodeView";
 import { ConnectorLayer } from "./ConnectorLayer";
+import { AlignmentGuides } from "./AlignmentGuides";
 import { CanvasToolbar } from "./CanvasToolbar";
 import { CanvasControls } from "./CanvasControls";
 import { CanvasDropOverlay } from "./CanvasDropOverlay";
@@ -19,6 +20,8 @@ import { BoardHeader } from "./BoardHeader";
 import { TagFilter } from "./TagFilter";
 import type { ConnectorDraft } from "./canvasTypes";
 import type { ID, NodeType } from "@/core/domain/types";
+import { connectorIsVisible, connectorTouchesRect } from "@/core/domain/connectors";
+import type { AlignmentGuide } from "@/core/domain/alignment";
 import { openDialogs } from "@/features/shell/dialogActions";
 import { useT } from "@/features/i18n/useT";
 
@@ -62,6 +65,7 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
   const [panning, setPanning] = useState(false);
   const [connectorDraft, setConnectorDraft] = useState<ConnectorDraft | null>(null);
   const [dropActive, setDropActive] = useState(false);
+  const [alignmentGuides, setAlignmentGuides] = useState<AlignmentGuide[]>([]);
 
   useEffect(() => {
     if (!presentation) return;
@@ -69,7 +73,12 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
     setConnectorDraft(null);
     setDropActive(false);
     setSpaceHeld(false);
+    setAlignmentGuides([]);
   }, [presentation]);
+
+  useEffect(() => {
+    setAlignmentGuides([]);
+  }, [boardId]);
 
   const nodeCount = board ? Object.keys(board.nodes).length : 0;
   const boardTags = useMemo(() => (board ? collectBoardTags(board) : []), [board]);
@@ -233,6 +242,7 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
     const start = localPoint(event.clientX, event.clientY);
     const additive = event.shiftKey;
     const base = additive ? state.selection : [];
+    const baseConnectors = additive ? state.selectedConnectors : [];
     if (!additive) state.clearSelection();
     setMarquee({ x: start.x, y: start.y, w: 0, h: 0 });
 
@@ -255,7 +265,14 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
         .filter((node) => !(node.parentId && currentBoard.nodes[node.parentId]?.collapsed))
         .filter((node) => !tagVisibleIds || tagVisibleIds.has(node.id))
         .map((node) => node.id);
-      currentState.select(Array.from(new Set([...base, ...hits])));
+      const connectorHits = Object.values(currentBoard.connectors)
+        .filter((connector) => connectorIsVisible(connector, currentBoard.nodes, tagVisibleIds))
+        .filter((connector) => connectorTouchesRect(connector, currentBoard.nodes, world))
+        .map((connector) => connector.id);
+      currentState.select(
+        Array.from(new Set([...base, ...hits])),
+        Array.from(new Set([...baseConnectors, ...connectorHits])),
+      );
     };
 
     const onUp = () => {
@@ -444,6 +461,34 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
           backgroundPosition: `${viewport.x}px ${viewport.y}px`,
         };
 
+  const elementSelectionLabel =
+    selection.length > 0
+      ? t(
+          selection.length === 1
+            ? "canvas.selection.elements.one"
+            : "canvas.selection.elements.other",
+          { count: selection.length },
+        )
+      : "";
+  const connectorSelectionLabel =
+    selectedConnectors.length > 0
+      ? t(
+          selectedConnectors.length === 1
+            ? "canvas.selection.connectors.one"
+            : "canvas.selection.connectors.other",
+          { count: selectedConnectors.length },
+        )
+      : "";
+  const selectionSummary =
+    selection.length > 0 && selectedConnectors.length > 0
+      ? t("canvas.selection.both", {
+          elements: elementSelectionLabel,
+          connectors: connectorSelectionLabel,
+        })
+      : selectedConnectors.length > 0
+        ? connectorSelectionLabel
+        : elementSelectionLabel;
+
   const panMode = spaceHeld || activeTool === "pan";
   const cursorClass = presentation
     ? panning
@@ -511,9 +556,11 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
               connectorMode={!presentation && activeTool === "connector"}
               getWorldPoint={getWorldPoint}
               onStartConnector={startConnector}
+              onGuidesChange={setAlignmentGuides}
               readOnly={presentation}
             />
           ))}
+          <AlignmentGuides guides={alignmentGuides} />
         </div>
       </div>
 
@@ -554,19 +601,7 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
           className="pointer-events-none absolute bottom-24 right-4 z-10 rounded-lg border border-border bg-popover/85 px-2.5 py-1 text-[10px] font-medium text-muted-foreground shadow-sm backdrop-blur"
           data-canvas-ui
         >
-          {selectedConnectors.length > 0
-            ? t(
-                selectedConnectors.length === 1
-                  ? "canvas.selection.connectors.one"
-                  : "canvas.selection.connectors.other",
-                { count: selectedConnectors.length },
-              )
-            : t(
-                selection.length === 1
-                  ? "canvas.selection.elements.one"
-                  : "canvas.selection.elements.other",
-                { count: selection.length },
-              )}
+          {selectionSummary}
         </div>
       ) : null}
 

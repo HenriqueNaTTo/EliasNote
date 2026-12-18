@@ -113,11 +113,8 @@ function runAction(actionId: string): void {
       duplicateSelection();
       break;
     case "delete":
-      if (state.selectedConnectors.length > 0) {
-        for (const id of state.selectedConnectors) state.removeConnector(id);
-      } else if (state.selection.length > 0) {
-        state.removeNodes(state.selection);
-      }
+      if (state.selectedConnectors.length > 0) state.removeConnectors(state.selectedConnectors);
+      if (state.selection.length > 0) state.removeNodes(state.selection);
       break;
     case "select-all":
       state.selectAll();
@@ -208,7 +205,7 @@ export function useAppHotkeys(): void {
           event.preventDefault();
           return;
         }
-        if (state.selection.length > 0) {
+        if (state.selection.length > 0 || state.selectedConnectors.length > 0) {
           state.clearSelection();
           event.preventDefault();
         }

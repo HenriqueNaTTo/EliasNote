@@ -42,6 +42,7 @@ export const core: Record<keyof typeof ptCore, string> = {
   "core.history.createConnector": "Create connector",
   "core.history.editConnector": "Edit connector",
   "core.history.deleteConnector": "Delete connector",
+  "core.history.deleteConnectors": "Delete connectors",
   "core.history.addReference": "Add reference",
   "core.history.removeReference": "Remove reference",
   "core.history.replyComment": "Reply to comment",

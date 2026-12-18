@@ -541,12 +541,12 @@ export const esSite: SiteContent = {
       "encaixe-grade": {
         title: "Ajuste y alineadores",
         description:
-          "Cuadrícula opcional de 8, 16, 24 o 32 px, alineadores en el inspector y movimiento fino con las flechas del teclado.",
+          "Cuadrícula opcional de 8, 16, 24 o 32 px, guías inteligentes de alineación estilo Figma/Photoshop al arrastrar y redimensionar, alineadores en el inspector y movimiento fino con las flechas del teclado.",
       },
       "selecao-multipla": {
         title: "Selección múltiple",
         description:
-          "Recuadro de selección, Shift+clic y Ctrl/Cmd+A con acciones en lote para duplicar, bloquear, ocultar y ordenar.",
+          "Recuadro de selección, Shift+clic y Ctrl/Cmd+A con acciones en lote para duplicar, bloquear, ocultar y ordenar, incluida la selección múltiple de conectores.",
       },
       "mover-entre-quadros": {
         title: "Mover entre tableros",
@@ -601,7 +601,7 @@ export const esSite: SiteContent = {
       conectores: {
         title: "Conectores y flechas",
         description:
-          "Curva, recta o codo, con etiquetas, colores, trazo discontinuo y puntas de flecha para mostrar relaciones.",
+          "Curva, recta o codo, con etiquetas, colores, trazo discontinuo y puntas de flecha para mostrar relaciones; selecciona varios conectores con Shift/Ctrl/Cmd+clic o un recuadro para editarlos o eliminarlos en lote.",
       },
       excalidraw: {
         title: "Excalidraw nativo",

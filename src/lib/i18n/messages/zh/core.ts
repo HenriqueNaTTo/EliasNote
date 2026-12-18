@@ -42,6 +42,7 @@ export const core: Record<keyof typeof ptCore, string> = {
   "core.history.createConnector": "创建连接线",
   "core.history.editConnector": "编辑连接线",
   "core.history.deleteConnector": "删除连接线",
+  "core.history.deleteConnectors": "删除连接线",
   "core.history.addReference": "添加引用",
   "core.history.removeReference": "移除引用",
   "core.history.replyComment": "回复评论",

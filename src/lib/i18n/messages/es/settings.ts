@@ -43,6 +43,8 @@ export const settings: Record<keyof typeof ptSettings, string> = {
   "settings.canvas.texture.plain": "Lisa",
   "settings.canvas.snapToGrid.title": "Ajustar a la cuadrícula",
   "settings.canvas.snapToGrid.description": "Alinea los elementos arrastrados a la cuadrícula del lienzo.",
+  "settings.canvas.smartGuides.title": "Guías inteligentes de alineación",
+  "settings.canvas.smartGuides.description": "Ajusta bordes y centros a los elementos cercanos y muestra guías al arrastrar. Mantén Ctrl/Cmd para desactivar temporalmente.",
   "settings.canvas.gridSize.label": "Tamaño de la cuadrícula",
   "settings.canvas.minimap.title": "Minimapa",
   "settings.canvas.minimap.description": "Muestra el mapa general del tablero en la esquina inferior derecha.",

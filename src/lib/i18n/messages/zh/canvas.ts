@@ -15,6 +15,7 @@ export const canvas: Record<keyof typeof ptCanvas, string> = {
   "canvas.selection.connectors.other": "{count} 条连接线",
   "canvas.selection.elements.one": "{count} 个元素",
   "canvas.selection.elements.other": "{count} 个元素",
+  "canvas.selection.both": "{elements} 和 {connectors}",
   "canvas.dropOverlay": "松开以添加到画板",
   "canvas.minimap.aria": "画板缩略图",
   "canvas.minimap.empty": "无元素",

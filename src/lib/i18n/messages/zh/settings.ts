@@ -43,6 +43,8 @@ export const settings: Record<keyof typeof ptSettings, string> = {
   "settings.canvas.texture.plain": "纯色",
   "settings.canvas.snapToGrid.title": "对齐网格",
   "settings.canvas.snapToGrid.description": "将拖动的元素对齐到画布网格。",
+  "settings.canvas.smartGuides.title": "智能对齐参考线",
+  "settings.canvas.smartGuides.description": "拖动时将边缘和中心吸附到附近元素并显示参考线。按住 Ctrl/Cmd 可临时停用。",
   "settings.canvas.gridSize.label": "网格大小",
   "settings.canvas.minimap.title": "小地图",
   "settings.canvas.minimap.description": "在右下角显示画板的整体地图。",

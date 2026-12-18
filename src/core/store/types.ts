@@ -137,11 +137,12 @@ export interface NodeSlice {
   transferNodes: (ids: ID[], targetBoardId: ID, mode: NodeTransferMode) => NodeTransferResult | null;
   moveNodes: (ids: ID[], delta: Point) => void;
   resizeNode: (nodeId: ID, rect: { x: number; y: number; w: number; h: number }) => void;
-  select: (ids: ID[]) => void;
+  select: (ids: ID[], connectorIds?: ID[]) => void;
   toggleSelect: (id: ID) => void;
   selectAll: () => void;
   clearSelection: () => void;
-  selectConnector: (id: ID | null) => void;
+  /** `additive` alterna o conector na seleção atual (Shift/Ctrl/Cmd+clique). */
+  selectConnector: (id: ID | null, additive?: boolean) => void;
   setTool: (tool: ToolId) => void;
   setEditingNode: (id: ID | null) => void;
   openDrawing: (nodeId: ID | null) => void;
@@ -158,7 +159,9 @@ export interface NodeSlice {
   reorderChecklist: (nodeId: ID, from: number, to: number) => void;
   addConnector: (from: ConnectorEndpoint, to: ConnectorEndpoint) => ID | null;
   updateConnector: (id: ID, patch: Partial<Connector>) => void;
+  updateConnectors: (ids: ID[], patch: Partial<Connector>, options?: CommitOptions & { label?: string }) => void;
   removeConnector: (id: ID) => void;
+  removeConnectors: (ids: ID[]) => void;
   /** Reorganiza os elementos a partir dos conectores (árvore ou mapa mental). */
   autoLayout: (mode: DiagramLayoutMode) => { count: number; mode: DiagramLayoutMode } | null;
   addReference: (nodeId: ID, ref: EntityRef) => void;

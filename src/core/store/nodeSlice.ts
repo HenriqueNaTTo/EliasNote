@@ -579,10 +579,10 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     );
   },
 
-  select: (ids) => {
+  select: (ids, connectorIds = []) => {
     set((draft) => {
       draft.selection = Array.from(new Set(ids));
-      draft.selectedConnectors = [];
+      draft.selectedConnectors = Array.from(new Set(connectorIds));
       draft.editingNodeId = null;
     });
   },
@@ -626,9 +626,17 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     });
   },
 
-  selectConnector: (id) => {
+  selectConnector: (id, additive = false) => {
     set((draft) => {
-      draft.selectedConnectors = id ? [id] : [];
+      if (!id) {
+        draft.selectedConnectors = [];
+      } else if (additive) {
+        draft.selectedConnectors = draft.selectedConnectors.includes(id)
+          ? draft.selectedConnectors.filter((candidate) => candidate !== id)
+          : [...draft.selectedConnectors, id];
+      } else {
+        draft.selectedConnectors = [id];
+      }
       draft.selection = [];
       draft.editingNodeId = null;
     });
@@ -855,20 +863,30 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     return connector.id;
   },
 
-  updateConnector: (id, patch) => {
+  updateConnectors: (ids, patch, options) => {
+    const unique = Array.from(new Set(ids));
+    if (unique.length === 0) return;
+    const idSet = new Set(unique);
     get().commit(
-      t("core.history.editConnector"),
+      options?.label ?? t("core.history.editConnector"),
       (draft) => {
+        const now = Date.now();
         for (const board of Object.values(draft.boards)) {
-          const connector = board.connectors[id];
-          if (!connector) continue;
-          Object.assign(connector, patch, { updatedAt: Date.now() });
-          board.updatedAt = Date.now();
-          return;
+          let touched = false;
+          for (const connector of Object.values(board.connectors)) {
+            if (!idSet.has(connector.id)) continue;
+            Object.assign(connector, patch, { updatedAt: now });
+            touched = true;
+          }
+          if (touched) board.updatedAt = now;
         }
       },
-      { coalesceKey: `connector:${id}` },
+      { coalesceKey: options?.coalesceKey ?? `connectors:${[...unique].sort().join(",")}` },
     );
+  },
+
+  updateConnector: (id, patch) => {
+    get().updateConnectors([id], patch, { coalesceKey: `connector:${id}` });
   },
 
   removeConnector: (id) => {
@@ -880,6 +898,24 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
         }
       }
       draft.selectedConnectors = draft.selectedConnectors.filter((candidate) => candidate !== id);
+    });
+  },
+
+  removeConnectors: (ids) => {
+    const unique = Array.from(new Set(ids));
+    if (unique.length === 0) return;
+    const idSet = new Set(unique);
+    get().commit(t("core.history.deleteConnectors"), (draft) => {
+      for (const board of Object.values(draft.boards)) {
+        let touched = false;
+        for (const id of idSet) {
+          if (!board.connectors[id]) continue;
+          delete board.connectors[id];
+          touched = true;
+        }
+        if (touched) board.updatedAt = Date.now();
+      }
+      draft.selectedConnectors = draft.selectedConnectors.filter((candidate) => !idSet.has(candidate));
     });
   },
 

@@ -18,6 +18,18 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.15.5": {
+      title: "Guías inteligentes de alineación y selección múltiple de conectores",
+      summary:
+        "Alinea elementos como en Figma y Photoshop con guías inteligentes al arrastrar y redimensionar, y selecciona varios conectores para editarlos o eliminarlos en lote.",
+      changes: [
+        "Las guías inteligentes de alineación ajustan bordes y centros de elementos y paneles cercanos durante el arrastre, con líneas-guía visibles",
+        "Redimensionar también ajusta a los bordes de los elementos vecinos; mantén Ctrl/Cmd para desactivar temporalmente",
+        "Nueva opción Guías inteligentes de alineación en Configuración → Canvas",
+        "Selección múltiple de conectores con Shift/Ctrl/Cmd+clic o recuadro de selección, con contador en el canvas",
+        "El inspector edita forma, color, trazo discontinuo y flechas de varios conectores a la vez y los elimina todos en una acción (o con el atajo Delete)",
+      ],
+    },
     "0.15.0": {
       title: "Interfaz en 4 idiomas: portugués, inglés, español y chino",
       summary:

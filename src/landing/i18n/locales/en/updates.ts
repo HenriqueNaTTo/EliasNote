@@ -18,6 +18,18 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.15.5": {
+      title: "Smart alignment guides and multi-select for connectors",
+      summary:
+        "Align elements like in Figma and Photoshop with smart guides while dragging and resizing, and select several connectors to edit or delete in batch.",
+      changes: [
+        "Smart alignment guides snap edges and centers of nearby elements and panels while dragging, with visible guide lines",
+        "Resizing also snaps to the edges of neighboring elements; hold Ctrl/Cmd to temporarily disable",
+        "New Smart alignment guides option in Settings → Canvas",
+        "Multi-select connectors with Shift/Ctrl/Cmd+click or a selection box, with a count on the canvas",
+        "Inspector edits shape, color, dashes and arrows of several connectors together and deletes them all in one action (or with the Delete shortcut)",
+      ],
+    },
     "0.15.0": {
       title: "Interface in 4 languages: Portuguese, English, Spanish and Chinese",
       summary:

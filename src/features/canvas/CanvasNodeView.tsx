@@ -21,7 +21,16 @@ import type { CanvasNode, ID, NodeColor, NodeTransferMode } from "@/core/domain/
 import type { Point } from "@/lib/geometry";
 import { snapToGrid } from "@/lib/geometry";
 import { COLOR_OPTIONS, NODE_WIDTHS, colorLabel } from "@/core/domain/constants";
+import {
+  ALIGNMENT_SNAP_DISTANCE,
+  collectAlignmentTargets,
+  computeAlignmentSnap,
+  computeResizeSnap,
+  movingBounds,
+  type AlignmentGuide,
+} from "@/core/domain/alignment";
 import { boardNodeAtPoint, columnAtPoint, expandPanelMoveIds } from "@/core/domain/layout";
+import { visibleNodeIdsForTag } from "@/core/domain/tags";
 import { isDescendantOf } from "@/core/domain/tree";
 import { useAppStore } from "@/core/store";
 import { activeBoard, activeBoardId } from "@/core/store/helpers";
@@ -49,6 +58,8 @@ interface CanvasNodeViewProps {
   connectorMode: boolean;
   getWorldPoint: (clientX: number, clientY: number) => Point;
   onStartConnector: (nodeId: ID, clientX: number, clientY: number) => void;
+  /** Recebe as guias inteligentes ativas durante arraste/redimensionamento. */
+  onGuidesChange?: (guides: AlignmentGuide[]) => void;
   /** Modo apresentação: apenas desenha o conteúdo, sem interação. */
   readOnly?: boolean;
 }
@@ -85,6 +96,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
   connectorMode,
   getWorldPoint,
   onStartConnector,
+  onGuidesChange,
   readOnly = false,
 }: CanvasNodeViewProps) {
   const t = useT();
@@ -122,6 +134,10 @@ export const CanvasNodeView = memo(function CanvasNodeView({
     if (!primary) return;
 
     const ids = expandPanelMoveIds(board.nodes, wasSelected ? state.selection : [node.id]);
+    const tagFilter = state.tagFilters[board.id] ?? null;
+    const allowed = tagFilter ? visibleNodeIdsForTag(board, tagFilter) : null;
+    const alignmentTargets = collectAlignmentTargets(board.nodes, ids, allowed);
+    const movingStartBounds = movingBounds(board.nodes, ids);
     state.beginTransaction(t("canvas.node.transaction.move"));
     dragRef.current = {
       ids,
@@ -183,10 +199,34 @@ export const CanvasNodeView = memo(function CanvasNodeView({
         targetX = snapToGrid(targetX, currentState.settings.gridSize);
         targetY = snapToGrid(targetY, currentState.settings.gridSize);
       }
+      let shiftX = targetX - drag.primaryStart.x;
+      let shiftY = targetY - drag.primaryStart.y;
+      let guides: AlignmentGuide[] = [];
+      const guidesEnabled =
+        currentState.settings.smartGuides && !(moveEvent.ctrlKey || moveEvent.metaKey);
+      if (guidesEnabled && movingStartBounds && alignmentTargets.length > 0) {
+        const movingRect = {
+          x: movingStartBounds.x + shiftX,
+          y: movingStartBounds.y + shiftY,
+          w: movingStartBounds.w,
+          h: movingStartBounds.h,
+        };
+        const snap = computeAlignmentSnap(
+          movingRect,
+          alignmentTargets,
+          ALIGNMENT_SNAP_DISTANCE / zoom,
+        );
+        shiftX += snap.dx;
+        shiftY += snap.dy;
+        guides = snap.guides;
+      }
+      onGuidesChange?.(guides);
       const boardNow = activeBoard(currentState);
       const currentNode = boardNow?.nodes[node.id];
       if (!currentNode) return;
-      const step = { x: Math.round(targetX - currentNode.x), y: Math.round(targetY - currentNode.y) };
+      const targetXFinal = Math.round(drag.primaryStart.x + shiftX);
+      const targetYFinal = Math.round(drag.primaryStart.y + shiftY);
+      const step = { x: targetXFinal - currentNode.x, y: targetYFinal - currentNode.y };
       if (step.x !== 0 || step.y !== 0) {
         drag.moved = true;
         currentState.moveNodes(drag.ids, step);
@@ -209,6 +249,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      onGuidesChange?.([]);
       const drag = dragRef.current;
       dragRef.current = null;
       if (!drag) return;
@@ -294,6 +335,10 @@ export const CanvasNodeView = memo(function CanvasNodeView({
     const startClient = { x: event.clientX, y: event.clientY };
     const startRect = { x: node.x, y: node.y, w: node.w, h: node.h };
     const min = NODE_WIDTHS[node.type];
+    const board = activeBoard(state);
+    const tagFilter = board ? state.tagFilters[board.id] ?? null : null;
+    const allowed = board && tagFilter ? visibleNodeIdsForTag(board, tagFilter) : null;
+    const resizeTargets = board ? collectAlignmentTargets(board.nodes, [node.id], allowed) : [];
 
     const onMove = (moveEvent: PointerEvent) => {
       const dx = (moveEvent.clientX - startClient.x) / zoom;
@@ -307,17 +352,41 @@ export const CanvasNodeView = memo(function CanvasNodeView({
       h = Math.max(min.minH, Math.round(h));
       if (direction.includes("w")) x = Math.round(startRect.x + startRect.w - w);
       if (direction.includes("n")) y = Math.round(startRect.y + startRect.h - h);
-      useAppStore.getState().resizeNode(node.id, { x, y, w, h });
+      const currentState = useAppStore.getState();
+      const guidesEnabled =
+        currentState.settings.smartGuides && !(moveEvent.ctrlKey || moveEvent.metaKey);
+      let guides: AlignmentGuide[] = [];
+      if (guidesEnabled && resizeTargets.length > 0) {
+        const snapped = computeResizeSnap(
+          { x, y, w, h },
+          direction,
+          resizeTargets,
+          ALIGNMENT_SNAP_DISTANCE / zoom,
+          { w: min.minW, h: min.minH },
+        );
+        ({ x, y, w, h } = snapped.rect);
+        guides = snapped.guides;
+      }
+      onGuidesChange?.(guides);
+      currentState.resizeNode(node.id, {
+        x: Math.round(x),
+        y: Math.round(y),
+        w: Math.round(w),
+        h: Math.round(h),
+      });
     };
 
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      onGuidesChange?.([]);
       useAppStore.getState().endTransaction();
     };
 
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
   const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {

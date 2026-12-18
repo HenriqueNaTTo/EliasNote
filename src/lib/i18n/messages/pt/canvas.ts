@@ -16,6 +16,7 @@ export const canvas = {
   "canvas.selection.connectors.other": "{count} conectores",
   "canvas.selection.elements.one": "{count} elemento",
   "canvas.selection.elements.other": "{count} elementos",
+  "canvas.selection.both": "{elements} e {connectors}",
   "canvas.dropOverlay": "Solte para adicionar ao quadro",
   "canvas.minimap.aria": "Minimapa do quadro",
   "canvas.minimap.empty": "Sem elementos",

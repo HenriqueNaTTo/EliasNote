@@ -418,6 +418,12 @@ function CanvasSection({ settings, update }: { settings: AppSettings; update: (p
       >
         <Switch checked={settings.snapToGrid} onCheckedChange={(snapToGrid) => update({ snapToGrid })} />
       </SettingsRow>
+      <SettingsRow
+        title={t("settings.canvas.smartGuides.title")}
+        description={t("settings.canvas.smartGuides.description")}
+      >
+        <Switch checked={settings.smartGuides} onCheckedChange={(smartGuides) => update({ smartGuides })} />
+      </SettingsRow>
 
       <div>
         <Label>{t("settings.canvas.gridSize.label")}</Label>

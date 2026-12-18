@@ -40,6 +40,7 @@ export const core = {
   "core.history.createConnector": "Criar conector",
   "core.history.editConnector": "Editar conector",
   "core.history.deleteConnector": "Excluir conector",
+  "core.history.deleteConnectors": "Excluir conectores",
   "core.history.addReference": "Adicionar referência",
   "core.history.removeReference": "Remover referência",
   "core.history.replyComment": "Responder comentário",

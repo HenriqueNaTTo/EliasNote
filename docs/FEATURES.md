@@ -34,6 +34,7 @@ Este é o guia funcional do EliasNote: o que existe, para que serve e como usar.
 - **Excluir:** `Delete` ou `Backspace`, com confirmação configurável.
 - **Camadas:** trazer para frente e enviar para trás pelo inspector ou menu de contexto.
 - **Bloquear e ocultar:** preserve a posição de um elemento ou retire-o da visão sem apagar.
+- **Guias inteligentes de alinhamento:** ao arrastar ou redimensionar, bordas e centros encaixam nos elementos próximos (estilo Figma/Photoshop) com linhas-guia visíveis; segure `Ctrl/Cmd` para desativar temporariamente. A opção fica em **Configurações → Canvas**.
 - **Desfazer/refazer:** `Mod+Z` e `Mod+Shift+Z` (ou `Ctrl+Y`); um arraste inteiro conta como uma entrada.
 
 ### Colunas
@@ -206,6 +207,7 @@ Com uma nota selecionada, clique no ícone de caneta no cabeçalho. O app cria u
 - Tipos: curva, reta ou cotovelo.
 - Opções: rótulo, cor, tracejado e setas nas duas pontas.
 - A geometria é recalculada no render; mover os elementos reposiciona a seta.
+- **Seleção múltipla:** Shift/Ctrl/Cmd+clique ou caixa de seleção no canvas; o inspector edita forma, cor, tracejado e setas em lote, e `Delete` remove todos os conectores selecionados.
 
 ### Referências e backlinks
 

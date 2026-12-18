@@ -544,12 +544,12 @@ export const enSite: SiteContent = {
       "encaixe-grade": {
         title: "Snapping and alignment guides",
         description:
-          "Optional 8, 16, 24 or 32 px grid, alignment guides in the inspector and fine movement with the arrow keys.",
+          "Optional 8, 16, 24 or 32 px grid, smart Figma/Photoshop-style alignment guides while dragging and resizing, aligners in the inspector and fine movement with the arrow keys.",
       },
       "selecao-multipla": {
         title: "Multiple selection",
         description:
-          "Selection box, Shift+click and Ctrl/Cmd+A with batch actions to duplicate, lock, hide and arrange.",
+          "Selection box, Shift+click and Ctrl/Cmd+A with batch actions to duplicate, lock, hide and arrange — including multi-select for connectors.",
       },
       "mover-entre-quadros": {
         title: "Move between boards",
@@ -603,7 +603,7 @@ export const enSite: SiteContent = {
       conectores: {
         title: "Connectors and arrows",
         description:
-          "Curved, straight or elbow, with labels, colors, dashes and arrowheads to show relationships.",
+          "Curved, straight or elbow, with labels, colors, dashes and arrowheads to show relationships; select several connectors with Shift/Ctrl/Cmd+click or a selection box to edit or delete them in batch.",
       },
       excalidraw: {
         title: "Native Excalidraw",

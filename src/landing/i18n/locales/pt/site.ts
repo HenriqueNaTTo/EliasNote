@@ -544,12 +544,12 @@ export const ptSite: SiteContent = {
       "encaixe-grade": {
         title: "Encaixe e alinhadores",
         description:
-          "Grade opcional de 8, 16, 24 ou 32 px, alinhadores no inspector e movimento fino com as setas do teclado.",
+          "Grade opcional de 8, 16, 24 ou 32 px, guias inteligentes de alinhamento estilo Figma/Photoshop ao arrastar e redimensionar, alinhadores no inspector e movimento fino com as setas do teclado.",
       },
       "selecao-multipla": {
         title: "Seleção múltipla",
         description:
-          "Caixa de seleção, Shift+clique e Ctrl/Cmd+A com ações em lote para duplicar, bloquear, ocultar e ordenar.",
+          "Caixa de seleção, Shift+clique e Ctrl/Cmd+A com ações em lote para duplicar, bloquear, ocultar e ordenar — incluindo seleção múltipla de conectores.",
       },
       "mover-entre-quadros": {
         title: "Mover entre quadros",
@@ -603,7 +603,7 @@ export const ptSite: SiteContent = {
       conectores: {
         title: "Conectores e setas",
         description:
-          "Curva, reta ou cotovelo, com rótulos, cores, tracejado e setas nas pontas para mostrar relações.",
+          "Curva, reta ou cotovelo, com rótulos, cores, tracejado e setas nas pontas para mostrar relações; selecione vários conectores com Shift/Ctrl/Cmd+clique ou caixa de seleção para editar ou excluir em lote.",
       },
       excalidraw: {
         title: "Excalidraw nativo",

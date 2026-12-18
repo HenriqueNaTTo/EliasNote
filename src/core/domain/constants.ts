@@ -104,6 +104,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   density: "comfortable",
   uiScale: 1,
   snapToGrid: false,
+  smartGuides: true,
   gridSize: 16,
   animations: true,
   confirmDelete: true,

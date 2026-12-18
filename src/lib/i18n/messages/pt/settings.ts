@@ -41,6 +41,8 @@ export const settings = {
   "settings.canvas.texture.plain": "Lisa",
   "settings.canvas.snapToGrid.title": "Encaixar na grade",
   "settings.canvas.snapToGrid.description": "Alinha elementos arrastados à grade do canvas.",
+  "settings.canvas.smartGuides.title": "Guias inteligentes de alinhamento",
+  "settings.canvas.smartGuides.description": "Encaixa bordas e centros aos elementos próximos e mostra guias durante o arraste. Segure Ctrl/Cmd para desativar temporariamente.",
   "settings.canvas.gridSize.label": "Tamanho da grade",
   "settings.canvas.minimap.title": "Minimapa",
   "settings.canvas.minimap.description": "Mostra o mapa geral do quadro no canto inferior direito.",

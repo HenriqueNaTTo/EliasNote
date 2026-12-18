@@ -43,6 +43,8 @@ export const settings: Record<keyof typeof ptSettings, string> = {
   "settings.canvas.texture.plain": "Plain",
   "settings.canvas.snapToGrid.title": "Snap to grid",
   "settings.canvas.snapToGrid.description": "Aligns dragged elements to the canvas grid.",
+  "settings.canvas.smartGuides.title": "Smart alignment guides",
+  "settings.canvas.smartGuides.description": "Snaps edges and centers to nearby elements and shows guides while dragging. Hold Ctrl/Cmd to temporarily disable.",
   "settings.canvas.gridSize.label": "Grid size",
   "settings.canvas.minimap.title": "Minimap",
   "settings.canvas.minimap.description": "Shows the board overview in the bottom-right corner.",

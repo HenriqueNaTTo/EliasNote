@@ -18,6 +18,7 @@ export const canvas: Record<keyof typeof ptCanvas, string> = {
   "canvas.selection.connectors.other": "{count} connectors",
   "canvas.selection.elements.one": "{count} element",
   "canvas.selection.elements.other": "{count} elements",
+  "canvas.selection.both": "{elements} and {connectors}",
   "canvas.dropOverlay": "Drop to add to the board",
   "canvas.minimap.aria": "Board minimap",
   "canvas.minimap.empty": "No elements",
