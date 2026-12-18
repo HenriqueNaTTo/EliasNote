@@ -100,6 +100,7 @@ describe("landing page do EliasNote", () => {
       screen.getByRole("heading", { level: 1, name: "Tudo o que mudou, versão por versão." }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Atualizações" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Landing redesenhada: hero centralizado e vitrines alternadas" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Notas em modal e inspector mais limpo" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Modo apresentação" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Desenho nativo e notas com live preview" })).toBeInTheDocument();
@@ -160,6 +161,24 @@ describe("landing page do EliasNote", () => {
     await user.click(screen.getByRole("tab", { name: showcase.modes.notes.label }));
     expect(within(board).getByText(showcase.notes.summaryTitle)).toBeInTheDocument();
     expect(within(board).getByText(showcase.notes.taskTitle)).toBeInTheDocument();
+  });
+
+  it("funde pilares, caixa de ferramentas e Obsidian no bento da home", () => {
+    renderSite();
+    const { pillars, toolkit, obsidian } = SITE_CONTENT.pt.home;
+
+    const heading = screen.getByRole("heading", { level: 2, name: pillars.title });
+    const section = heading.closest("section");
+    expect(section).not.toBeNull();
+    expect(within(section!).getByRole("heading", { name: toolkit.title })).toBeInTheDocument();
+    expect(within(section!).getByText(toolkit.items[0])).toBeInTheDocument();
+    expect(within(section!).getByRole("heading", { name: obsidian.title })).toBeInTheDocument();
+    pillars.items.forEach((pillar) => {
+      expect(within(section!).getByRole("heading", { name: pillar.title })).toBeInTheDocument();
+    });
+    // Os blocos antigos não existem mais como seções autônomas.
+    expect(screen.queryAllByRole("heading", { name: pillars.title })).toHaveLength(1);
+    expect(screen.queryAllByRole("heading", { name: obsidian.title })).toHaveLength(1);
   });
 
   it("alterna as cenas das vitrines de desenho, organização e modelos", async () => {

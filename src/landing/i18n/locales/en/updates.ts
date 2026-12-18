@@ -18,6 +18,18 @@ export const enUpdates: UpdatesContent = {
     infra: "Infrastructure",
   },
   releases: {
+    "0.14.1": {
+      title: "Redesigned landing: centered hero and alternating showcases",
+      summary:
+        "The home page adopts the layout of the best sites in the segment: a centered hero with a wide app preview, alternating showcase rows and a local-first bento.",
+      changes: [
+        "Centered hero with a wide app preview: a window with sidebar, tabs and a readable canvas showing notes, an Excalidraw scene, a palette, a checklist, a board and a task",
+        "Windows, Linux and macOS chips right below the hero buttons",
+        "Drawing, organization and template showcases as alternating rows: copy and a vertical scene picker on one side, the app frame on the other",
+        "New local-first bento merges the pillars, the toolkit and the Obsidian integration into a single grid",
+        "Visual style preserved: same colors, square borders, dotted canvas and animations",
+      ],
+    },
     "0.14.0": {
       title: "Canvas tables and diagram auto-layout",
       summary:

@@ -18,6 +18,18 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.14.1": {
+      title: "Landing rediseñada: hero centrado y vitrinas alternadas",
+      summary:
+        "La página principal adopta el diseño de los mejores sitios del segmento: hero centrado con una vista amplia de la app, vitrinas en filas alternadas y un bento local-first.",
+      changes: [
+        "Hero centrado con una vista amplia de la app: ventana con barra lateral, pestañas y un lienzo legible con notas, escena Excalidraw, paleta, checklist, tablero y tarea",
+        "Chips de Windows, Linux y macOS justo debajo de los botones del hero",
+        "Vitrinas de dibujo, organización y plantillas en filas alternadas: texto y selector vertical de escenas a un lado, el marco de la app al otro",
+        "Nuevo bento local-first reúne los pilares, la caja de herramientas y la integración con Obsidian en una sola cuadrícula",
+        "Estilo visual preservado: mismos colores, bordes rectos, lienzo punteado y animaciones",
+      ],
+    },
     "0.14.0": {
       title: "Tablas en el canvas y auto-layout de diagramas",
       summary:

@@ -1,26 +1,14 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
-  Download,
-  FolderTree,
-  Github,
-  HardDrive,
-  Link2,
-  PenTool,
-  ShieldCheck,
-  StickyNote,
-  WifiOff,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, Github, PenTool, StickyNote, Link2 } from "lucide-react";
 import { AppPreview } from "@/landing/components/AppPreview";
 import { CountUp, Reveal } from "@/landing/components/animate";
 import { DataShowcase, DrawingShowcase, OrganizeShowcase } from "@/landing/components/FeatureShowcase";
 import { InteractiveBoard } from "@/landing/components/InteractiveBoard";
+import { LocalFirstBento } from "@/landing/components/LocalFirstBento";
 import { WorkflowRail } from "@/landing/components/WorkflowRail";
-import { CheckItem, Container, SectionHeading } from "@/landing/components/ui";
+import { Container, SectionHeading } from "@/landing/components/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useContent } from "@/landing/i18n/LocaleContext";
-import { REPO_URL, docHref, type TabId } from "@/landing/site";
+import { PLATFORM_META, REPO_URL, type TabId } from "@/landing/site";
 import { cn } from "@/lib/utils";
 
 const STATS = [
@@ -30,29 +18,29 @@ const STATS = [
   { value: 0, suffix: "" },
 ];
 
-const PILLAR_ICONS = [HardDrive, WifiOff, ShieldCheck];
 const STEP_ICONS = [StickyNote, Link2, PenTool];
 
 export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
-  const c = useContent().home;
+  const content = useContent();
+  const c = content.home;
 
   return (
     <div className="landing-page-enter">
-      {/* Hero */}
+      {/* Hero centralizado com prévia larga do app */}
       <section className="relative overflow-hidden border-b border-border">
         <div className="landing-canvas pointer-events-none absolute inset-0 opacity-70" aria-hidden />
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/30 via-background/70 to-background"
           aria-hidden
         />
-        <Container className="relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:py-20">
-          <div>
+        <Container className="relative pb-12 pt-12 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20">
+          <div className="mx-auto max-w-3xl text-center">
             <span className="landing-enter inline-flex items-center gap-1.5 border border-border bg-card/70 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
               {c.hero.badge}
             </span>
             <h1
-              className="landing-enter mt-5 text-balance text-[32px] font-semibold leading-[1.05] tracking-tight sm:text-[46px] lg:text-[52px]"
+              className="landing-enter mt-5 text-balance text-[34px] font-semibold leading-[1.05] tracking-tight sm:text-[50px] lg:text-[58px]"
               style={{ animationDelay: "80ms" }}
             >
               {c.hero.titleBefore}
@@ -78,12 +66,15 @@ export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
               {c.hero.titleAfter}
             </h1>
             <p
-              className="landing-enter mt-4 max-w-xl text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]"
+              className="landing-enter mx-auto mt-4 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]"
               style={{ animationDelay: "160ms" }}
             >
               {c.hero.description}
             </p>
-            <div className="landing-enter mt-6 flex flex-wrap items-center gap-2" style={{ animationDelay: "240ms" }}>
+            <div
+              className="landing-enter mt-6 flex flex-wrap items-center justify-center gap-2"
+              style={{ animationDelay: "240ms" }}
+            >
               <Button size="lg" className="landing-cta h-11 px-5 text-[13px]" onClick={() => onNavigate("downloads")}>
                 <Download className="h-4 w-4" />
                 {c.hero.primaryCta}
@@ -99,12 +90,26 @@ export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
               </a>
             </div>
-            <p className="landing-enter mt-3 text-[11px] text-muted-foreground" style={{ animationDelay: "320ms" }}>
+            <div className="landing-enter mt-5 flex flex-wrap items-center justify-center gap-1.5" style={{ animationDelay: "300ms" }}>
+              {PLATFORM_META.map((platform) => {
+                const Icon = platform.icon;
+                return (
+                  <span
+                    key={platform.id}
+                    className="inline-flex items-center gap-1.5 border border-border bg-card/70 px-2 py-1 text-[10.5px] text-muted-foreground backdrop-blur"
+                  >
+                    <Icon className="h-3 w-3" aria-hidden />
+                    {content.downloads.platforms[platform.id].name}
+                  </span>
+                );
+              })}
+            </div>
+            <p className="landing-enter mt-3 text-[11px] text-muted-foreground" style={{ animationDelay: "340ms" }}>
               {c.hero.footnote}
             </p>
           </div>
 
-          <div className="relative">
+          <div className="relative mt-10 sm:mt-14">
             <div className="landing-hero-glow pointer-events-none absolute -inset-8" aria-hidden />
             <div className="landing-enter-scale relative" style={{ animationDelay: "160ms" }}>
               <AppPreview />
@@ -134,46 +139,17 @@ export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
       {/* Quadro interativo */}
       <InteractiveBoard />
 
-      {/* Desenho e diagramas */}
+      {/* Desenho e diagramas — texto à esquerda, quadro à direita */}
       <DrawingShowcase />
 
       {/* Fluxos criativos */}
       <WorkflowRail />
 
-      {/* Organização */}
+      {/* Organização — quadro à esquerda, texto à direita */}
       <OrganizeShowcase />
 
-      {/* Pilares */}
-      <section className="border-b border-border">
-        <Container className="py-12 sm:py-16">
-          <Reveal>
-            <SectionHeading
-              eyebrow={c.pillars.eyebrow}
-              title={c.pillars.title}
-              description={c.pillars.description}
-            />
-          </Reveal>
-          <div className="mt-7 grid gap-3 md:grid-cols-3">
-            {c.pillars.items.map((pillar, index) => {
-              const Icon = PILLAR_ICONS[index] ?? HardDrive;
-              return (
-                <Reveal key={pillar.title} delay={index * 90} className="h-full">
-                  <article className="landing-lift group flex h-full flex-col border border-border bg-card p-5 transition-colors hover:border-primary/40">
-                    <span className="grid h-9 w-9 place-items-center border border-primary/20 bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <h3 className="mt-4 text-[13.5px] font-semibold tracking-tight">{pillar.title}</h3>
-                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">{pillar.description}</p>
-                    <p className="mt-4 border-t border-border pt-2 text-[10.5px] uppercase tracking-wide text-muted-foreground/80">
-                      {pillar.proof}
-                    </p>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
+      {/* Pilares + caixa de ferramentas + Obsidian em um bento */}
+      <LocalFirstBento />
 
       {/* Fluxo */}
       <section className="border-b border-border bg-card/25">
@@ -227,59 +203,7 @@ export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
         </Container>
       </section>
 
-      {/* Recursos + Obsidian */}
-      <section className="border-b border-border">
-        <Container className="grid gap-8 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-          <Reveal>
-            <div>
-              <SectionHeading eyebrow={c.toolkit.eyebrow} title={c.toolkit.title} description={c.toolkit.description} />
-              <ul className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-x-5">
-                {c.toolkit.items.map((item) => (
-                  <CheckItem key={item}>{item}</CheckItem>
-                ))}
-              </ul>
-              <a
-                href="#funcionalidades"
-                className={cn(buttonVariants({ variant: "outline" }), "landing-cta group mt-6 h-9 text-[12.5px]")}
-              >
-                {c.toolkit.cta}
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </a>
-            </div>
-          </Reveal>
-
-          <Reveal variant="right" delay={120} className="h-full">
-            <div className="landing-lift flex h-full flex-col border border-border bg-card p-5 sm:p-6">
-              <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center border border-primary/20 bg-primary/10 text-primary">
-                  <FolderTree className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    {c.obsidian.eyebrow}
-                  </p>
-                  <h3 className="text-[14px] font-semibold tracking-tight">{c.obsidian.title}</h3>
-                </div>
-              </div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">{c.obsidian.description}</p>
-              <ul className="mt-3 space-y-1.5">
-                {c.obsidian.items.map((item) => (
-                  <CheckItem key={item}>{item}</CheckItem>
-                ))}
-              </ul>
-              <a
-                href={docHref("obsidian")}
-                className="group mt-auto inline-flex items-center gap-1 pt-4 text-[11.5px] font-medium text-primary hover:underline"
-              >
-                {c.obsidian.link}
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
-            </div>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* Modelos e dados */}
+      {/* Modelos e dados — texto à esquerda, quadro à direita */}
       <DataShowcase />
 
       {/* CTA final */}

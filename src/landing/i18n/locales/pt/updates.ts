@@ -18,6 +18,18 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.14.1": {
+      title: "Landing redesenhada: hero centralizado e vitrines alternadas",
+      summary:
+        "A página principal ganhou o layout dos melhores sites do segmento: hero centralizado com uma prévia larga do app, vitrines em linhas alternadas e um bento local-first.",
+      changes: [
+        "Hero centralizado com prévia larga do app: janela com barra lateral, abas e canvas legível mostrando notas, cena Excalidraw, paleta, checklist, quadro e tarefa",
+        "Chips de Windows, Linux e macOS logo abaixo dos botões do hero",
+        "Vitrines de desenho, organização e modelos em linhas alternadas: texto e seletor vertical de cenas de um lado, quadro do app do outro",
+        "Novo bento local-first reúne os pilares, a caixa de ferramentas e a integração com o Obsidian em uma única grade",
+        "Estilo visual preservado: mesmas cores, bordas retas, canvas pontilhado e animações",
+      ],
+    },
     "0.14.0": {
       title: "Tabelas no canvas e auto-layout de diagramas",
       summary:

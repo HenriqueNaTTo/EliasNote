@@ -54,6 +54,8 @@ export function OrganizeShowcase() {
       content={c}
       tabs={tabs}
       initialTab="search"
+      tone="muted"
+      flip
       panel={(tab) => {
         if (tab === "tasks") return <TaskPanel content={c.tasks} />;
         if (tab === "present") return <PresentationPanel content={c.present} />;
@@ -77,7 +79,6 @@ export function DataShowcase() {
       content={c}
       tabs={tabs}
       initialTab="models"
-      tone="muted"
       panel={(tab) => {
         if (tab === "import") return <ObsidianImportPanel content={c.obsidian} />;
         if (tab === "backup") return <BackupPanel content={c.backup} />;
