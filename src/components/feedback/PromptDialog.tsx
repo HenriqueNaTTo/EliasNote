@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/features/i18n/useT";
 
 interface PromptDialogProps {
   open: boolean;
@@ -30,9 +31,11 @@ export function PromptDialog({
   label,
   defaultValue = "",
   placeholder,
-  confirmLabel = "Salvar",
+  confirmLabel,
   onSubmit,
 }: PromptDialogProps) {
+  const t = useT();
+  const resolvedConfirmLabel = confirmLabel ?? t("common.save");
   const [value, setValue] = useState(defaultValue);
   const inputId = useId();
 
@@ -73,10 +76,10 @@ export function PromptDialog({
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
           <Button onClick={submit} disabled={!value.trim()}>
-            {confirmLabel}
+            {resolvedConfirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

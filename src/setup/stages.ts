@@ -1,30 +1,31 @@
+import { t, type MessageKey } from "@/lib/i18n";
 import type { SetupProgress } from "@/setup/api";
 
 /** Etapas reportadas pelo backend Rust durante a cópia e o registro. */
 
 export interface SetupStage {
   id: string;
-  label: string;
+  labelKey: MessageKey;
 }
 
 export const INSTALL_STAGES: SetupStage[] = [
-  { id: "prepare", label: "Preparando a pasta de instalação" },
-  { id: "files", label: "Copiando o aplicativo e o desinstalador" },
-  { id: "shortcuts", label: "Criando atalhos" },
-  { id: "registry", label: "Registrando no Windows" },
-  { id: "finish", label: "Finalizando" },
+  { id: "prepare", labelKey: "setup.stages.install.prepare" },
+  { id: "files", labelKey: "setup.stages.install.files" },
+  { id: "shortcuts", labelKey: "setup.stages.install.shortcuts" },
+  { id: "registry", labelKey: "setup.stages.install.registry" },
+  { id: "finish", labelKey: "setup.stages.install.finish" },
 ];
 
 export const UNINSTALL_STAGES: SetupStage[] = [
-  { id: "shortcuts", label: "Removendo atalhos" },
-  { id: "registry", label: "Limpando o registro do Windows" },
-  { id: "files", label: "Removendo os arquivos do programa" },
-  { id: "data", label: "Apagando quadros e anexos" },
-  { id: "finish", label: "Finalizando" },
+  { id: "shortcuts", labelKey: "setup.stages.uninstall.shortcuts" },
+  { id: "registry", labelKey: "setup.stages.uninstall.registry" },
+  { id: "files", labelKey: "setup.stages.uninstall.files" },
+  { id: "data", labelKey: "setup.stages.uninstall.data" },
+  { id: "finish", labelKey: "setup.stages.uninstall.finish" },
 ];
 
 export const initialProgress = (): SetupProgress => ({
   stage: "",
   percent: 0,
-  detail: "Aguardando o início",
+  detail: t("setup.stages.waiting"),
 });

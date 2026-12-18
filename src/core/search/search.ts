@@ -1,5 +1,5 @@
 import type { Board, CanvasNode, EntityRef, ID, NodeType, SearchResult } from "@/core/domain/types";
-import { NODE_LABELS, nodeTexts } from "@/core/domain/constants";
+import { nodeLabel, nodeTexts } from "@/core/domain/constants";
 import { boardPath } from "@/core/domain/tree";
 import { stripHtml, truncate } from "@/lib/utils";
 
@@ -54,9 +54,9 @@ export function nodeDisplayTitle(node: CanvasNode): string {
   if (node.content?.trim()) return truncate(markdownToSearchText(node.content), 70);
   if (node.description?.trim()) return truncate(stripHtml(node.description), 70);
   if (node.url?.trim()) return node.url;
-  if (node.type === "board") return "Quadro";
-  if (node.items?.length) return truncate(stripHtml(node.items[0].text || "Checklist"), 70);
-  return NODE_LABELS[node.type];
+  if (node.type === "board") return nodeLabel("board");
+  if (node.items?.length) return truncate(stripHtml(node.items[0].text || nodeLabel("checklist")), 70);
+  return nodeLabel(node.type);
 }
 
 function scoreNode(node: CanvasNode, query: string): { score: number; snippet: string } {

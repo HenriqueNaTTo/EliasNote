@@ -1,4 +1,5 @@
 import { parseExcalidrawScene } from "@/core/export/importer";
+import { t } from "@/lib/i18n";
 import type {
   ObsidianCanvasEdge,
   VaultAttachment,
@@ -462,7 +463,7 @@ function collectFolders(paths: string[]): VaultFolder[] {
  */
 export function parseVaultEntries(entries: VaultEntry[], vaultName: string): VaultModel {
   const model: VaultModel = {
-    vaultName: vaultName.trim() || "Cofre Obsidian",
+    vaultName: vaultName.trim() || t("import.vault.fallbackName"),
     notes: [],
     canvases: [],
     drawings: [],
@@ -486,7 +487,7 @@ export function parseVaultEntries(entries: VaultEntry[], vaultName: string): Vau
     if (NOTE_EXTENSIONS.has(extension)) {
       if (typeof entry.text !== "string") {
         model.skipped.push(path);
-        model.warnings.push(`Nota sem conteúdo legível: ${path}`);
+        model.warnings.push(t("import.warning.noteUnreadable", { path }));
         continue;
       }
       const { data, body } = parseFrontmatter(entry.text);
@@ -518,7 +519,7 @@ export function parseVaultEntries(entries: VaultEntry[], vaultName: string): Vau
       const parsed = typeof entry.text === "string" ? parseObsidianCanvas(entry.text) : null;
       if (!parsed) {
         model.skipped.push(path);
-        model.warnings.push(`Canvas inválido ignorado: ${path}`);
+        model.warnings.push(t("import.warning.invalidCanvas", { path }));
         continue;
       }
       model.canvases.push({ path, name: vaultStem(path), nodes: parsed.nodes, edges: parsed.edges });
@@ -529,7 +530,7 @@ export function parseVaultEntries(entries: VaultEntry[], vaultName: string): Vau
       const scene = typeof entry.text === "string" ? parseExcalidrawScene(entry.text) : null;
       if (!scene) {
         model.skipped.push(path);
-        model.warnings.push(`Desenho inválido ignorado: ${path}`);
+        model.warnings.push(t("import.warning.invalidDrawing", { path }));
         continue;
       }
       const drawing: VaultDrawing = { path, name: vaultStem(path), scene };
@@ -579,7 +580,7 @@ export function parseVaultEntries(entries: VaultEntry[], vaultName: string): Vau
         node.resolvedKind = undefined;
         node.resolvedPath = undefined;
         model.unresolvedLinks += 1;
-        model.warnings.push(`Canvas ${canvas.name}: arquivo não encontrado (${target})`);
+        model.warnings.push(t("import.warning.canvasFileNotFound", { name: canvas.name, target }));
         continue;
       }
       node.resolvedKind = resolved.kind;

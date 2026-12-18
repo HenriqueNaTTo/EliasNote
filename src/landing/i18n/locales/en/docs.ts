@@ -235,7 +235,7 @@ export const enDocs: DocsContent = {
                 "Milanote-inspired visuals: neutral gray canvas, white cards, colored notes without a header, boards in colored tiles, transparent columns, thin connectors with dark labels and square corners throughout the interface.",
                 "Incremental autosave with a status indicator, identified storage (SQLite/IndexedDB).",
                 "Automatic backups at a configurable interval and manual ones, with retention and restoration.",
-                "Light/dark/system theme, accent color, canvas texture, density, UI scale, element shadow, minimap and connector labels.",
+                "Light/dark/system theme, accent color, canvas texture, density, UI scale, element shadow, minimap, connector labels and interface language (Portuguese, English, Spanish and Chinese).",
                 "Fully remappable shortcuts with conflict detection and restoration of the defaults.",
                 "Local attachments, storage per device, no uploads.",
               ],

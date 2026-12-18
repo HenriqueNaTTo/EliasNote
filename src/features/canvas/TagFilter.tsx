@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useT } from "@/features/i18n/useT";
 
 interface TagFilterProps {
   board: Board;
@@ -19,6 +20,7 @@ interface TagFilterProps {
 
 /** Filtro de etiqueta do quadro; o estado fica no uiSlice por board. */
 export function TagFilter({ board, value, onChange }: TagFilterProps) {
+  const t = useT();
   const options = useMemo(() => collectBoardTags(board), [board]);
   const activeKey = value ? tagKey(value) : null;
   const selected = activeKey ? options.find((option) => option.key === activeKey) : undefined;
@@ -49,7 +51,7 @@ export function TagFilter({ board, value, onChange }: TagFilterProps) {
           <Button
             variant="outline"
             size="sm"
-            aria-label="Filtrar por etiqueta"
+            aria-label={t("canvas.tagFilter.filterByTag")}
             className={cn(
               "h-8 gap-1.5 rounded-none bg-card/90 px-2 text-[11px] shadow-sm",
               activeKey && "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary",
@@ -57,7 +59,7 @@ export function TagFilter({ board, value, onChange }: TagFilterProps) {
           >
             <Tag className="h-3.5 w-3.5" />
             <span className="max-w-[150px] truncate">
-              {activeKey ? `#${label}` : "Etiquetas"}
+              {activeKey ? `#${label}` : t("canvas.tagFilter.button")}
             </span>
             {activeKey ? (
               <span className="rounded-full bg-primary/15 px-1 text-[9px] tabular-nums">
@@ -74,16 +76,16 @@ export function TagFilter({ board, value, onChange }: TagFilterProps) {
         <PopoverContent align="end" className="w-72 p-0">
           <div className="flex items-start justify-between gap-2 border-b border-border px-3 py-2">
             <div>
-              <p className="text-xs font-semibold">Filtrar por etiqueta</p>
+              <p className="text-xs font-semibold">{t("canvas.tagFilter.filterByTag")}</p>
               <p className="text-[10px] text-muted-foreground">
-                Mostre apenas elementos com a etiqueta.
+                {t("canvas.tagFilter.description")}
               </p>
             </div>
             {activeKey ? (
               <button
                 type="button"
                 onClick={() => onChange(null)}
-                aria-label="Limpar filtro"
+                aria-label={t("canvas.tagFilter.clear")}
                 className="grid h-5 w-5 shrink-0 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
@@ -94,9 +96,9 @@ export function TagFilter({ board, value, onChange }: TagFilterProps) {
           {options.length === 0 ? (
             <div className="flex flex-col items-center gap-1 px-3 py-7 text-center">
               <Tag className="h-5 w-5 text-muted-foreground/60" />
-              <p className="text-xs font-medium">Nenhuma etiqueta neste quadro.</p>
+              <p className="text-xs font-medium">{t("canvas.tagFilter.emptyTitle")}</p>
               <p className="max-w-[210px] text-[10px] text-muted-foreground">
-                Selecione um elemento e adicione etiquetas no inspector.
+                {t("canvas.tagFilter.emptyDescription")}
               </p>
             </div>
           ) : (
@@ -135,7 +137,7 @@ export function TagFilter({ board, value, onChange }: TagFilterProps) {
                 className="w-full justify-start"
                 onClick={() => onChange(null)}
               >
-                <X className="h-3 w-3" /> Limpar filtro
+                <X className="h-3 w-3" /> {t("canvas.tagFilter.clear")}
               </Button>
             </div>
           ) : null}
@@ -146,11 +148,11 @@ export function TagFilter({ board, value, onChange }: TagFilterProps) {
         <button
           type="button"
           onClick={() => onChange(null)}
-          aria-label={`Limpar filtro de etiqueta ${label}`}
+          aria-label={t("canvas.tagFilter.clearAria", { tag: label })}
           className="flex max-w-full items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] text-primary shadow-sm"
         >
           <span>
-            {matchingCount} de {total}
+            {t("canvas.tagFilter.count", { matching: matchingCount, total })}
           </span>
           <span className="opacity-50">·</span>
           <span className="max-w-[120px] truncate">#{label}</span>

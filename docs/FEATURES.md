@@ -257,6 +257,7 @@ Com uma nota selecionada, clique no ícone de caneta no cabeçalho. O app cria u
 - Textura do canvas: pontos, grade ou lisa.
 - Densidade confortável ou compacta.
 - Escala da interface.
+- Idioma da interface: português (Brasil), inglês, espanhol e chinês, trocável em **Configurações → Geral**.
 - Sombras dos elementos, minimapa e rótulos de conectores.
 - Inspector redimensionável (largura lembrada) e recolhível.
 - Atalhos totalmente remapeáveis, com detecção de conflito e restauração dos padrões.

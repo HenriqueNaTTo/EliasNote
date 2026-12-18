@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 
 import { AppMark } from "@/components/brand/AppMark";
 import { Button } from "@/components/ui/button";
+import { LOCALES, t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import type { SetupStage } from "@/setup/stages";
 
 export type SetupStep = "welcome" | "options" | "installation" | "done";
 
@@ -16,14 +18,20 @@ export interface StepDescriptor {
 export function TopBar({
   version,
   dark,
+  locale,
+  onLocaleChange,
   onToggleTheme,
   onClose,
 }: {
   version: string;
   dark: boolean;
+  locale: Locale;
+  onLocaleChange: (locale: Locale) => void;
   onToggleTheme: () => void;
   onClose: () => void;
 }) {
+  const themeLabel = dark ? t("setup.topbar.themeToLight") : t("setup.topbar.themeToDark");
+
   return (
     <header
       data-tauri-drag-region
@@ -31,22 +39,52 @@ export function TopBar({
     >
       <div data-tauri-drag-region className="flex items-center gap-2">
         <AppMark className="size-4 text-foreground" />
-        <span className="text-[13px] font-semibold tracking-tight">EliasNote Setup</span>
+        <span className="text-[13px] font-semibold tracking-tight">{t("setup.topbar.title")}</span>
         <span className="rounded-md border border-border bg-background px-1.5 py-px text-[10px] font-medium text-muted-foreground">
           v{version}
         </span>
       </div>
       <div className="flex items-center gap-1">
+        <div
+          role="group"
+          aria-label={t("setup.topbar.language")}
+          className="mr-1 flex items-center gap-0.5 rounded-md border border-border bg-background p-0.5"
+        >
+          {LOCALES.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              aria-label={entry.label}
+              title={entry.label}
+              aria-pressed={locale === entry.id}
+              onClick={() => onLocaleChange(entry.id)}
+              className={cn(
+                "rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors",
+                locale === entry.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {entry.short}
+            </button>
+          ))}
+        </div>
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}
-          title={dark ? "Usar tema claro" : "Usar tema escuro"}
+          aria-label={themeLabel}
+          title={themeLabel}
           onClick={onToggleTheme}
         >
           {dark ? <Sun /> : <Moon />}
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Fechar instalador" title="Fechar" onClick={onClose}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("setup.topbar.closeAria")}
+          title={t("setup.topbar.closeTitle")}
+          onClick={onClose}
+        >
           <X />
         </Button>
       </div>
@@ -73,11 +111,11 @@ export function Sidebar({
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold leading-tight">EliasNote</p>
-          <p className="text-xs text-muted-foreground">Instalador</p>
+          <p className="text-xs text-muted-foreground">{t("setup.sidebar.subtitle")}</p>
         </div>
       </div>
 
-      <nav aria-label="Etapas do instalador" className="mt-7">
+      <nav aria-label={t("setup.sidebar.navLabel")} className="mt-7">
         <ol className="space-y-1">
           {steps.map((step, index) => {
             const isCurrent = step.id === current;
@@ -121,10 +159,10 @@ export function LocalNote() {
     <div className="rounded-lg border border-border bg-card p-3 shadow-node">
       <p className="flex items-center gap-2 text-[13px] font-medium">
         <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
-        Instalação local
+        {t("setup.localNote.title")}
       </p>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Seus quadros e anexos ficam neste computador. Nada é enviado para servidores.
+        {t("setup.localNote.description")}
       </p>
     </div>
   );
@@ -234,7 +272,7 @@ export function StageList({
   currentStage,
   done,
 }: {
-  stages: { id: string; label: string }[];
+  stages: SetupStage[];
   currentStage: string;
   done: boolean;
 }) {
@@ -262,7 +300,7 @@ export function StageList({
               )}
             </span>
             <span className={cn(isActive || isDone ? "text-foreground" : "text-muted-foreground")}>
-              {stage.label}
+              {t(stage.labelKey)}
             </span>
           </li>
         );

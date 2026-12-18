@@ -3,9 +3,11 @@ import { Plus, X } from "lucide-react";
 import { useAppStore } from "@/core/store";
 import { collectBoardTags, normalizeTag, tagKey, uniqueTags } from "@/core/domain/tags";
 import type { CanvasNode } from "@/core/domain/types";
+import { useT } from "@/features/i18n/useT";
 
 /** Editor de etiquetas com chips, sugestões do quadro e edição por teclado. */
 export function TagEditor({ node }: { node: CanvasNode }) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const board = useAppStore((state) => state.boards[node.boardId]);
   const [draft, setDraft] = useState("");
@@ -33,7 +35,7 @@ export function TagEditor({ node }: { node: CanvasNode }) {
     updateNode(
       node.id,
       { tags: values.length ? values : undefined },
-      { label: "Editar etiquetas" },
+      { label: t("inspector.action.editTags") },
     );
   };
 
@@ -60,7 +62,7 @@ export function TagEditor({ node }: { node: CanvasNode }) {
             <button
               type="button"
               onClick={() => remove(tag)}
-              aria-label={`Remover etiqueta ${tag}`}
+              aria-label={t("inspector.tags.removeAria", { tag })}
               className="grid h-3 w-3 place-items-center rounded-full text-primary/60 transition-colors hover:bg-primary/15 hover:text-primary"
             >
               <X className="h-2.5 w-2.5" />
@@ -87,15 +89,19 @@ export function TagEditor({ node }: { node: CanvasNode }) {
               event.currentTarget.blur();
             }
           }}
-          placeholder={tags.length > 0 ? "Adicionar…" : "Adicionar etiqueta…"}
-          aria-label="Adicionar etiqueta"
+          placeholder={
+            tags.length > 0
+              ? t("inspector.tags.addPlaceholder")
+              : t("inspector.tags.emptyPlaceholder")
+          }
+          aria-label={t("inspector.tags.addAria")}
           className="h-6 min-w-[96px] flex-1 bg-transparent px-1 text-[11px] outline-none placeholder:text-muted-foreground"
         />
       </div>
 
       {suggestions.length > 0 ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
-          <span className="text-[10px] text-muted-foreground">Sugestões</span>
+          <span className="text-[10px] text-muted-foreground">{t("inspector.tags.suggestions")}</span>
           {suggestions.map((option) => (
             <button
               key={option.key}
@@ -110,7 +116,7 @@ export function TagEditor({ node }: { node: CanvasNode }) {
       ) : null}
 
       <p className="mt-1 text-[10px] text-muted-foreground">
-        Enter ou vírgula adiciona. Backspace no campo vazio remove a última.
+        {t("inspector.tags.hint")}
       </p>
     </div>
   );

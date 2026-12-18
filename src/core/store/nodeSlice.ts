@@ -1,4 +1,5 @@
 import type { Draft } from "immer";
+import { t } from "@/lib/i18n";
 import { uid } from "@/lib/utils";
 import { screenToWorld } from "@/lib/geometry";
 import type { AppStoreCreator } from "./slice";
@@ -15,7 +16,7 @@ import type {
 } from "@/core/domain/types";
 import type { SketchDocument } from "@/core/domain/sketch";
 import { createSketch } from "@/core/domain/sketch";
-import { NODE_LABELS, NODE_WIDTHS, defaultSize } from "@/core/domain/constants";
+import { NODE_WIDTHS, defaultSize, nodeLabel } from "@/core/domain/constants";
 import {
   childNodesOf,
   cloneNode,
@@ -87,12 +88,12 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
       mime: options.mime,
       size: options.size,
       url: options.url,
-      author: options.author ?? state.settings.authorName,
+      author: options.author ?? (state.settings.authorName.trim() || t("core.node.defaultCommentAuthor")),
       childBoardId: options.childBoardId,
       ...options.fields,
     });
 
-    get().commit(`Adicionar ${NODE_LABELS[type].toLowerCase()}`, (draft) => {
+    get().commit(t("core.history.addNode", { type: nodeLabel(type).toLowerCase() }), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       target.nodes[node.id] = node;
@@ -107,7 +108,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     return node.id;
   },
 
-  addBoardNode: (boardId, position, title = "Novo quadro") => {
+  addBoardNode: (boardId, position, title = t("core.board.newBoardTitle")) => {
     const state = get();
     const board = state.boards[boardId];
     if (!board) return null;
@@ -132,7 +133,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
       color: "sky",
     });
 
-    get().commit("Criar subquadro", (draft) => {
+    get().commit(t("core.history.createSubboard"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       target.nodes[node.id] = node;
@@ -149,7 +150,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   updateNode: (nodeId, patch, options = {}) => {
     const located = locateNode(get(), nodeId);
     if (!located) return;
-    const label = options.label ?? "Editar elemento";
+    const label = options.label ?? t("core.history.editElement");
     get().commit(
       label,
       (draft) => {
@@ -181,7 +182,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     const board = activeBoard(state);
     if (!board) return;
     get().commit(
-      options.label ?? "Editar seleção",
+      options.label ?? t("core.history.editSelection"),
       (draft) => {
         const target = draft.boards[board.id];
         if (!target) return;
@@ -215,7 +216,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     if (unlocked.length === 0) return;
     const toRemove = collectWithColumnChildren(board, unlocked);
 
-    get().commit("Excluir elementos", (draft) => {
+    get().commit(t("core.history.deleteElements"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       const parentColumns = new Set<string>();
@@ -289,7 +290,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
       }
     }
 
-    get().commit("Duplicar elementos", (draft) => {
+    get().commit(t("core.history.duplicateElements"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       for (const node of clones) target.nodes[node.id] = node;
@@ -328,7 +329,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     let transferred = 0;
 
     get().commit(
-      mode === "move" ? "Mover para outro quadro" : "Copiar para outro quadro",
+      mode === "move" ? t("core.history.moveToBoard") : t("core.history.copyToBoard"),
       (draft) => {
         const sourceDraft = draft.boards[source.id];
         const targetDraft = draft.boards[target.id];
@@ -533,7 +534,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     if (ids.length === 0 || (delta.x === 0 && delta.y === 0)) return;
     const board = activeBoard(get());
     if (!board) return;
-    get().commit("Mover elementos", (draft) => {
+    get().commit(t("core.history.moveElements"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       const columns = new Set<string>();
@@ -561,7 +562,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     if (!located || located.node.locked) return;
     const { w: minW, h: minH } = NODE_WIDTHS[located.node.type];
     get().commit(
-      "Redimensionar",
+      t("core.history.resize"),
       (draft) => {
         const found = findInDraft(draft, nodeId);
         if (!found) return;
@@ -707,7 +708,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   },
 
   updateDrawingScene: (nodeId, scene: DrawingScene, thumbnail) => {
-    get().commit("Editar desenho", (draft) => {
+    get().commit(t("core.history.editDrawing"), (draft) => {
       const found = findInDraft(draft, nodeId);
       if (!found) return;
       found.node.scene = {
@@ -723,7 +724,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
 
   updateSketch: (nodeId, sketch: SketchDocument) => {
     get().commit(
-      "Editar desenho",
+      t("core.history.editDrawing"),
       (draft) => {
         const found = findInDraft(draft, nodeId);
         if (!found) return;
@@ -739,7 +740,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   bringToFront: (ids) => {
     const board = activeBoard(get());
     if (!board) return;
-    get().commit("Trazer para frente", (draft) => {
+    get().commit(t("core.history.bringToFront"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       let cursor = maxZ(target.nodes as Record<ID, CanvasNode>);
@@ -757,7 +758,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   sendToBack: (ids) => {
     const board = activeBoard(get());
     if (!board) return;
-    get().commit("Enviar para trás", (draft) => {
+    get().commit(t("core.history.sendToBack"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       let cursor = minZ(target.nodes as Record<ID, CanvasNode>);
@@ -774,7 +775,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
 
   toggleTask: (id) => {
     get().commit(
-      "Alternar tarefa",
+      t("core.history.toggleTask"),
       (draft) => {
         const found = findInDraft(draft, id);
         if (!found) return;
@@ -788,7 +789,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
 
   addChecklistItem: (nodeId, text = "") => {
     get().commit(
-      "Adicionar item",
+      t("core.history.addChecklistItem"),
       (draft) => {
         const found = findInDraft(draft, nodeId);
         if (!found) return;
@@ -801,7 +802,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
 
   updateChecklistItem: (nodeId, itemId, patch: Partial<ChecklistItem>) => {
     get().commit(
-      "Editar item",
+      t("core.history.editChecklistItem"),
       (draft) => {
         const found = findInDraft(draft, nodeId);
         if (!found || !found.node.items) return;
@@ -815,7 +816,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   },
 
   removeChecklistItem: (nodeId, itemId) => {
-    get().commit("Remover item", (draft) => {
+    get().commit(t("core.history.removeChecklistItem"), (draft) => {
       const found = findInDraft(draft, nodeId);
       if (!found || !found.node.items) return;
       found.node.items = found.node.items.filter((item) => item.id !== itemId);
@@ -824,7 +825,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   },
 
   reorderChecklist: (nodeId, from, to) => {
-    get().commit("Reordenar checklist", (draft) => {
+    get().commit(t("core.history.reorderChecklist"), (draft) => {
       const found = findInDraft(draft, nodeId);
       if (!found || !found.node.items) return;
       const items = [...found.node.items];
@@ -842,7 +843,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     const connector = createConnector(board.id, from.nodeId ?? null, to.nodeId ?? null);
     connector.from = { ...from };
     connector.to = { ...to };
-    get().commit("Criar conector", (draft) => {
+    get().commit(t("core.history.createConnector"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       target.connectors[connector.id] = connector;
@@ -856,7 +857,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
 
   updateConnector: (id, patch) => {
     get().commit(
-      "Editar conector",
+      t("core.history.editConnector"),
       (draft) => {
         for (const board of Object.values(draft.boards)) {
           const connector = board.connectors[id];
@@ -871,7 +872,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   },
 
   removeConnector: (id) => {
-    get().commit("Excluir conector", (draft) => {
+    get().commit(t("core.history.deleteConnector"), (draft) => {
       for (const board of Object.values(draft.boards)) {
         if (board.connectors[id]) {
           delete board.connectors[id];
@@ -914,7 +915,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   },
 
   addReference: (nodeId, ref: EntityRef) => {
-    get().commit("Adicionar referência", (draft) => {
+    get().commit(t("core.history.addReference"), (draft) => {
       const found = findInDraft(draft, nodeId);
       if (!found) return;
       const references = found.node.references ?? [];
@@ -925,7 +926,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   },
 
   removeReference: (nodeId, ref) => {
-    get().commit("Remover referência", (draft) => {
+    get().commit(t("core.history.removeReference"), (draft) => {
       const found = findInDraft(draft, nodeId);
       if (!found || !found.node.references) return;
       found.node.references = found.node.references.filter((candidate) => candidate !== ref);
@@ -937,7 +938,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
     const trimmed = content.trim();
     if (!trimmed) return;
     get().commit(
-      "Responder comentário",
+      t("core.history.replyComment"),
       (draft) => {
         const found = findInDraft(draft, nodeId);
         if (!found) return;
@@ -945,7 +946,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
           ...(found.node.replies ?? []),
           {
             id: uid("reply"),
-            author: draft.settings.authorName,
+            author: draft.settings.authorName.trim() || t("core.node.defaultCommentAuthor"),
             content: trimmed,
             createdAt: Date.now(),
           },
@@ -957,7 +958,7 @@ export const createNodeSlice: AppStoreCreator<NodeSlice> = (set, get) => ({
   },
 
   toggleCommentResolved: (nodeId) => {
-    get().commit("Resolver comentário", (draft) => {
+    get().commit(t("core.history.resolveComment"), (draft) => {
       const found = findInDraft(draft, nodeId);
       if (!found) return;
       found.node.resolved = !found.node.resolved;

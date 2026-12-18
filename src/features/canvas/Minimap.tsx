@@ -5,6 +5,7 @@ import { useViewport } from "@/core/store/selectors";
 import { nodesBounds } from "@/core/domain/layout";
 import { DEFAULT_VIEWPORT, unionRects, viewportWorldRect } from "@/lib/geometry";
 import { cn } from "@/lib/utils";
+import { useT } from "@/features/i18n/useT";
 
 const MAP_WIDTH = 168;
 const MAP_HEIGHT = 108;
@@ -17,6 +18,7 @@ export function Minimap({
   board: Board;
   visibleNodeIds?: ReadonlySet<ID> | null;
 }) {
+  const t = useT();
   const viewport = useViewport(board.id);
   const size = useAppStore((state) => state.canvasSize);
   const viewRect = useMemo(() => viewportWorldRect(viewport, size), [viewport, size]);
@@ -74,10 +76,12 @@ export function Minimap({
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp);
       }}
-      aria-label="Minimapa do quadro"
+      aria-label={t("canvas.minimap.aria")}
     >
       {nodes.length === 0 ? (
-        <div className="grid h-full place-items-center text-[10px] text-muted-foreground">Sem elementos</div>
+        <div className="grid h-full place-items-center text-[10px] text-muted-foreground">
+          {t("canvas.minimap.empty")}
+        </div>
       ) : (
         nodes.map((node) => (
           <div

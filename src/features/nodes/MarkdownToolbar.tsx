@@ -17,29 +17,31 @@ import {
 import { useState } from "react";
 import type { EditorView } from "@codemirror/view";
 import { applyMarkdownAction, type MarkdownAction, type MarkdownActionOptions } from "@/lib/markdown";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/features/i18n/useT";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 interface Tool {
   action: MarkdownAction;
   icon: LucideIcon;
-  label: string;
+  labelKey: MessageKey;
   compact?: boolean;
 }
 
 const TOOLS: Tool[] = [
-  { action: "bold", icon: Bold, label: "Negrito" },
-  { action: "italic", icon: Italic, label: "Itálico" },
-  { action: "strike", icon: Strikethrough, label: "Riscado" },
-  { action: "underline", icon: Underline, label: "Sublinhado" },
-  { action: "sup", icon: Superscript, label: "Sobrescrito" },
-  { action: "sub", icon: Subscript, label: "Subscrito" },
-  { action: "code", icon: Code2, label: "Código" },
-  { action: "task", icon: ListTodo, label: "Tarefa" },
-  { action: "quote", icon: Quote, label: "Citação" },
-  { action: "heading", icon: Heading2, label: "Título", compact: true },
-  { action: "bullet", icon: List, label: "Lista", compact: true },
-  { action: "link", icon: Link2, label: "Link", compact: true },
+  { action: "bold", icon: Bold, labelKey: "nodes.format.bold" },
+  { action: "italic", icon: Italic, labelKey: "nodes.format.italic" },
+  { action: "strike", icon: Strikethrough, labelKey: "nodes.format.strike" },
+  { action: "underline", icon: Underline, labelKey: "nodes.format.underline" },
+  { action: "sup", icon: Superscript, labelKey: "nodes.format.sup" },
+  { action: "sub", icon: Subscript, labelKey: "nodes.format.sub" },
+  { action: "code", icon: Code2, labelKey: "nodes.format.code" },
+  { action: "task", icon: ListTodo, labelKey: "nodes.format.task" },
+  { action: "quote", icon: Quote, labelKey: "nodes.format.quote" },
+  { action: "heading", icon: Heading2, labelKey: "nodes.format.heading", compact: true },
+  { action: "bullet", icon: List, labelKey: "nodes.format.bullet", compact: true },
+  { action: "link", icon: Link2, labelKey: "nodes.format.link", compact: true },
 ];
 
 /** Aplica uma ação de formatação na seleção atual do editor. */
@@ -79,13 +81,14 @@ interface MarkdownToolbarProps {
  * sublinhado, sobrescrito, subscrito, código, tarefa, citação e cor do texto).
  */
 export function MarkdownToolbar({ view, compact = false, className }: MarkdownToolbarProps) {
+  const t = useT();
   const tools = compact ? TOOLS.filter((tool) => !tool.compact) : TOOLS;
   const [textColor, setTextColor] = useState("#e5484d");
 
   return (
     <div
       role="toolbar"
-      aria-label="Formatação da nota"
+      aria-label={t("nodes.mdToolbar.ariaLabel")}
       data-no-drag
       onPointerDown={(event) => {
         // Mantém a seleção ao clicar nos botões, mas permite abrir o seletor
@@ -104,8 +107,8 @@ export function MarkdownToolbar({ view, compact = false, className }: MarkdownTo
             <button
               type="button"
               data-no-drag
-              aria-label={tool.label}
-              title={tool.label}
+              aria-label={t(tool.labelKey)}
+              title={t(tool.labelKey)}
               disabled={!view}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
@@ -120,12 +123,12 @@ export function MarkdownToolbar({ view, compact = false, className }: MarkdownTo
               <tool.icon className={compact ? "h-3 w-3" : "h-3.5 w-3.5"} />
             </button>
           </TooltipTrigger>
-          <TooltipContent>{tool.label}</TooltipContent>
+          <TooltipContent>{t(tool.labelKey)}</TooltipContent>
         </Tooltip>
       ))}
 
       <label
-        title="Cor do texto"
+        title={t("nodes.mdToolbar.textColor")}
         className={cn(
           "ml-0.5 flex shrink-0 cursor-pointer items-center gap-1 rounded px-0.5 text-foreground/65 hover:bg-accent hover:text-foreground",
           compact ? "h-5" : "h-7",
@@ -135,7 +138,7 @@ export function MarkdownToolbar({ view, compact = false, className }: MarkdownTo
         <input
           type="color"
           value={textColor}
-          aria-label="Cor do texto"
+          aria-label={t("nodes.mdToolbar.textColor")}
           onChange={(event) => {
             setTextColor(event.target.value);
             if (view) applyMarkdownToView(view, "color", { color: event.target.value });

@@ -1,5 +1,6 @@
 import type { Board, CanvasNode, Connector, DrawingScene } from "@/core/domain/types";
 import { uid } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { migrateBoard, migrateNode } from "@/core/persistence/migrations";
 
 export interface ImportResult {
@@ -45,7 +46,7 @@ function normalizeFragment(raw: Record<string, unknown>): { nodes: CanvasNode[];
     id: "import_fragment",
     workspaceId: "import",
     parentId: null,
-    title: "Importado",
+    title: t("import.fragment.boardTitle"),
     color: "none",
     nodes: nodesFrom(raw.nodes ?? raw.elements) as unknown as Board["nodes"],
     connectors: connectorsFrom(raw.connectors) as unknown as Board["connectors"],
@@ -73,14 +74,14 @@ export function parseImportJson(raw: string): ImportResult {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error("Arquivo não é um JSON válido.");
+    throw new Error(t("import.json.error.invalid"));
   }
   const data = asRecord(parsed);
-  if (!data) throw new Error("Formato de arquivo não reconhecido.");
+  if (!data) throw new Error(t("import.json.error.unknownFormat"));
 
   if (Array.isArray(data.boards)) {
     const boards = data.boards.map(boardFrom).filter((board): board is Board => Boolean(board));
-    if (boards.length === 0) throw new Error("Nenhum quadro válido encontrado no arquivo.");
+    if (boards.length === 0) throw new Error(t("import.json.error.noValidBoard"));
     return {
       source: "workspace",
       boards,
@@ -101,11 +102,11 @@ export function parseImportJson(raw: string): ImportResult {
 
   if (data.nodes || data.elements) {
     const { nodes, connectors } = normalizeFragment({ ...data, id: "import_fragment" });
-    if (nodes.length === 0) throw new Error("Nenhum elemento reconhecido no arquivo.");
+    if (nodes.length === 0) throw new Error(t("import.json.error.noRecognizedElements"));
     return { source: "fragment", boards: [], nodes, connectors };
   }
 
-  throw new Error("Formato de arquivo não reconhecido.");
+  throw new Error(t("import.json.error.unknownFormat"));
 }
 
 export interface MarkdownImportOptions {
@@ -114,7 +115,7 @@ export interface MarkdownImportOptions {
 
 export function markdownToNoteSeed(raw: string, options: MarkdownImportOptions = {}) {
   const heading = raw.match(/^\s*#\s+(.+)$/m);
-  const fallback = (options.filename ?? "Nota importada").replace(/\.(md|markdown|txt)$/i, "");
+  const fallback = (options.filename ?? t("import.markdown.fallbackTitle")).replace(/\.(md|markdown|txt)$/i, "");
   const title = heading ? heading[1].trim() : fallback;
   const content = heading ? raw.replace(heading[0], "").trim() : raw.trim();
   return { type: "note" as const, title, content, w: 340, h: 260 };

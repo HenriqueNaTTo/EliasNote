@@ -36,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { openDialogs } from "./dialogActions";
+import { useT } from "@/features/i18n/useT";
 import { UpdateButton } from "@/features/update/UpdateButton";
 
 const TAB_DOT: Record<string, string> = {
@@ -50,6 +51,7 @@ const TAB_DOT: Record<string, string> = {
 };
 
 export function TopBar() {
+  const t = useT();
   const tabs = useAppStore((state) => state.tabs);
   const activeTabId = useAppStore((state) => state.activeTabId);
   const boards = useAppStore((state) => state.boards);
@@ -112,7 +114,7 @@ export function TopBar() {
                   closeTab(tab.id);
                 }}
                 className="grid h-4 w-4 shrink-0 place-items-center rounded opacity-0 hover:bg-accent group-hover/tab:opacity-100"
-                aria-label={`Fechar ${board.title}`}
+                aria-label={t("shell.tab.closeAria", { title: board.title })}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -122,21 +124,21 @@ export function TopBar() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground" aria-label="Abrir quadro">
+            <Button variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground" aria-label={t("shell.topbar.openBoard")}>
               <Plus className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-64">
             <DropdownMenuItem onClick={() => createBoard({})}>
-              <Plus /> Novo quadro
+              <Plus /> {t("shell.newBoard")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openDialogs.templates()}>
-              <Wand2 /> A partir de um modelo
+              <Wand2 /> {t("shell.topbar.fromTemplate")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Abrir quadro</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("shell.topbar.openBoard")}</DropdownMenuLabel>
             {boardOptions.length === 0 ? (
-              <div className="px-2 py-1.5 text-xs text-muted-foreground">Nenhum quadro ainda</div>
+              <div className="px-2 py-1.5 text-xs text-muted-foreground">{t("shell.topbar.noBoards")}</div>
             ) : (
               boardOptions.map((board) => (
                 <DropdownMenuItem
@@ -149,7 +151,7 @@ export function TopBar() {
                     {boardPath(boards, board.id)
                       .slice(0, -1)
                       .map((item) => item.title)
-                      .join(" / ") || "raiz"}
+                      .join(" / ") || t("shell.topbar.root")}
                   </span>
                 </DropdownMenuItem>
               ))
@@ -163,11 +165,11 @@ export function TopBar() {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.tasks()} aria-label="Tarefas">
+            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.tasks()} aria-label={t("shell.topbar.tasksAria")}>
               <ListTodo className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Tarefas de todos os quadros (Ctrl+Shift+P)</TooltipContent>
+          <TooltipContent>{t("shell.topbar.tasksTooltip")}</TooltipContent>
         </Tooltip>
 
         <Tooltip>
@@ -176,21 +178,21 @@ export function TopBar() {
               variant="ghost"
               size="icon-sm"
               onClick={startPresentation}
-              aria-label="Modo apresentação"
+              aria-label={t("shell.topbar.presentationAria")}
             >
               <Presentation className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Modo apresentação (Ctrl+Shift+F)</TooltipContent>
+          <TooltipContent>{t("shell.topbar.presentationTooltip")}</TooltipContent>
         </Tooltip>
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.search()} aria-label="Busca global">
+            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.search()} aria-label={t("shell.topbar.searchAria")}>
               <Search className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Busca global (Ctrl+K)</TooltipContent>
+          <TooltipContent>{t("shell.topbar.searchTooltip")}</TooltipContent>
         </Tooltip>
 
         <Tooltip>
@@ -199,39 +201,39 @@ export function TopBar() {
               variant="ghost"
               size="icon-sm"
               onClick={() => updateSettings({ inspectorOpen: !inspectorOpen })}
-              aria-label="Alternar inspector"
+              aria-label={t("shell.topbar.toggleInspector")}
               className={cn(!inspectorOpen && "text-muted-foreground")}
             >
               <PanelRight className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Inspector (Ctrl+Shift+I)</TooltipContent>
+          <TooltipContent>{t("shell.topbar.inspectorTooltip")}</TooltipContent>
         </Tooltip>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Arquivo e exportação">
+            <Button variant="ghost" size="icon-sm" aria-label={t("shell.topbar.fileMenuAria")}>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>Arquivo</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("shell.topbar.file")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => useAppStore.getState().createBoard({})}>
-              <Plus /> Novo quadro
+              <Plus /> {t("shell.newBoard")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openDialogs.import()}>
-              <Upload /> Importar arquivo
+              <Upload /> {t("shell.topbar.importFile")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openDialogs.obsidian()}>
-              <FolderOpen /> Cofre do Obsidian
+              <FolderOpen /> {t("shell.topbar.obsidianVault")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Exportar</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("shell.topbar.exportLabel")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => openDialogs.export()}>
-              <Download /> Exportar quadro
+              <Download /> {t("shell.topbar.exportBoard")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openDialogs.export()}>
-              <ImageIcon /> Imagem (PNG)
+              <ImageIcon /> {t("shell.topbar.exportPng")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openDialogs.export()}>
               <FileDown /> PDF
@@ -244,30 +246,32 @@ export function TopBar() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => void persistenceService.flushNow()}>
-              <Archive /> Salvar agora
+              <Archive /> {t("shell.topbar.saveNow")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openDialogs.backups()}>
-              <Archive /> Backups
+              <Archive /> {t("shell.topbar.backups")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label="Alternar tema">
+            <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label={t("shell.themeToggle")}>
               {isDark || theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Alternar tema (Ctrl+Shift+L)</TooltipContent>
+          <TooltipContent>{t("shell.topbar.themeTooltip")}</TooltipContent>
         </Tooltip>
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.settings()} aria-label="Configurações">
+            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.settings()} aria-label={t("shell.settings")}>
               <Settings className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Configurações — {platformLabel()}</TooltipContent>
+          <TooltipContent>
+            {t("shell.topbar.settingsTooltip", { platform: platformLabel() })}
+          </TooltipContent>
         </Tooltip>
       </div>
     </header>

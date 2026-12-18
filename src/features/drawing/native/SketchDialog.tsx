@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import type { MessageKey } from "@/lib/i18n";
 import { useAppStore } from "@/core/store";
 import { downloadBlob } from "@/core/media/attachments";
 import {
@@ -58,29 +59,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn, isEditableTarget } from "@/lib/utils";
+import { useT } from "@/features/i18n/useT";
 import { SketchEditor, type SketchEditorHandle } from "./SketchEditor";
 import { sketchToPdfBlob, sketchToPngBlob, sketchToSvg, type SketchExportFormat } from "./sketchExport";
 
-const TOOLS: { id: SketchTool; label: string; shortcut: string; icon: LucideIcon }[] = [
-  { id: "select", label: "Selecionar", shortcut: "V", icon: MousePointer2 },
-  { id: "hand", label: "Mover tela", shortcut: "H", icon: Hand },
-  { id: "pen", label: "Caneta", shortcut: "P", icon: Pencil },
-  { id: "line", label: "Linha", shortcut: "L", icon: Slash },
-  { id: "arrow", label: "Seta", shortcut: "A", icon: MoveUpRight },
-  { id: "rect", label: "Retângulo", shortcut: "R", icon: Square },
-  { id: "ellipse", label: "Elipse", shortcut: "O", icon: Circle },
-  { id: "diamond", label: "Losango", shortcut: "D", icon: Diamond },
-  { id: "text", label: "Texto", shortcut: "T", icon: Type },
-  { id: "eraser", label: "Borracha", shortcut: "E", icon: Eraser },
+const TOOLS: { id: SketchTool; labelKey: MessageKey; shortcut: string; icon: LucideIcon }[] = [
+  { id: "select", labelKey: "drawing.tool.select", shortcut: "V", icon: MousePointer2 },
+  { id: "hand", labelKey: "drawing.tool.hand", shortcut: "H", icon: Hand },
+  { id: "pen", labelKey: "drawing.tool.pen", shortcut: "P", icon: Pencil },
+  { id: "line", labelKey: "drawing.tool.line", shortcut: "L", icon: Slash },
+  { id: "arrow", labelKey: "drawing.tool.arrow", shortcut: "A", icon: MoveUpRight },
+  { id: "rect", labelKey: "drawing.tool.rect", shortcut: "R", icon: Square },
+  { id: "ellipse", labelKey: "drawing.tool.ellipse", shortcut: "O", icon: Circle },
+  { id: "diamond", labelKey: "drawing.tool.diamond", shortcut: "D", icon: Diamond },
+  { id: "text", labelKey: "drawing.tool.text", shortcut: "T", icon: Type },
+  { id: "eraser", labelKey: "drawing.tool.eraser", shortcut: "E", icon: Eraser },
 ];
 
 const TEXT_SIZES = [
-  { value: 14, label: "Pequeno" },
-  { value: 20, label: "Normal" },
-  { value: 28, label: "Médio" },
-  { value: 40, label: "Grande" },
-  { value: 56, label: "Título" },
-] as const;
+  { value: 14, labelKey: "drawing.textSize.small" },
+  { value: 20, labelKey: "drawing.textSize.normal" },
+  { value: 28, labelKey: "drawing.textSize.medium" },
+  { value: 40, labelKey: "drawing.textSize.large" },
+  { value: 56, labelKey: "drawing.textSize.title" },
+] as const satisfies readonly { value: number; labelKey: MessageKey }[];
 
 const OPACITIES = [
   { value: 1, label: "100%" },
@@ -97,6 +99,7 @@ const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/bmp,image/
  * diálogo original; cada desenho guarda em `drawingEngine` qual editor usar.
  */
 export function SketchDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "sketch");
   const closeDialog = useAppStore((state) => state.closeDialog);
   const node = useAppStore((state) => {
@@ -111,7 +114,7 @@ export function SketchDialog() {
   const updateNode = useAppStore((state) => state.updateNode);
 
   const [doc, setDoc] = useState<SketchDocument>(() => node?.sketch ?? createSketch());
-  const [title, setTitle] = useState(node?.title ?? "Desenho");
+  const [title, setTitle] = useState(node?.title ?? t("drawing.defaultTitle"));
   const [tool, setTool] = useState<SketchTool>("select");
   const [style, setStyle] = useState<SketchStyle>(() => createSketchStyle());
   const [textSize, setTextSize] = useState<number>(SKETCH_FONT_SIZE);
@@ -137,7 +140,7 @@ export function SketchDialog() {
     const next = current?.sketch ?? createSketch();
     docRef.current = next;
     setDoc(next);
-    setTitle(current?.title ?? "Desenho");
+    setTitle(current?.title ?? t("drawing.defaultTitle"));
     setTool("select");
     setStyle(createSketchStyle());
     setTextSize(SKETCH_FONT_SIZE);
@@ -320,7 +323,7 @@ export function SketchDialog() {
 
   const exportSketch = async (format: SketchExportFormat) => {
     try {
-      const name = suggestedFilename(title || "desenho", format);
+      const name = suggestedFilename(title || t("drawing.fallbackFilename"), format);
       if (format === "svg") {
         downloadBlob(name, new Blob([sketchToSvg(docRef.current)], { type: "image/svg+xml" }));
       } else if (format === "png") {
@@ -328,9 +331,9 @@ export function SketchDialog() {
       } else {
         downloadBlob(name, await sketchToPdfBlob(docRef.current));
       }
-      toast.success(`Desenho exportado em ${format.toUpperCase()}`);
+      toast.success(t("drawing.export.success", { format: format.toUpperCase() }));
     } catch (error) {
-      toast.error("Falha ao exportar desenho", {
+      toast.error(t("drawing.export.failed"), {
         description: error instanceof Error ? error.message : String(error),
       });
     }
@@ -342,7 +345,7 @@ export function SketchDialog() {
     if (current) {
       const trimmed = title.trim();
       if (trimmed && trimmed !== current.title) {
-        updateNode(current.id, { title: trimmed }, { label: "Renomear desenho" });
+        updateNode(current.id, { title: trimmed }, { label: t("drawing.renameLabel") });
       }
     }
     closeDialog();
@@ -449,7 +452,7 @@ export function SketchDialog() {
         hideClose
         onEscapeKeyDown={(event) => event.preventDefault()}
       >
-        <DialogTitle className="sr-only">Editor de desenho nativo</DialogTitle>
+        <DialogTitle className="sr-only">{t("drawing.dialog.title")}</DialogTitle>
         <input
           ref={imageInputRef}
           type="file"
@@ -471,23 +474,25 @@ export function SketchDialog() {
             onBlur={() => {
               const trimmed = title.trim();
               if (node && trimmed && trimmed !== node.title) {
-                updateNode(node.id, { title: trimmed }, { label: "Renomear desenho" });
+                updateNode(node.id, { title: trimmed }, { label: t("drawing.renameLabel") });
               }
             }}
-            aria-label="Título do desenho"
+            aria-label={t("drawing.title.aria")}
             className="h-8 max-w-[280px] border-transparent bg-transparent text-sm font-medium shadow-none focus-visible:border-input"
           />
           <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-            {doc.elements.length} {doc.elements.length === 1 ? "elemento" : "elementos"}
+            {doc.elements.length === 1
+              ? t("drawing.elementCount.one", { count: doc.elements.length })
+              : t("drawing.elementCount.other", { count: doc.elements.length })}
           </span>
           <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
             {saving ? (
               <>
-                <Loader2 className="h-3 w-3 animate-spin" /> salvando…
+                <Loader2 className="h-3 w-3 animate-spin" /> {t("drawing.saving")}
               </>
             ) : (
               <>
-                <Save className="h-3 w-3" /> salvo automaticamente
+                <Save className="h-3 w-3" /> {t("drawing.saved")}
               </>
             )}
           </span>
@@ -496,38 +501,50 @@ export function SketchDialog() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline">
-                  <Layers className="h-3.5 w-3.5" /> Cena
+                  <Layers className="h-3.5 w-3.5" /> {t("drawing.scene")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel>Editor</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("drawing.menu.editor")}</DropdownMenuLabel>
                 <DropdownMenuItem onClick={openExcalidraw}>
-                  <PenTool /> Abrir no Excalidraw
+                  <PenTool /> {t("drawing.menu.openExcalidraw")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Exportar</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => void exportSketch("png")}>PNG (imagem)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void exportSketch("svg")}>SVG (vetor)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void exportSketch("pdf")}>PDF (documento)</DropdownMenuItem>
+                <DropdownMenuLabel>{t("drawing.export")}</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => void exportSketch("png")}>
+                  {t("drawing.format.png")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void exportSketch("svg")}>
+                  {t("drawing.format.svg")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void exportSketch("pdf")}>
+                  {t("drawing.format.pdf")}
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => flush()}>Salvar agora</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => flush()}>{t("drawing.saveNow")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline">
-                  <Download className="h-3.5 w-3.5" /> Exportar
+                  <Download className="h-3.5 w-3.5" /> {t("drawing.export")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Formato</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => void exportSketch("png")}>PNG (imagem)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void exportSketch("svg")}>SVG (vetor)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void exportSketch("pdf")}>PDF (documento)</DropdownMenuItem>
+                <DropdownMenuLabel>{t("drawing.menu.format")}</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => void exportSketch("png")}>
+                  {t("drawing.format.png")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void exportSketch("svg")}>
+                  {t("drawing.format.svg")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void exportSketch("pdf")}>
+                  {t("drawing.format.pdf")}
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button size="sm" onClick={handleClose}>
-              <X className="h-3.5 w-3.5" /> Fechar
+              <X className="h-3.5 w-3.5" /> {t("common.close")}
             </Button>
           </div>
         </header>
@@ -541,9 +558,9 @@ export function SketchDialog() {
                 <button
                   key={item.id}
                   type="button"
-                  aria-label={item.label}
+                  aria-label={t(item.labelKey)}
                   aria-pressed={active}
-                  title={`${item.label} (${item.shortcut})`}
+                  title={`${t(item.labelKey)} (${item.shortcut})`}
                   onClick={() => setTool(item.id)}
                   className={cn(
                     "grid h-7 w-7 place-items-center rounded transition-colors",
@@ -562,8 +579,8 @@ export function SketchDialog() {
 
           <button
             type="button"
-            aria-label="Desfazer"
-            title="Desfazer (Ctrl+Z)"
+            aria-label={t("hotkeys.undo")}
+            title={t("drawing.undo.title")}
             disabled={!canUndo}
             onClick={undo}
             className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
@@ -572,8 +589,8 @@ export function SketchDialog() {
           </button>
           <button
             type="button"
-            aria-label="Refazer"
-            title="Refazer (Ctrl+Shift+Z)"
+            aria-label={t("hotkeys.redo")}
+            title={t("drawing.redo.title")}
             disabled={!canRedo}
             onClick={redo}
             className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
@@ -583,13 +600,13 @@ export function SketchDialog() {
 
           <span className="mx-1 h-5 w-px bg-border" />
 
-          <div className="flex items-center gap-1" role="group" aria-label="Cor do traço">
+          <div className="flex items-center gap-1" role="group" aria-label={t("drawing.strokeColor.group")}>
             {SKETCH_STROKE_COLORS.map((color) => (
               <button
                 key={color.value}
                 type="button"
-                aria-label={`Cor ${color.label}`}
-                title={color.label}
+                aria-label={t("drawing.color.aria", { color: t(color.labelKey) })}
+                title={t(color.labelKey)}
                 onClick={() => applyStyle({ stroke: color.value })}
                 className={cn(
                   "h-4 w-4 rounded-full border transition-transform hover:scale-110",
@@ -602,13 +619,13 @@ export function SketchDialog() {
 
           <span className="mx-1 h-5 w-px bg-border" />
 
-          <div className="flex items-center gap-0.5" role="group" aria-label="Espessura do traço">
+          <div className="flex items-center gap-0.5" role="group" aria-label={t("drawing.strokeWidth.group")}>
             {SKETCH_WIDTHS.map((width) => (
               <button
                 key={width}
                 type="button"
-                aria-label={`Espessura ${width}`}
-                title={`Espessura ${width}`}
+                aria-label={t("drawing.strokeWidth.button", { width })}
+                title={t("drawing.strokeWidth.button", { width })}
                 aria-pressed={style.width === width}
                 onClick={() => applyStyle({ width })}
                 className={cn(
@@ -623,9 +640,9 @@ export function SketchDialog() {
 
           <button
             type="button"
-            aria-label="Traço tracejado"
+            aria-label={t("drawing.dashed")}
             aria-pressed={style.dashed}
-            title="Traço tracejado"
+            title={t("drawing.dashed")}
             onClick={() => applyStyle({ dashed: !style.dashed })}
             className={cn(
               "h-6 rounded px-1.5 text-[10px] font-medium",
@@ -638,13 +655,13 @@ export function SketchDialog() {
           <select
             value={style.fill}
             onChange={(event) => applyStyle({ fill: event.target.value })}
-            aria-label="Preenchimento"
-            title="Preenchimento"
+            aria-label={t("drawing.fill")}
+            title={t("drawing.fill")}
             className="h-6 rounded bg-transparent px-1 text-[10.5px] outline-none hover:bg-accent"
           >
             {SKETCH_FILL_COLORS.map((fill) => (
               <option key={fill.value} value={fill.value}>
-                {fill.label}
+                {t(fill.labelKey)}
               </option>
             ))}
           </select>
@@ -652,8 +669,8 @@ export function SketchDialog() {
           <select
             value={String(style.opacity)}
             onChange={(event) => applyStyle({ opacity: Number(event.target.value) })}
-            aria-label="Opacidade"
-            title="Opacidade"
+            aria-label={t("drawing.opacity")}
+            title={t("drawing.opacity")}
             className="h-6 rounded bg-transparent px-1 text-[10.5px] outline-none hover:bg-accent"
           >
             {OPACITIES.map((opacity) => (
@@ -666,41 +683,41 @@ export function SketchDialog() {
           <select
             value={String(textSize)}
             onChange={(event) => applyTextSize(Number(event.target.value))}
-            aria-label="Tamanho do texto"
-            title="Tamanho do texto"
+            aria-label={t("drawing.textSize")}
+            title={t("drawing.textSize")}
             className="h-6 rounded bg-transparent px-1 text-[10.5px] outline-none hover:bg-accent"
           >
             {TEXT_SIZES.map((size) => (
               <option key={size.value} value={String(size.value)}>
-                Texto {size.label.toLowerCase()}
+                {t("drawing.textSize.option", { size: t(size.labelKey).toLowerCase() })}
               </option>
             ))}
           </select>
 
           <label
             className="flex h-6 cursor-pointer items-center gap-1 rounded px-1 text-[10px] text-foreground/70 hover:bg-accent"
-            title="Cor personalizada do traço"
+            title={t("drawing.strokeColorCustom")}
           >
-            <span>Traço</span>
+            <span>{t("drawing.stroke")}</span>
             <input
               type="color"
               value={style.stroke}
               onChange={(event) => applyStyle({ stroke: event.target.value })}
-              aria-label="Cor personalizada do traço"
+              aria-label={t("drawing.strokeColorCustom")}
               className="h-5 w-7 cursor-pointer rounded border border-border bg-transparent p-0"
             />
           </label>
 
           <label
             className="flex h-6 cursor-pointer items-center gap-1 rounded px-1 text-[10px] text-foreground/70 hover:bg-accent"
-            title="Cor do fundo do quadro"
+            title={t("drawing.background.title")}
           >
-            <span>Fundo</span>
+            <span>{t("drawing.background")}</span>
             <input
               type="color"
               value={background}
               onChange={(event) => setBackground(event.target.value)}
-              aria-label="Cor do fundo do desenho"
+              aria-label={t("drawing.background.aria")}
               className="h-5 w-7 cursor-pointer rounded border border-border bg-transparent p-0"
             />
           </label>
@@ -709,8 +726,8 @@ export function SketchDialog() {
 
           <button
             type="button"
-            aria-label="Inserir imagem"
-            title="Inserir imagem (Ctrl+V cola do clipboard)"
+            aria-label={t("drawing.insertImage")}
+            title={t("drawing.insertImage.title")}
             onClick={() => imageInputRef.current?.click()}
             className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent"
           >
@@ -721,8 +738,8 @@ export function SketchDialog() {
 
           <button
             type="button"
-            aria-label="Trazer para frente"
-            title="Trazer para frente (])"
+            aria-label={t("drawing.bringToFront")}
+            title={t("drawing.bringToFront.title")}
             disabled={selectedCount === 0}
             onClick={() => moveSelectionLayer("front")}
             className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
@@ -731,8 +748,8 @@ export function SketchDialog() {
           </button>
           <button
             type="button"
-            aria-label="Enviar para trás"
-            title="Enviar para trás ([)"
+            aria-label={t("drawing.sendToBack")}
+            title={t("drawing.sendToBack.title")}
             disabled={selectedCount === 0}
             onClick={() => moveSelectionLayer("back")}
             className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
@@ -744,8 +761,8 @@ export function SketchDialog() {
 
           <button
             type="button"
-            aria-label="Excluir seleção"
-            title="Excluir seleção (Delete)"
+            aria-label={t("hotkeys.delete")}
+            title={t("drawing.deleteSelection.title")}
             disabled={selectedCount === 0}
             onClick={removeSelected}
             className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
@@ -754,8 +771,8 @@ export function SketchDialog() {
           </button>
           <button
             type="button"
-            aria-label="Duplicar seleção"
-            title="Duplicar seleção (Ctrl+D)"
+            aria-label={t("hotkeys.duplicate")}
+            title={t("drawing.duplicate.title")}
             disabled={selectedCount === 0}
             onClick={duplicateSelected}
             className="grid h-7 w-7 place-items-center rounded text-foreground/70 hover:bg-accent disabled:opacity-30"
@@ -763,7 +780,11 @@ export function SketchDialog() {
             <Copy className="h-3.5 w-3.5" />
           </button>
           <span className="text-[10px] text-muted-foreground">
-            {selectedCount > 0 ? `${selectedCount} selecionado${selectedCount > 1 ? "s" : ""}` : ""}
+            {selectedCount > 0
+              ? selectedCount === 1
+                ? t("drawing.selectedCount.one", { count: selectedCount })
+                : t("drawing.selectedCount.other", { count: selectedCount })
+              : ""}
           </span>
         </div>
 
@@ -783,10 +804,10 @@ export function SketchDialog() {
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
-          <span>
-            Arraste as alças para redimensionar · Setas movem · Shift mantém proporção · Ctrl+V cola imagens
+          <span>{t("drawing.footer.hints")}</span>
+          <span className="shrink-0 tabular-nums">
+            {t("drawing.footer.info", { size: textSize })}
           </span>
-          <span className="shrink-0 tabular-nums">Desenho nativo · {textSize}px de texto</span>
         </footer>
       </DialogContent>
     </Dialog>

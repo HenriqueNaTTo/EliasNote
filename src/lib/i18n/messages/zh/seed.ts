@@ -1,0 +1,26 @@
+import { seed as ptSeed } from "../pt/seed";
+
+export const seed: Record<keyof typeof ptSeed, string> = {
+  "seed.workspace.name": "个人空间",
+  "seed.welcome.title": "欢迎使用 EliasNote",
+  "seed.welcome.nestedBoardTitle": "嵌套画板",
+  "seed.welcome.noteTitle": "从这里开始",
+  "seed.welcome.note.intro": "在**无限画布**上整理想法，不受人为限制。",
+  "seed.welcome.note.tipDrag": "- 通过底部栏拖动元素",
+  "seed.welcome.note.tipEdit": "- 双击即可编辑内容",
+  "seed.welcome.note.tipUndo": "- `Ctrl/Cmd + Z` 撤销更改",
+  "seed.welcome.note.tipSearch": "- `Ctrl/Cmd + K` 打开全局搜索",
+  "seed.welcome.note.outro": "在全屏原生编辑器中创建嵌套画板和绘图。",
+  "seed.welcome.columnTitle": "我的计划",
+  "seed.welcome.checklistTitle": "入门步骤",
+  "seed.welcome.checklist.explore": "探索画布",
+  "seed.welcome.checklist.nestedBoard": "创建嵌套画板",
+  "seed.welcome.checklist.drawingEditor": "体验绘图编辑器",
+  "seed.welcome.taskTitle": "确定我的下一个项目",
+  "seed.welcome.shortcutsTitle": "常用快捷键",
+  "seed.welcome.shortcut.search": "全局搜索 — Ctrl/Cmd + K",
+  "seed.welcome.shortcut.newNote": "新建笔记 — N",
+  "seed.welcome.shortcut.newColumn": "新建列 — Shift + K",
+  "seed.welcome.ideaTitle": "想法",
+  "seed.welcome.ideaContent": "画板之中嵌套画板，让大型项目保持条理而不丢失上下文。",
+};

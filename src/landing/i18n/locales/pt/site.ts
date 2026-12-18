@@ -534,7 +534,7 @@ export const ptSite: SiteContent = {
     },
     countOne: "{count} recurso nesta categoria",
     countMany: "{count} recursos nesta categoria",
-    meta: "Atalhos remapeáveis · interface em português",
+    meta: "Atalhos remapeáveis · interface em 4 idiomas",
     items: {
       "canvas-infinito": {
         title: "Canvas infinito",
@@ -693,7 +693,7 @@ export const ptSite: SiteContent = {
       personalizacao: {
         title: "Tema e personalização",
         description:
-          "Claro, escuro ou sistema, seis cores de destaque, densidade, escala de UI, textura do canvas e atalhos remapeáveis.",
+          "Claro, escuro ou sistema, seis cores de destaque, densidade, escala de UI, textura do canvas, atalhos remapeáveis e interface em 4 idiomas (português, inglês, espanhol e chinês).",
       },
       historico: {
         title: "Histórico confiável",

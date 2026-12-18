@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { t } from "@/lib/i18n";
 
 /**
  * Realce de código do EliasNote.
@@ -119,8 +120,11 @@ export function resolveLanguage(node: LanguageSource): string {
 }
 
 export function languageLabel(id: string): string {
-  if (!id || id === AUTO_LANGUAGE) return "Automático";
-  return CODE_LANGUAGES.find((language) => language.id === normalizeLanguage(id))?.label ?? "Texto puro";
+  if (!id || id === AUTO_LANGUAGE) return t("nodes.code.auto");
+  const language = CODE_LANGUAGES.find((item) => item.id === normalizeLanguage(id));
+  if (!language) return t("nodes.code.plaintext");
+  if (language.id === PLAINTEXT_LANGUAGE) return t("nodes.code.plaintext");
+  return language.label;
 }
 
 export function countLines(source: string): number {

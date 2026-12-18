@@ -7,6 +7,7 @@ import { DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS } from "@/core/domain/constants";
 import { sanitizePaletteColors } from "@/core/domain/palette";
 import { sanitizeTable } from "@/core/domain/table";
 import { sanitizeSketch } from "@/core/domain/sketch";
+import { isLocale, t } from "@/lib/i18n";
 import { sanitizeHexColor, uid } from "@/lib/utils";
 import type { SerializedTemplate } from "./types";
 
@@ -43,7 +44,7 @@ export function migrateReplies(replies: unknown): CommentReply[] {
     const reply = (raw ?? {}) as Record<string, unknown>;
     return {
       id: string(reply.id) || uid("reply"),
-      author: string(reply.author, "Você"),
+      author: string(reply.author, t("core.node.defaultCommentAuthor")),
       content: string(reply.content),
       createdAt: number(reply.createdAt, Date.now()),
     };
@@ -156,7 +157,7 @@ export function migrateBoard(raw: unknown): Board | null {
     id: board.id,
     workspaceId: board.workspaceId,
     parentId: typeof board.parentId === "string" ? board.parentId : null,
-    title: string(board.title, "Sem título"),
+    title: string(board.title, t("core.board.untitled")),
     description: typeof board.description === "string" ? board.description : undefined,
     color: (board.color as Board["color"]) ?? "none",
     icon: typeof board.icon === "string" ? board.icon : undefined,
@@ -176,7 +177,7 @@ export function migrateWorkspace(raw: unknown): Workspace | null {
   if (typeof workspace.id !== "string") return null;
   return {
     id: workspace.id,
-    name: string(workspace.name, "Espaço"),
+    name: string(workspace.name, t("core.workspace.fallbackName")),
     color: (workspace.color as Workspace["color"]) ?? "none",
     description: typeof workspace.description === "string" ? workspace.description : undefined,
     createdAt: number(workspace.createdAt, Date.now()),
@@ -206,6 +207,7 @@ export function migrateSettings(raw: unknown): AppSettings {
     merged.showNodeShadows = true;
   }
   merged.visualVersion = 2;
+  if (!isLocale(merged.language)) merged.language = DEFAULT_SETTINGS.language;
   return merged;
 }
 

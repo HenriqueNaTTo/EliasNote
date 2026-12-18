@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { isTauriRuntime } from "@/core/persistence/adapter";
 
 export function normalizeUrl(input: string): string {
@@ -41,10 +42,11 @@ export async function openExternal(url: string): Promise<void> {
 }
 
 export function platformLabel(): string {
-  if (typeof navigator === "undefined") return "desktop";
+  const fallback = t("core.platform.desktop");
+  if (typeof navigator === "undefined") return fallback;
   const ua = navigator.userAgent;
   if (/Windows/i.test(ua)) return "Windows";
   if (/Mac/i.test(ua)) return "macOS";
   if (/Linux/i.test(ua)) return "Linux";
-  return "desktop";
+  return fallback;
 }

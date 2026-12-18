@@ -1,4 +1,5 @@
 import { uid } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import type { EntityRef, NodeColor } from "@/core/domain/types";
 import { refForBoard, refForNode } from "@/core/domain/refs";
 import type {
@@ -55,7 +56,7 @@ function canvasColor(raw?: string): NodeColor {
 }
 
 function linkLabel(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/[[\]]/g, "\\$&").replace(/\s+/g, " ").trim() || "link";
+  return text.replace(/\\/g, "\\\\").replace(/[[\]]/g, "\\$&").replace(/\s+/g, " ").trim() || t("import.plan.linkFallback");
 }
 
 function markdownLink(label: string, href: string, title?: string): string {
@@ -69,11 +70,11 @@ function replaceTokens(content: string, resolve: (index: number) => string): str
 
 function splitCanvasText(text: string): { title: string; body: string } {
   const trimmed = text.trim();
-  if (!trimmed) return { title: "Nota do canvas", body: "" };
+  if (!trimmed) return { title: t("import.plan.canvasNoteTitle"), body: "" };
   const lines = trimmed.split(/\r?\n/);
   const title = lines[0].replace(/^#{1,6}\s*/, "").trim().slice(0, 90);
   const body = lines.slice(1).join("\n").trim();
-  return { title: title || "Nota do canvas", body };
+  return { title: title || t("import.plan.canvasNoteTitle"), body };
 }
 
 interface RenderedNote {
@@ -117,7 +118,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
     const plan: VaultBoardPlan = {
       id,
       parentId,
-      title: title.trim() || "Sem título",
+      title: title.trim() || t("common.untitled"),
       color,
       nodes: [],
       connectors: [],
@@ -213,7 +214,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
     if (!attachment) return null;
     const attachmentId = options.attachmentIds[attachmentPath];
     if (!attachmentId) {
-      addWarning(`Anexo sem arquivo importado: ${attachment.name}`);
+      addWarning(t("import.warning.attachmentMissing", { name: attachment.name }));
       return null;
     }
     const type = attachment.kind === "image" ? "image" : attachment.kind === "video" ? "video" : "file";
@@ -336,7 +337,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
       }
     }
 
-    addWarning(`Referência não importada: ${link.target}`);
+    addWarning(t("import.warning.referenceNotImported", { target: link.target }));
     return label;
   };
 
@@ -435,8 +436,8 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
       ...canvasPosition(node),
       color: "rose",
       fields: {
-        title: "Arquivo não encontrado",
-        description: node.file ?? node.label ?? "Referência ausente no cofre.",
+        title: t("import.plan.missingFileTitle"),
+        description: node.file ?? node.label ?? t("import.plan.missingReference"),
       },
     });
 
@@ -467,7 +468,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
           type: "board",
           ...position,
           color: canvasColor(node.color),
-          fields: { title: canvasByPath.get(node.resolvedPath)?.name ?? "Quadro", childBoardId },
+          fields: { title: canvasByPath.get(node.resolvedPath)?.name ?? t("domain.node.board"), childBoardId },
           references: [refForBoard(childBoardId)],
         };
       }
@@ -493,7 +494,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
           type: "card",
           ...position,
           color: "sand",
-          fields: { title: attachment.name, description: "Anexo sem arquivo importado." },
+          fields: { title: attachment.name, description: t("import.plan.attachmentMissingDescription") },
         }
       );
     };
@@ -516,7 +517,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
           ...canvasPosition(raw),
           color: canvasColor(raw.color),
           fields: {
-            title: raw.label || raw.url || "Link",
+            title: raw.label || raw.url || t("domain.node.link"),
             url: raw.url ?? "",
             description: raw.label,
           },
@@ -534,7 +535,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
         type: "column",
         ...canvasPosition(raw),
         color: canvasColor(raw.color),
-        fields: { title: raw.label || "Grupo", collapsed: false },
+        fields: { title: raw.label || t("import.plan.groupFallback"), collapsed: false },
       };
       board.nodes.push(plan);
       groupPlans.set(raw.id, plan);
@@ -566,7 +567,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
       const from = planIds.get(edge.fromNode);
       const to = planIds.get(edge.toNode);
       if (!from || !to || from === to) {
-        addWarning(`Conexão ignorada no canvas ${canvas.name}`);
+        addWarning(t("import.warning.connectionIgnored", { name: canvas.name }));
         continue;
       }
       board.connectors.push({
@@ -583,7 +584,7 @@ export function createVaultPlan(model: VaultModel, options: VaultPlanOptions): V
   }
 
   const plan: VaultImportPlan = {
-    workspaceName: options.workspaceName.trim() || `Obsidian · ${model.vaultName}`,
+    workspaceName: options.workspaceName.trim() || t("import.obsidian.workspaceName", { name: model.vaultName }),
     boards: Array.from(boards.values()),
     openBoardId: rootBoardId,
     stats: {

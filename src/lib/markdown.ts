@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { stripHtml } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -100,7 +101,11 @@ export function applyMarkdownAction(
   const before = value.slice(0, selectionStart);
   const after = value.slice(selectionEnd);
 
-  const wrap = (prefix: string, suffix = prefix, placeholder = "texto") => {
+  const wrap = (
+    prefix: string,
+    suffix = prefix,
+    placeholder = t("nodes.mdPlaceholder.text"),
+  ) => {
     // Clicar de novo no mesmo estilo remove os marcadores em volta da seleção.
     if (
       selected &&
@@ -152,13 +157,13 @@ export function applyMarkdownAction(
 
   switch (action) {
     case "bold":
-      return wrap("**", "**", "negrito");
+      return wrap("**", "**", t("nodes.mdPlaceholder.bold"));
     case "italic":
-      return wrap("_", "_", "itálico");
+      return wrap("_", "_", t("nodes.mdPlaceholder.italic"));
     case "strike":
-      return wrap("~~", "~~", "riscado");
+      return wrap("~~", "~~", t("nodes.mdPlaceholder.strike"));
     case "underline":
-      return wrap("<u>", "</u>", "sublinhado");
+      return wrap("<u>", "</u>", t("nodes.mdPlaceholder.underline"));
     case "sup":
       return wrap("<sup>", "</sup>", "2");
     case "sub":
@@ -177,24 +182,24 @@ export function applyMarkdownAction(
           };
         }
       }
-      return wrap(open, "</span>", "texto colorido");
+      return wrap(open, "</span>", t("nodes.mdPlaceholder.color"));
     }
     case "code":
       return selected.includes("\n")
-        ? wrap("```\n", "\n```", "código")
-        : wrap("`", "`", "código");
+        ? wrap("```\n", "\n```", t("nodes.mdPlaceholder.code"))
+        : wrap("`", "`", t("nodes.mdPlaceholder.code"));
     case "heading":
-      return prefixLine("## ", "Título");
+      return prefixLine("## ", t("nodes.mdPlaceholder.heading"));
     case "bullet":
-      return prefixLine("- ", "Item");
+      return prefixLine("- ", t("nodes.mdPlaceholder.item"));
     case "numbered":
-      return prefixLine("1. ", "Item");
+      return prefixLine("1. ", t("nodes.mdPlaceholder.item"));
     case "task":
-      return prefixLine("- [ ] ", "Tarefa");
+      return prefixLine("- [ ] ", t("nodes.mdPlaceholder.task"));
     case "quote":
-      return prefixLine("> ", "Citação");
+      return prefixLine("> ", t("nodes.mdPlaceholder.quote"));
     case "link": {
-      const label = selected || "texto do link";
+      const label = selected || t("nodes.mdPlaceholder.link");
       return {
         value: `${before}[${label}](https://)${after}`,
         selectionStart: before.length + label.length + 3,

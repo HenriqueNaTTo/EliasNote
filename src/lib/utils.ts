@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { getRuntimeLocale, t, type Locale } from "@/lib/i18n";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -71,38 +72,62 @@ export function formatBytes(bytes: number | undefined | null): string {
   return `${value.toFixed(decimals)} ${units[index]}`;
 }
 
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
+const INTL_LOCALES: Record<Locale, string> = {
+  pt: "pt-BR",
+  en: "en-US",
+  es: "es-ES",
+  zh: "zh-CN",
+};
 
-const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const dateFormatters = new Map<Locale, Intl.DateTimeFormat>();
+const dateTimeFormatters = new Map<Locale, Intl.DateTimeFormat>();
+
+function dateFormatter(locale: Locale): Intl.DateTimeFormat {
+  let formatter = dateFormatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+    dateFormatters.set(locale, formatter);
+  }
+  return formatter;
+}
+
+function dateTimeFormatter(locale: Locale): Intl.DateTimeFormat {
+  let formatter = dateTimeFormatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    dateTimeFormatters.set(locale, formatter);
+  }
+  return formatter;
+}
 
 export function formatDate(timestamp: number): string {
-  return dateFormatter.format(new Date(timestamp));
+  return dateFormatter(getRuntimeLocale()).format(new Date(timestamp));
 }
 
 export function formatDateTime(timestamp: number): string {
-  return dateTimeFormatter.format(new Date(timestamp));
+  return dateTimeFormatter(getRuntimeLocale()).format(new Date(timestamp));
 }
 
 export function timeAgo(timestamp: number, now = Date.now()): string {
   const diff = Math.max(0, now - timestamp);
   const seconds = Math.floor(diff / 1000);
-  if (seconds < 45) return "agora";
+  if (seconds < 45) return t("core.timeAgo.now");
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} min atrás`;
+  if (minutes < 60) return t("core.timeAgo.minutes", { minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h atrás`;
+  if (hours < 24) return t("core.timeAgo.hours", { hours });
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days} d atrás`;
+  if (days < 30) return t("core.timeAgo.days", { days });
   return formatDate(timestamp);
 }
 

@@ -18,6 +18,17 @@ export const ptUpdates: UpdatesContent = {
     infra: "Infraestrutura",
   },
   releases: {
+    "0.15.0": {
+      title: "Interface em 4 idiomas: português, inglês, espanhol e chinês",
+      summary:
+        "O EliasNote ganhou tradução completa da interface para português (Brasil), inglês, espanhol e chinês, com troca imediata em Configurações → Geral.",
+      changes: [
+        "Dicionários de mensagens nos 4 idiomas (pt-BR, en, es, zh) com formatação, datas e tempos relativos no idioma ativo",
+        "Seletor de idioma em Configurações → Geral, salvo nos ajustes e aplicado na hora em todos os painéis, diálogos e menus",
+        "Assistente de instalação traduzido nos 4 idiomas, com seletor de idioma no cabeçalho",
+        "Conteúdo padrão (títulos, modelos, paletas e quadro de boas-vindas) criado no idioma ativo, com site e documentação atualizados",
+      ],
+    },
     "0.14.1": {
       title: "Landing redesenhada: hero centralizado e vitrines alternadas",
       summary:

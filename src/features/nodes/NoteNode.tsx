@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FileText, Maximize2, PenTool, Play } from "lucide-react";
 import { toast } from "sonner";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { parseRef, refForNode } from "@/core/domain/refs";
 import type { CanvasNode } from "@/core/domain/types";
 import { importFiles, useAttachmentUrl } from "@/core/media/attachments";
@@ -17,6 +18,7 @@ import type { NodeProps } from "./types";
 const MEDIA_TYPES = new Set(["drawing", "image", "video", "file"]);
 
 export function NoteNode({ node, editing, selected }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const addNode = useAppStore((state) => state.addNode);
   const addReference = useAppStore((state) => state.addReference);
@@ -40,7 +42,7 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
   const createLinkedDrawing = () => {
     const drawingId = addNode("drawing", { x: node.x + node.w + 24, y: node.y }, {
       parentId: node.parentId ?? null,
-      title: "Desenho da nota",
+      title: t("nodes.note.linkDrawingTitle"),
     });
     if (!drawingId) return;
     addReference(node.id, refForNode(drawingId));
@@ -49,7 +51,7 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
 
   const attachFiles = async (files: File[]) => {
     const store = useAppStore.getState();
-    store.beginTransaction("Anexar imagens à nota");
+    store.beginTransaction(t("nodes.note.attachImages"));
     try {
       const mediaIds = await importFiles(
         files,
@@ -60,18 +62,18 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
       store.endTransaction();
       useAppStore.getState().select([node.id]);
       if (mediaIds.length === 0) {
-        toast.error("Nenhum arquivo pôde ser anexado.");
+        toast.error(t("nodes.note.noFilesAttached"));
         return;
       }
       toast.success(
         mediaIds.length === 1
-          ? "Imagem adicionada à nota"
-          : `${mediaIds.length} anexos adicionados à nota`,
-        { description: "A miniatura aparece dentro do cartão; o elemento fica ao lado." },
+          ? t("nodes.note.imageAdded")
+          : t("nodes.note.attachmentsAdded", { count: mediaIds.length }),
+        { description: t("nodes.note.imageAddedDescription") },
       );
     } catch (error) {
       store.cancelTransaction();
-      toast.error("Falha ao anexar imagem", {
+      toast.error(t("nodes.note.attachImageError"), {
         description: error instanceof Error ? error.message : String(error),
       });
     }
@@ -123,8 +125,8 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
                 onPointerDown={stopDrag}
                 onClick={() => openNote(node.id)}
                 className="grid h-6 w-6 place-items-center rounded-none bg-current/10 opacity-70 transition-opacity hover:opacity-100"
-                title="Abrir nota em modal"
-                aria-label="Abrir nota em modal"
+                title={t("nodes.note.openModal")}
+                aria-label={t("nodes.note.openModal")}
               >
                 <Maximize2 className="h-3 w-3" />
               </button>
@@ -136,8 +138,8 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
                 onPointerDown={stopDrag}
                 onClick={createLinkedDrawing}
                 className="grid h-6 w-6 place-items-center rounded-none bg-current/10 opacity-70 transition-opacity hover:opacity-100"
-                title="Criar desenho vinculado a esta nota"
-                aria-label="Criar desenho vinculado"
+                title={t("nodes.note.createLinkedDrawingTitle")}
+                aria-label={t("nodes.note.createLinkedDrawing")}
               >
                 <PenTool className="h-3 w-3" />
               </button>
@@ -148,10 +150,10 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
           <input
             data-no-drag
             value={node.title ?? ""}
-            onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar nota" })}
+            onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("nodes.note.edit") })}
             onPointerDown={stopDrag}
             onContextMenu={(event) => event.stopPropagation()}
-            placeholder="Título da nota"
+            placeholder={t("nodes.note.titlePlaceholder")}
             className="node-input shrink-0 border-b border-current/10 pb-1.5 text-[15px] font-semibold placeholder:opacity-40"
           />
         ) : (
@@ -165,20 +167,20 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
         {editing ? (
           <MarkdownEditor
             value={content}
-            onChange={(value) => updateNode(node.id, { content: value }, { label: "Editar nota" })}
+            onChange={(value) => updateNode(node.id, { content: value }, { label: t("nodes.note.edit") })}
             autoFocus
             compact
-            ariaLabel="Conteúdo da nota"
+            ariaLabel={t("nodes.note.contentAria")}
             fontSize={noteFontSize}
             className="min-h-0 flex-1"
-            placeholder="Escreva em Markdown… use # título, - lista, - [ ] tarefa"
+            placeholder={t("nodes.note.editorPlaceholder")}
           />
         ) : (
           <MarkdownView
             source={content}
             style={{ fontSize: noteFontSize }}
             className="text-[13px] leading-relaxed opacity-95"
-            emptyPlaceholder="Duplo clique para escrever…"
+            emptyPlaceholder={t("nodes.note.emptyPlaceholder")}
           />
         )}
 
@@ -194,7 +196,7 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
       {dropActive ? (
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-none bg-primary/10 ring-2 ring-primary/60">
           <span className="rounded-none bg-popover px-2 py-1 text-[10px] font-semibold shadow">
-            Solte para anexar à nota
+            {t("nodes.note.dropHint")}
           </span>
         </div>
       ) : null}
@@ -203,6 +205,7 @@ export function NoteNode({ node, editing, selected }: NodeProps) {
 }
 
 function NoteMediaItem({ media }: { media: CanvasNode }) {
+  const t = useT();
   const openDrawing = useAppStore((state) => state.openDrawing);
   const openSketch = useAppStore((state) => state.openSketch);
 
@@ -218,27 +221,29 @@ function NoteMediaItem({ media }: { media: CanvasNode }) {
         onPointerDown={stopDrag}
         onClick={open}
         className="group/link relative h-24 overflow-hidden rounded-none border border-current/15 bg-white/70 text-left dark:bg-black/25"
-        title={`Editar ${media.title || "desenho"}`}
+        title={t("nodes.note.editMediaTitle", {
+          title: media.title || t("nodes.note.drawingFallback"),
+        })}
       >
         {native && media.sketch && media.sketch.elements.length > 0 ? (
           <span className="block h-full w-full p-1">
-            <SketchView sketch={media.sketch} alt={media.title || "Desenho"} />
+            <SketchView sketch={media.sketch} alt={media.title || t("domain.node.drawing")} />
           </span>
         ) : media.scene?.thumbnail ? (
           <img
             src={media.scene.thumbnail}
-            alt={media.title || "Desenho"}
+            alt={media.title || t("domain.node.drawing")}
             className="h-full w-full object-contain p-1"
             draggable={false}
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center gap-1 text-[10px] opacity-60">
             <PenTool className="h-3 w-3" />
-            {media.title || "Desenho"}
+            {media.title || t("domain.node.drawing")}
           </span>
         )}
         <span className="absolute inset-x-0 bottom-0 bg-black/55 px-1 py-0.5 text-[9px] font-medium text-white opacity-0 transition-opacity group-hover/link:opacity-100">
-          Editar desenho
+          {t("nodes.note.editDrawingText")}
         </span>
       </button>
     );
@@ -256,19 +261,24 @@ function NoteMediaItem({ media }: { media: CanvasNode }) {
       onPointerDown={stopDrag}
       onClick={() => focusNode(media.id)}
       className="flex h-24 items-center gap-1.5 overflow-hidden rounded-none border border-current/15 bg-white/60 px-2 text-left text-[10px] dark:bg-black/25"
-      title={`Selecionar ${media.name || media.title || "anexo"}`}
+      title={t("nodes.note.selectMedia", {
+        name: media.name || media.title || t("nodes.note.attachmentFallback"),
+      })}
     >
       <Icon className="h-4 w-4 shrink-0 opacity-60" />
-      <span className="min-w-0 flex-1 truncate">{media.name || media.title || "Anexo"}</span>
+      <span className="min-w-0 flex-1 truncate">
+        {media.name || media.title || t("nodes.note.attachmentDefault")}
+      </span>
     </button>
   );
 }
 
 function NoteImage({ media }: { media: CanvasNode }) {
+  const t = useT();
   const attachmentUrl = useAttachmentUrl(media.attachmentId);
   const url = attachmentUrl ?? media.src ?? null;
   const [preview, setPreview] = useState(false);
-  const label = media.caption || media.name || media.title || "Imagem";
+  const label = media.caption || media.name || media.title || t("domain.node.image");
 
   return (
     <>
@@ -281,7 +291,7 @@ function NoteImage({ media }: { media: CanvasNode }) {
           else focusNode(media.id);
         }}
         className="group/link relative h-24 overflow-hidden rounded-none border border-current/15 bg-white/70 dark:bg-black/25"
-        title={`Ampliar ${label}`}
+        title={t("nodes.note.zoomImage", { label })}
       >
         {url ? (
           <img src={url} alt={label} className="h-full w-full object-cover" draggable={false} />

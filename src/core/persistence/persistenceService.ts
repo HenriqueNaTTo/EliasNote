@@ -1,6 +1,7 @@
 import type { AppStore } from "@/core/store";
 import type { AppState } from "@/core/store/types";
 import type { BackupInfo, ID } from "@/core/domain/types";
+import { t } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/utils";
 import {
   buildBackupSnapshot,
@@ -171,7 +172,7 @@ export class PersistenceService {
       for (const id of deleted) await deleteBoardDoc(this.adapter, id);
       state.markSaved();
     } catch (error) {
-      state.setStatus("error", error instanceof Error ? error.message : "Falha ao salvar");
+      state.setStatus("error", error instanceof Error ? error.message : t("core.persistence.saveError"));
       return;
     }
 
@@ -185,7 +186,7 @@ export class PersistenceService {
     const state = this.store.getState();
     const snapshot = await buildBackupSnapshot(state, this.adapter.kind);
     const info = await this.adapter.createBackup(
-      label ?? `Backup ${formatDateTime(Date.now())}`,
+      label ?? t("core.backup.defaultLabel", { date: formatDateTime(Date.now()) }),
       snapshot,
       Math.max(1, state.settings.backupRetention),
     );

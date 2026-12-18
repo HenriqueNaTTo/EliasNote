@@ -26,6 +26,7 @@ import {
   type SketchTool,
 } from "@/core/domain/sketch";
 import { clamp, isEditableTarget, uid } from "@/lib/utils";
+import { useT } from "@/features/i18n/useT";
 import { SketchElementShape } from "./SketchView";
 import {
   collectClipboardImageFiles,
@@ -225,6 +226,7 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
   },
   ref,
 ) {
+  const t = useT();
   const containerRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<ViewState>({ x: 60, y: 40, zoom: 1 });
   const viewRef = useRef(view);
@@ -503,12 +505,14 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
       }
       if (failed > 0) {
         toast.error(
-          failed === 1 ? "Não foi possível inserir a imagem" : `${failed} imagens não foram inseridas`,
+          failed === 1
+            ? t("drawing.toast.imageOneFailed")
+            : t("drawing.toast.imagesFailed", { count: failed }),
           lastError ? { description: lastError } : undefined,
         );
       }
     },
-    [viewportCenterWorld],
+    [t, viewportCenterWorld],
   );
 
   const insertText = useCallback(
@@ -1043,8 +1047,8 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
     const images = imageFilesFromList(rawFiles);
     if (images.length === 0) {
       if (rawFiles.length > 0) {
-        toast.error("Formato de imagem não suportado", {
-          description: "Solte imagens PNG, JPEG, WebP, GIF, BMP ou AVIF.",
+        toast.error(t("drawing.toast.unsupportedImage"), {
+          description: t("drawing.toast.unsupportedImage.description"),
         });
       }
       return;
@@ -1202,22 +1206,22 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
 
       {doc.elements.length === 0 && !draft && !textEdit ? (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-[#94a3b8]">
-          <span className="text-sm font-medium">Comece a desenhar</span>
-          <span className="text-xs">Caneta, formas, texto e imagens — cole com Ctrl+V.</span>
+          <span className="text-sm font-medium">{t("drawing.empty.title")}</span>
+          <span className="text-xs">{t("drawing.empty.hint")}</span>
         </div>
       ) : null}
 
       {tool === "text" && !textEdit ? (
         <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
           <span className="rounded bg-black/60 px-2 py-1 text-[11px] font-medium text-white">
-            Clique no quadro para inserir texto
+            {t("drawing.textHint")}
           </span>
         </div>
       ) : null}
 
       {dragActive ? (
         <div className="pointer-events-none absolute inset-2 flex items-center justify-center rounded-lg border-2 border-dashed border-primary/60 bg-primary/5 text-xs font-medium text-primary">
-          Solte a imagem para inserir no desenho
+          {t("drawing.dropHint")}
         </div>
       ) : null}
 
@@ -1253,8 +1257,8 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
             }
           }}
           rows={Math.max(1, textEdit.value.split("\n").length)}
-          placeholder="Texto…"
-          aria-label="Editar texto do desenho"
+          placeholder={t("drawing.textArea.placeholder")}
+          aria-label={t("drawing.textArea.aria")}
           className="absolute z-10 resize-none border border-primary bg-white/95 px-1 py-0.5 leading-tight shadow outline-none"
           style={{
             left: view.x + textEdit.at.x * view.zoom,
@@ -1269,8 +1273,8 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
       <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded border border-border bg-white/95 p-1 text-[#1f2328] shadow">
         <button
           type="button"
-          aria-label="Diminuir zoom"
-          title="Diminuir zoom"
+          aria-label={t("drawing.zoom.out")}
+          title={t("drawing.zoom.out")}
           onClick={() => zoomAtCenter(1 / 1.2)}
           className="grid h-6 w-6 place-items-center rounded hover:bg-black/5"
         >
@@ -1279,8 +1283,8 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
         <span className="w-10 text-center text-[10.5px] tabular-nums">{Math.round(view.zoom * 100)}%</span>
         <button
           type="button"
-          aria-label="Aumentar zoom"
-          title="Aumentar zoom"
+          aria-label={t("drawing.zoom.in")}
+          title={t("drawing.zoom.in")}
           onClick={() => zoomAtCenter(1.2)}
           className="grid h-6 w-6 place-items-center rounded hover:bg-black/5"
         >
@@ -1289,8 +1293,8 @@ export const SketchEditor = forwardRef<SketchEditorHandle, SketchEditorProps>(fu
         <span className="mx-0.5 h-4 w-px bg-black/10" />
         <button
           type="button"
-          aria-label="Enquadrar desenho"
-          title="Enquadrar desenho"
+          aria-label={t("drawing.zoom.fit")}
+          title={t("drawing.zoom.fit")}
           onClick={fitToContent}
           className="grid h-6 w-6 place-items-center rounded hover:bg-black/5"
         >

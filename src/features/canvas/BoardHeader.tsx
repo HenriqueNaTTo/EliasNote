@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { openDialogs } from "@/features/shell/dialogActions";
+import { useT } from "@/features/i18n/useT";
 
 export function BoardHeader({ board }: { board: Board }) {
+  const t = useT();
   const boards = useAppStore((state) => state.boards);
   const openBoard = useAppStore((state) => state.openBoard);
   const renameBoard = useAppStore((state) => state.renameBoard);
@@ -76,7 +78,7 @@ export function BoardHeader({ board }: { board: Board }) {
           }}
           style={{ fontFamily: '"Source Serif 4", Georgia, serif' }}
           className="min-w-0 flex-1 rounded-none bg-transparent px-1 py-0.5 font-serif text-[19px] font-semibold tracking-tight outline-none transition-colors hover:bg-card/70 focus:bg-card"
-          aria-label="Título do quadro"
+          aria-label={t("canvas.header.titleAria")}
         />
         <div className="flex shrink-0 items-center gap-1">
           <Tooltip>
@@ -86,12 +88,12 @@ export function BoardHeader({ board }: { board: Board }) {
                 size="icon-sm"
                 className="rounded-none bg-card/70 hover:bg-card"
                 onClick={() => openDialogs.templates()}
-                aria-label="Modelos"
+                aria-label={t("canvas.header.templates")}
               >
                 <LayoutTemplate className="h-3.5 w-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Modelos</TooltipContent>
+            <TooltipContent>{t("canvas.header.templates")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -100,24 +102,32 @@ export function BoardHeader({ board }: { board: Board }) {
                 size="icon-sm"
                 className="rounded-none bg-card/70 hover:bg-card"
                 onClick={() => addBoardNode(board.id, { x: 40 + Math.random() * 60, y: 40 + Math.random() * 60 })}
-                aria-label="Novo subquadro"
+                aria-label={t("canvas.header.newSubBoard")}
               >
                 <Plus className="h-3.5 w-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Novo subquadro neste canvas</TooltipContent>
+            <TooltipContent>{t("canvas.header.newSubBoardTooltip")}</TooltipContent>
           </Tooltip>
         </div>
       </div>
 
       <div className={cn("flex items-center gap-2 pl-1 text-[10.5px] text-muted-foreground")}>
-        <span>{stats.nodes} {stats.nodes === 1 ? "elemento" : "elementos"}</span>
-        <span className="opacity-40">·</span>
-        <span>{stats.boards} {stats.boards === 1 ? "subquadro" : "subquadros"}</span>
+        <span>
+          {t(
+            stats.nodes === 1 ? "canvas.header.nodeCount.one" : "canvas.header.nodeCount.other",
+            { count: stats.nodes },
+          )}
+        </span>
         <span className="opacity-40">·</span>
         <span>
-          {stats.tasksDone}/{stats.tasks} tarefas
+          {t(
+            stats.boards === 1 ? "canvas.header.boardCount.one" : "canvas.header.boardCount.other",
+            { count: stats.boards },
+          )}
         </span>
+        <span className="opacity-40">·</span>
+        <span>{t("canvas.header.tasks", { done: stats.tasksDone, total: stats.tasks })}</span>
       </div>
     </div>
   );

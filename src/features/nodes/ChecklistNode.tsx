@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { cn } from "@/lib/utils";
 import { nodeColorClass, stopDrag } from "./nodeUi";
 import type { NodeProps } from "./types";
 
 export function ChecklistNode({ node }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const addChecklistItem = useAppStore((state) => state.addChecklistItem);
   const updateChecklistItem = useAppStore((state) => state.updateChecklistItem);
@@ -33,9 +35,9 @@ export function ChecklistNode({ node }: NodeProps) {
         <input
           data-no-drag
           value={node.title ?? ""}
-          onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar checklist" })}
+          onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("nodes.checklist.edit") })}
           onPointerDown={stopDrag}
-          placeholder="Checklist"
+          placeholder={t("nodes.checklist.placeholder")}
           className="node-input min-w-0 flex-1 text-[13px] font-semibold placeholder:opacity-40"
         />
         <span className="shrink-0 rounded-none bg-current/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums opacity-75">
@@ -60,7 +62,7 @@ export function ChecklistNode({ node }: NodeProps) {
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-current/30 hover:border-current/60",
               )}
-              aria-label={item.done ? "Desmarcar item" : "Concluir item"}
+              aria-label={item.done ? t("nodes.checklist.uncheckItem") : t("nodes.checklist.checkItem")}
             >
               {item.done ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : null}
             </button>
@@ -82,7 +84,7 @@ export function ChecklistNode({ node }: NodeProps) {
               onPointerDown={stopDrag}
               onClick={() => removeChecklistItem(node.id, item.id)}
               className="mt-0.5 shrink-0 rounded p-0.5 opacity-0 transition-opacity hover:bg-black/10 group-hover/item:opacity-60 dark:hover:bg-white/10"
-              aria-label="Remover item"
+              aria-label={t("nodes.checklist.removeItem")}
             >
               <Trash2 className="h-3 w-3" />
             </button>
@@ -105,7 +107,7 @@ export function ChecklistNode({ node }: NodeProps) {
               }
             }}
             onBlur={submitDraft}
-            placeholder="Adicionar item…"
+            placeholder={t("nodes.checklist.addItemPlaceholder")}
             className="node-input flex-1 text-[12.5px] placeholder:opacity-40"
           />
         </div>

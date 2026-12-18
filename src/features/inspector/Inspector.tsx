@@ -35,7 +35,7 @@ import type {
   NodeColor,
   Priority,
 } from "@/core/domain/types";
-import { COLOR_OPTIONS, CONNECTOR_COLORS, DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS, NODE_LABELS, PRIORITY_LABELS, nodeTexts } from "@/core/domain/constants";
+import { COLOR_OPTIONS, CONNECTOR_COLORS, DEFAULT_PANEL_COLOR, DEFAULT_SETTINGS, nodeLabel, nodeTexts, priorityLabel } from "@/core/domain/constants";
 import { parseRef, refForBoard, refForNode } from "@/core/domain/refs";
 import { boardStats } from "@/core/domain/tree";
 import { expandPanelMoveIds } from "@/core/domain/layout";
@@ -74,6 +74,7 @@ import { TextFormatBar } from "@/features/nodes/TextFormatBar";
 import { applyAutoLayout } from "@/features/canvas/autoLayoutActions";
 import { TableControls } from "./TableControls";
 import { openDialogs } from "@/features/shell/dialogActions";
+import { useT } from "@/features/i18n/useT";
 
 /** Largura mínima/máxima do inspector e quanto o canvas precisa manter livre. */
 const INSPECTOR_MIN_WIDTH = 240;
@@ -89,6 +90,7 @@ function clampInspectorWidth(value: number, viewportWidth: number): number {
 }
 
 export function Inspector() {
+  const t = useT();
   const open = useAppStore((state) => state.settings.inspectorOpen);
   const width = useAppStore((state) => state.settings.inspectorWidth);
   const tab = useAppStore((state) => state.inspectorTab);
@@ -120,7 +122,7 @@ export function Inspector() {
     >
       <div
         role="separator"
-        aria-label="Redimensionar inspector"
+        aria-label={t("inspector.resizeAria")}
         aria-orientation="vertical"
         className="group/resize absolute -left-1 top-0 z-20 h-full w-2 cursor-col-resize"
         onPointerDown={(event) => {
@@ -139,20 +141,20 @@ export function Inspector() {
           window.addEventListener("pointerup", onUp);
         }}
         onDoubleClick={() => updateSettings({ inspectorWidth: DEFAULT_SETTINGS.inspectorWidth })}
-        title="Arraste para redimensionar · duplo clique restaura"
+        title={t("inspector.resizeTitle")}
       >
         <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-transparent transition-colors group-hover/resize:bg-primary/40" />
       </div>
 
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
         <span className="min-w-0 flex-1 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          Inspector
+          {t("inspector.title")}
         </span>
         <Button
           variant="ghost"
           size="icon-xs"
           onClick={() => updateSettings({ inspectorOpen: false })}
-          aria-label="Fechar inspector"
+          aria-label={t("inspector.closeAria")}
           className="shrink-0"
         >
           <PanelRightClose className="h-3.5 w-3.5" />
@@ -163,13 +165,13 @@ export function Inspector() {
         <Tabs value={tab} onValueChange={(value) => setTab(value as typeof tab)}>
           <TabsList className="grid h-7 w-full grid-cols-3 gap-0.5 rounded-none bg-muted/60 p-0.5">
             <TabsTrigger value="props" className="min-w-0 truncate px-1 text-[10px]">
-              Propriedades
+              {t("inspector.tabs.props")}
             </TabsTrigger>
             <TabsTrigger value="references" className="min-w-0 truncate px-1 text-[10px]">
-              Refs
+              {t("inspector.tabs.refs")}
             </TabsTrigger>
             <TabsTrigger value="comments" className="min-w-0 truncate px-1 text-[10px]">
-              Comentários
+              {t("inspector.tabs.comments")}
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -207,6 +209,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 function BoardPanel() {
+  const t = useT();
   const board = useActiveBoard();
   const updateBoard = useAppStore((state) => state.updateBoard);
   const saveBoardAsTemplate = useAppStore((state) => state.saveBoardAsTemplate);
@@ -220,7 +223,7 @@ function BoardPanel() {
     setDescription(board?.description ?? "");
   }, [board?.id, board?.description]);
 
-  if (!board) return <p className="text-xs text-muted-foreground">Nenhum quadro selecionado.</p>;
+  if (!board) return <p className="text-xs text-muted-foreground">{t("inspector.board.noneSelected")}</p>;
 
   return (
     <div>
@@ -230,46 +233,46 @@ function BoardPanel() {
         </span>
         <div className="min-w-0">
           <p className="truncate text-[13px] font-semibold">{board.title}</p>
-          <p className="text-[10.5px] text-muted-foreground">Quadro atual</p>
+          <p className="text-[10.5px] text-muted-foreground">{t("inspector.board.current")}</p>
         </div>
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-1.5">
-        <Stat label="Elementos" value={stats.nodes} />
-        <Stat label="Tarefas" value={`${stats.tasksDone}/${stats.tasks}`} />
-        <Stat label="Subquadros" value={stats.boards} />
+        <Stat label={t("inspector.board.statElements")} value={stats.nodes} />
+        <Stat label={t("inspector.board.statTasks")} value={`${stats.tasksDone}/${stats.tasks}`} />
+        <Stat label={t("inspector.board.statBoards")} value={stats.boards} />
       </div>
 
-      <SectionTitle>Descrição</SectionTitle>
+      <SectionTitle>{t("common.description")}</SectionTitle>
       <textarea
         value={description}
         onChange={(event) => setDescription(event.target.value)}
         onBlur={() => {
           if (description !== (board.description ?? "")) updateBoard(board.id, { description });
         }}
-        placeholder="Contexto e objetivo deste quadro…"
+        placeholder={t("inspector.board.descriptionPlaceholder")}
         className="min-h-[74px] w-full resize-none rounded-lg border border-input bg-background px-2.5 py-2 text-xs leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
       />
 
-      <SectionTitle>Cor do quadro</SectionTitle>
+      <SectionTitle>{t("inspector.board.colorTitle")}</SectionTitle>
       <ColorRow value={board.color} onChange={(color) => updateBoard(board.id, { color })} />
 
-      <SectionTitle>Ações</SectionTitle>
+      <SectionTitle>{t("inspector.section.actions")}</SectionTitle>
       <div className="flex flex-col gap-1.5">
         <Button variant="outline" size="sm" className="justify-start" onClick={() => openDialogs.export()}>
-          <ExternalLink className="h-3.5 w-3.5" /> Exportar quadro
+          <ExternalLink className="h-3.5 w-3.5" /> {t("inspector.board.export")}
         </Button>
         <Button variant="outline" size="sm" className="justify-start" onClick={() => openDialogs.import()}>
-          <Plus className="h-3.5 w-3.5" /> Importar conteúdo
+          <Plus className="h-3.5 w-3.5" /> {t("inspector.board.import")}
         </Button>
       </div>
 
-      <SectionTitle>Salvar como modelo</SectionTitle>
+      <SectionTitle>{t("inspector.board.saveAsTemplate")}</SectionTitle>
       <div className="flex gap-1.5">
         <Input
           value={templateName}
           onChange={(event) => setTemplateName(event.target.value)}
-          placeholder="Nome do modelo"
+          placeholder={t("inspector.board.templateNamePlaceholder")}
           className="h-8 text-xs"
         />
         <Button
@@ -281,7 +284,7 @@ function BoardPanel() {
             setTemplateName("");
           }}
         >
-          Salvar
+          {t("common.save")}
         </Button>
       </div>
 
@@ -291,16 +294,17 @@ function BoardPanel() {
         size="sm"
         className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => {
-          if (!confirmDelete || window.confirm("Excluir este quadro e todos os subquadros?")) deleteBoard(board.id);
+          if (!confirmDelete || window.confirm(t("inspector.board.confirmDelete"))) deleteBoard(board.id);
         }}
       >
-        <Trash2 className="h-3.5 w-3.5" /> Excluir quadro
+        <Trash2 className="h-3.5 w-3.5" /> {t("inspector.board.delete")}
       </Button>
     </div>
   );
 }
 
 function NodePanel({ node }: { node: CanvasNode }) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const moveNodes = useAppStore((state) => state.moveNodes);
   const removeNodes = useAppStore((state) => state.removeNodes);
@@ -321,12 +325,12 @@ function NodePanel({ node }: { node: CanvasNode }) {
       mime: meta.mime,
       size: meta.size,
       src: undefined,
-    }, { label: "Substituir anexo" });
+    }, { label: t("inspector.action.replaceAttachment") });
     useAppStore.getState().bumpAttachments();
   };
 
   const exportDrawing = async (format: "png" | "svg" | "pdf") => {
-    const name = suggestedFilename(node.title || "desenho", format);
+    const name = suggestedFilename(node.title || t("inspector.drawing.title"), format);
     const native = node.drawingEngine === "native" || (Boolean(node.sketch) && !node.scene);
     if (native) {
       if (!node.sketch) return;
@@ -358,46 +362,46 @@ function NodePanel({ node }: { node: CanvasNode }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold">{nodeDisplayTitle(node)}</p>
           <p className="text-[10.5px] text-muted-foreground">
-            {NODE_LABELS[node.type]} · {node.w}×{node.h}
+            {nodeLabel(node.type)} · {node.w}×{node.h}
           </p>
         </div>
-        {node.locked ? <Badge variant="outline">Bloqueado</Badge> : null}
+        {node.locked ? <Badge variant="outline">{t("inspector.node.lockedBadge")}</Badge> : null}
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-1">
-        <IconAction label="Duplicar" disabled={node.locked} onClick={() => duplicateSelection([node.id])}>
+        <IconAction label={t("common.duplicate")} disabled={node.locked} onClick={() => duplicateSelection([node.id])}>
           <Copy />
         </IconAction>
         {node.type !== "panel" ? (
           <>
-            <IconAction label="Trazer para frente" onClick={() => bringToFront([node.id])}>
+            <IconAction label={t("inspector.action.bringToFront")} onClick={() => bringToFront([node.id])}>
               <ArrowUpToLine />
             </IconAction>
-            <IconAction label="Enviar para trás" onClick={() => sendToBack([node.id])}>
+            <IconAction label={t("inspector.action.sendToBack")} onClick={() => sendToBack([node.id])}>
               <ArrowDownToLine />
             </IconAction>
           </>
         ) : null}
         <IconAction
-          label={node.locked ? "Desbloquear" : "Bloquear"}
-          onClick={() => updateNode(node.id, { locked: !node.locked }, { label: "Bloquear" })}
+          label={node.locked ? t("inspector.node.unlock") : t("inspector.node.lock")}
+          onClick={() => updateNode(node.id, { locked: !node.locked }, { label: t("inspector.node.lock") })}
         >
           {node.locked ? <Unlock /> : <Lock />}
         </IconAction>
         <IconAction
-          label={node.hidden ? "Mostrar" : "Ocultar"}
-          onClick={() => updateNode(node.id, { hidden: !node.hidden }, { label: "Ocultar" })}
+          label={node.hidden ? t("inspector.node.show") : t("inspector.node.hide")}
+          onClick={() => updateNode(node.id, { hidden: !node.hidden }, { label: t("inspector.node.hide") })}
         >
           {node.hidden ? <Eye /> : <EyeOff />}
         </IconAction>
-        <IconAction label="Excluir" destructive onClick={() => removeNodes([node.id])}>
+        <IconAction label={t("common.delete")} destructive onClick={() => removeNodes([node.id])}>
           <Trash2 />
         </IconAction>
       </div>
 
       {node.type === "note" ? (
         <Button variant="subtle" size="sm" className="mt-2 w-full justify-start" onClick={() => openNote(node.id)}>
-          <Maximize2 className="h-3.5 w-3.5" /> Abrir nota em modal
+          <Maximize2 className="h-3.5 w-3.5" /> {t("inspector.node.openNoteModal")}
         </Button>
       ) : null}
 
@@ -410,11 +414,11 @@ function NodePanel({ node }: { node: CanvasNode }) {
         <>
           {node.type !== "column" ? (
             <>
-              <SectionTitle>Título</SectionTitle>
+              <SectionTitle>{t("common.title")}</SectionTitle>
               <Input
                 value={node.title ?? ""}
-                onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar título" })}
-                placeholder="Título"
+                onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("inspector.action.editTitle") })}
+                placeholder={t("common.title")}
                 className="h-8 text-xs"
               />
             </>
@@ -425,16 +429,16 @@ function NodePanel({ node }: { node: CanvasNode }) {
       {node.type === "drawing" ? (
         node.sketch ? (
           <>
-            <SectionTitle>Fundo do desenho</SectionTitle>
+            <SectionTitle>{t("inspector.drawing.backgroundTitle")}</SectionTitle>
             <DrawingBackground node={node} sketch={node.sketch} />
           </>
         ) : null
       ) : node.type === "panel" ? null : (
         <>
-          <SectionTitle>Cor</SectionTitle>
+          <SectionTitle>{t("inspector.section.color")}</SectionTitle>
           <ColorRow
             value={node.color}
-            onChange={(color) => updateNode(node.id, { color }, { label: "Alterar cor" })}
+            onChange={(color) => updateNode(node.id, { color }, { label: t("inspector.action.changeColor") })}
           />
         </>
       )}
@@ -443,14 +447,14 @@ function NodePanel({ node }: { node: CanvasNode }) {
 
       {node.type === "image" || node.type === "video" || node.type === "file" ? (
         <>
-          <SectionTitle>Anexo</SectionTitle>
+          <SectionTitle>{t("inspector.attachment.title")}</SectionTitle>
           <div className="rounded-lg border border-border bg-card p-2.5 text-[11px]">
-            <p className="truncate font-medium">{node.name ?? "Sem arquivo"}</p>
+            <p className="truncate font-medium">{node.name ?? t("inspector.attachment.noFile")}</p>
             <p className="text-muted-foreground">
               {node.mime ?? "—"} · {formatBytes(node.size)}
             </p>
             <Button variant="subtle" size="xs" className="mt-2" onClick={() => fileRef.current?.click()}>
-              Substituir arquivo
+              {t("inspector.attachment.replaceFile")}
             </Button>
             <input
               ref={fileRef}
@@ -465,7 +469,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
 
       {node.type === "drawing" ? (
         <>
-          <SectionTitle>Desenho</SectionTitle>
+          <SectionTitle>{t("inspector.drawing.title")}</SectionTitle>
           <div className="flex flex-col gap-1.5">
             <Button
               variant="subtle"
@@ -473,7 +477,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
               className="justify-start"
               onClick={() => (node.sketch ? openSketch(node.id) : openDrawing(node.id))}
             >
-              <PenTool className="h-3.5 w-3.5" /> {node.sketch ? "Editar no editor nativo" : "Editar no Excalidraw"}
+              <PenTool className="h-3.5 w-3.5" /> {node.sketch ? t("inspector.drawing.editNative") : t("inspector.drawing.editExcalidraw")}
             </Button>
             <Button
               variant="outline"
@@ -481,7 +485,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
               className="justify-start"
               onClick={() => (node.sketch ? openDrawing(node.id) : openSketch(node.id))}
             >
-              <PenTool className="h-3.5 w-3.5" /> {node.sketch ? "Abrir no Excalidraw" : "Abrir no editor nativo"}
+              <PenTool className="h-3.5 w-3.5" /> {node.sketch ? t("inspector.drawing.openExcalidraw") : t("inspector.drawing.openNative")}
             </Button>
             <div className="grid grid-cols-3 gap-1">
               <Button variant="outline" size="xs" onClick={() => void exportDrawing("png")}>
@@ -495,14 +499,16 @@ function NodePanel({ node }: { node: CanvasNode }) {
               </Button>
             </div>
             <p className="text-[10px] text-muted-foreground">
-              {node.sketch?.elements.length ?? node.scene?.elements.length ?? 0} elementos · atualizado{" "}
-              {timeAgo(node.sketch?.updatedAt ?? node.scene?.updatedAt ?? node.updatedAt)}
+              {t("inspector.drawing.meta", {
+                count: node.sketch?.elements.length ?? node.scene?.elements.length ?? 0,
+                time: timeAgo(node.sketch?.updatedAt ?? node.scene?.updatedAt ?? node.updatedAt),
+              })}
             </p>
           </div>
         </>
       ) : null}
 
-      <SectionTitle>Posição e tamanho</SectionTitle>
+      <SectionTitle>{t("inspector.position.title")}</SectionTitle>
       <div className="grid grid-cols-2 gap-2">
         <NumberField
           label="X"
@@ -510,7 +516,7 @@ function NodePanel({ node }: { node: CanvasNode }) {
           onCommit={(value) =>
             node.type === "panel"
               ? movePanelBy(value - node.x, 0)
-              : updateNode(node.id, { x: value }, { label: "Posicionar" })
+              : updateNode(node.id, { x: value }, { label: t("inspector.action.position") })
           }
         />
         <NumberField
@@ -519,14 +525,14 @@ function NodePanel({ node }: { node: CanvasNode }) {
           onCommit={(value) =>
             node.type === "panel"
               ? movePanelBy(0, value - node.y)
-              : updateNode(node.id, { y: value }, { label: "Posicionar" })
+              : updateNode(node.id, { y: value }, { label: t("inspector.action.position") })
           }
         />
-        <NumberField label="Largura" value={node.w} min={80} onCommit={(value) => updateNode(node.id, { w: value }, { label: "Redimensionar" })} />
-        <NumberField label="Altura" value={node.h} min={40} onCommit={(value) => updateNode(node.id, { h: value }, { label: "Redimensionar" })} />
+        <NumberField label={t("inspector.position.width")} value={node.w} min={80} onCommit={(value) => updateNode(node.id, { w: value }, { label: t("inspector.action.resize") })} />
+        <NumberField label={t("inspector.position.height")} value={node.h} min={40} onCommit={(value) => updateNode(node.id, { h: value }, { label: t("inspector.action.resize") })} />
       </div>
 
-      <SectionTitle>Etiquetas</SectionTitle>
+      <SectionTitle>{t("inspector.section.tags")}</SectionTitle>
       <TagEditor node={node} />
 
       {node.type === "comment" ? <CommentControls node={node} /> : null}
@@ -535,10 +541,11 @@ function NodePanel({ node }: { node: CanvasNode }) {
 }
 
 function DrawingBackground({ node, sketch }: { node: CanvasNode; sketch: SketchDocument }) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   return (
     <label className="flex items-center justify-between gap-2 text-[11px]">
-      <span className="text-muted-foreground">Cor do fundo</span>
+      <span className="text-muted-foreground">{t("inspector.drawing.backgroundColor")}</span>
       <input
         type="color"
         value={sketch.background ?? "#ffffff"}
@@ -546,10 +553,10 @@ function DrawingBackground({ node, sketch }: { node: CanvasNode; sketch: SketchD
           updateNode(
             node.id,
             { sketch: { ...sketch, background: event.target.value, updatedAt: Date.now() } },
-            { label: "Cor do fundo do desenho" },
+            { label: t("inspector.drawing.backgroundColorAria") },
           )
         }
-        aria-label="Cor do fundo do desenho"
+        aria-label={t("inspector.drawing.backgroundColorAria")}
         className="h-6 w-10 cursor-pointer rounded border border-border bg-transparent p-0"
       />
     </label>
@@ -563,15 +570,16 @@ function NodeSpecificPanel({
   node: CanvasNode;
   onOpenBoard: (id: ID) => void;
 }) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const toggleTask = useAppStore((state) => state.toggleTask);
 
   const copyCode = async () => {
     try {
       await navigator.clipboard.writeText(node.content ?? "");
-      toast.success("Código copiado");
+      toast.success(t("inspector.code.copied"));
     } catch {
-      toast.error("Não foi possível copiar o código");
+      toast.error(t("inspector.code.copyFailed"));
     }
   };
 
@@ -579,40 +587,41 @@ function NodeSpecificPanel({
     case "code":
       return (
         <>
-          <SectionTitle>Linguagem</SectionTitle>
+          <SectionTitle>{t("inspector.code.languageTitle")}</SectionTitle>
           <select
             value={node.language ?? AUTO_LANGUAGE}
             onChange={(event) =>
-              updateNode(node.id, { language: event.target.value }, { label: "Linguagem do código" })
+              updateNode(node.id, { language: event.target.value }, { label: t("inspector.code.language") })
             }
             className="h-8 w-full rounded-lg border border-input bg-background px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-            aria-label="Linguagem do código"
+            aria-label={t("inspector.code.language")}
           >
-            <option value={AUTO_LANGUAGE}>Automático (pela extensão do título)</option>
+            <option value={AUTO_LANGUAGE}>{t("inspector.code.autoOption")}</option>
             {CODE_LANGUAGES.map((language) => (
               <option key={language.id} value={language.id}>
-                {language.label}
+                {languageLabel(language.id)}
               </option>
             ))}
           </select>
 
-          <SectionTitle>Código</SectionTitle>
+          <SectionTitle>{t("inspector.code.title")}</SectionTitle>
           <Textarea
             value={node.content ?? ""}
             onChange={(event) =>
-              updateNode(node.id, { content: event.target.value }, { label: "Editar código" })
+              updateNode(node.id, { content: event.target.value }, { label: t("inspector.action.editCode") })
             }
-            placeholder="Cole ou escreva o código…"
+            placeholder={t("inspector.code.placeholder")}
             spellCheck={false}
             className="min-h-[160px] font-mono text-[11px] leading-relaxed"
           />
           <div className="mt-1 flex items-center justify-between gap-2">
             <p className="text-[10px] leading-snug text-muted-foreground">
-              Realce atual: {languageLabel(resolveLanguage(node))}. Renomeie o título (ex.:{" "}
-              <code>player.gd</code>) para inferir a linguagem.
+              {t("inspector.code.highlightBefore", { language: languageLabel(resolveLanguage(node)) })}
+              <code>player.gd</code>
+              {t("inspector.code.highlightAfter")}
             </p>
             <Button variant="outline" size="xs" className="shrink-0" onClick={() => void copyCode()}>
-              <Copy className="h-3 w-3" /> Copiar
+              <Copy className="h-3 w-3" /> {t("common.copy")}
             </Button>
           </div>
         </>
@@ -620,41 +629,40 @@ function NodeSpecificPanel({
     case "text":
       return (
         <>
-          <SectionTitle>Texto</SectionTitle>
+          <SectionTitle>{t("inspector.text.title")}</SectionTitle>
           <Textarea
             value={node.content ?? ""}
             onChange={(event) =>
-              updateNode(node.id, { content: event.target.value }, { label: "Editar texto" })
+              updateNode(node.id, { content: event.target.value }, { label: t("inspector.action.editText") })
             }
-            placeholder="Escreva algo…"
+            placeholder={t("inspector.text.placeholder")}
             style={{ fontSize: `${node.fontSize ?? 14}px` }}
             className="min-h-[96px] text-xs leading-relaxed"
           />
-          <SectionTitle>Formatação</SectionTitle>
+          <SectionTitle>{t("inspector.text.formatting")}</SectionTitle>
           <TextFormatBar node={node} variant="panel" />
           <p className="mt-1 text-[10px] text-muted-foreground">
-            Texto livre sobre o canvas, sem moldura de cartão. Duplo clique no elemento para editar;
-            dentro da escrita valem Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Shift+X e Ctrl+= / Ctrl+-.
+            {t("inspector.text.hint")}
           </p>
         </>
       );
     case "task":
       return (
         <>
-          <SectionTitle>Tarefa</SectionTitle>
+          <SectionTitle>{t("inspector.task.title")}</SectionTitle>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs">Concluída</span>
+              <span className="text-xs">{t("inspector.task.done")}</span>
               <Switch checked={Boolean(node.done)} onCheckedChange={() => toggleTask(node.id)} />
             </div>
             <div>
-              <Label className="text-[10px]">Prioridade</Label>
+              <Label className="text-[10px]">{t("inspector.task.priority")}</Label>
               <div className="mt-1 grid grid-cols-3 gap-1">
                 {(["low", "medium", "high"] as Priority[]).map((priority) => (
                   <button
                     key={priority}
                     type="button"
-                    onClick={() => updateNode(node.id, { priority }, { label: "Prioridade" })}
+                    onClick={() => updateNode(node.id, { priority }, { label: t("inspector.task.priority") })}
                     className={cn(
                       "rounded-md border px-1.5 py-1 text-[10.5px] font-medium transition-colors",
                       (node.priority ?? "medium") === priority
@@ -662,20 +670,20 @@ function NodeSpecificPanel({
                         : "border-border text-muted-foreground hover:bg-accent",
                     )}
                   >
-                    {PRIORITY_LABELS[priority]}
+                    {priorityLabel(priority)}
                   </button>
                 ))}
               </div>
             </div>
             <div>
               <Label className="text-[10px]" htmlFor="due-date">
-                Prazo
+                {t("inspector.task.due")}
               </Label>
               <Input
                 id="due-date"
                 type="date"
                 value={node.due ?? ""}
-                onChange={(event) => updateNode(node.id, { due: event.target.value || undefined }, { label: "Prazo" })}
+                onChange={(event) => updateNode(node.id, { due: event.target.value || undefined }, { label: t("inspector.task.due") })}
                 className="mt-1 h-8 text-xs"
               />
             </div>
@@ -690,17 +698,20 @@ function NodeSpecificPanel({
     case "checklist":
       return (
         <>
-          <SectionTitle>Checklist</SectionTitle>
+          <SectionTitle>{t("inspector.checklist.title")}</SectionTitle>
           <div className="rounded-lg border border-border bg-card p-2.5">
             <div className="flex items-center justify-between text-[11px]">
               <span>
-                {(node.items ?? []).filter((item) => item.done).length} de {(node.items ?? []).length} concluídos
+                {t("inspector.checklist.count", {
+                  done: (node.items ?? []).filter((item) => item.done).length,
+                  total: (node.items ?? []).length,
+                })}
               </span>
               <Button
                 variant="ghost"
                 size="icon-xs"
-                onClick={() => useAppStore.getState().addChecklistItem(node.id, "Novo item")}
-                aria-label="Adicionar item"
+                onClick={() => useAppStore.getState().addChecklistItem(node.id, t("inspector.checklist.newItem"))}
+                aria-label={t("inspector.checklist.addItem")}
               >
                 <Plus className="h-3.5 w-3.5" />
               </Button>
@@ -719,18 +730,18 @@ function NodeSpecificPanel({
     case "link":
       return (
         <>
-          <SectionTitle>Link</SectionTitle>
+          <SectionTitle>{t("inspector.link.title")}</SectionTitle>
           <div className="space-y-1.5">
             <Input
               value={node.url ?? ""}
-              onChange={(event) => updateNode(node.id, { url: event.target.value }, { label: "Editar link" })}
+              onChange={(event) => updateNode(node.id, { url: event.target.value }, { label: t("inspector.action.editLink") })}
               placeholder="https://…"
               className="h-8 text-xs"
             />
             <Input
               value={node.description ?? ""}
-              onChange={(event) => updateNode(node.id, { description: event.target.value }, { label: "Editar link" })}
-              placeholder="Descrição"
+              onChange={(event) => updateNode(node.id, { description: event.target.value }, { label: t("inspector.action.editLink") })}
+              placeholder={t("common.description")}
               className="h-8 text-xs"
             />
             <Button
@@ -739,7 +750,7 @@ function NodeSpecificPanel({
               className="w-full"
               onClick={() => void openExternal(node.url ?? "")}
             >
-              <ExternalLink className="h-3 w-3" /> Abrir no navegador
+              <ExternalLink className="h-3 w-3" /> {t("inspector.link.openBrowser")}
             </Button>
           </div>
         </>
@@ -748,12 +759,12 @@ function NodeSpecificPanel({
     case "video":
       return (
         <>
-          <SectionTitle>Mídia</SectionTitle>
+          <SectionTitle>{t("inspector.media.title")}</SectionTitle>
           <div className="space-y-1.5">
             <Input
               value={node.caption ?? ""}
-              onChange={(event) => updateNode(node.id, { caption: event.target.value }, { label: "Legenda" })}
-              placeholder="Legenda"
+              onChange={(event) => updateNode(node.id, { caption: event.target.value }, { label: t("inspector.media.caption") })}
+              placeholder={t("inspector.media.caption")}
               className="h-8 text-xs"
             />
             <div className="grid grid-cols-2 gap-1">
@@ -761,7 +772,7 @@ function NodeSpecificPanel({
                 <button
                   key={fit}
                   type="button"
-                  onClick={() => updateNode(node.id, { fit }, { label: "Ajuste da mídia" })}
+                  onClick={() => updateNode(node.id, { fit }, { label: t("inspector.action.mediaFit") })}
                   className={cn(
                     "rounded-md border px-1.5 py-1 text-[10.5px] capitalize transition-colors",
                     (node.fit ?? "cover") === fit
@@ -769,7 +780,7 @@ function NodeSpecificPanel({
                       : "border-border text-muted-foreground hover:bg-accent",
                   )}
                 >
-                  {fit === "cover" ? "Preencher" : "Conter"}
+                  {fit === "cover" ? t("inspector.media.fitCover") : t("inspector.media.fitContain")}
                 </button>
               ))}
             </div>
@@ -779,7 +790,7 @@ function NodeSpecificPanel({
     case "board":
       return (
         <>
-          <SectionTitle>Quadro aninhado</SectionTitle>
+          <SectionTitle>{t("inspector.boardChild.title")}</SectionTitle>
           <Button
             variant="subtle"
             size="sm"
@@ -787,7 +798,7 @@ function NodeSpecificPanel({
             disabled={!node.childBoardId}
             onClick={() => node.childBoardId && onOpenBoard(node.childBoardId)}
           >
-            <ExternalLink className="h-3.5 w-3.5" /> Abrir quadro
+            <ExternalLink className="h-3.5 w-3.5" /> {t("inspector.boardChild.open")}
           </Button>
         </>
       );
@@ -796,12 +807,12 @@ function NodeSpecificPanel({
     case "column":
       return (
         <>
-          <SectionTitle>Coluna</SectionTitle>
+          <SectionTitle>{t("inspector.column.title")}</SectionTitle>
           <div className="flex items-center justify-between">
-            <span className="text-xs">Recolhida</span>
+            <span className="text-xs">{t("inspector.column.collapsed")}</span>
             <Switch
               checked={Boolean(node.collapsed)}
-              onCheckedChange={(collapsed) => updateNode(node.id, { collapsed }, { label: "Recolher coluna" })}
+              onCheckedChange={(collapsed) => updateNode(node.id, { collapsed }, { label: t("inspector.action.collapseColumn") })}
             />
           </div>
         </>
@@ -813,21 +824,21 @@ function NodeSpecificPanel({
     case "panel":
       return (
         <>
-          <SectionTitle>Painel</SectionTitle>
+          <SectionTitle>{t("inspector.panel.title")}</SectionTitle>
           <label className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-muted-foreground">Cor do fundo</span>
+            <span className="text-muted-foreground">{t("inspector.panel.backgroundColor")}</span>
             <input
               type="color"
               value={sanitizeHexColor(node.backgroundColor) ?? DEFAULT_PANEL_COLOR}
               onChange={(event) =>
-                updateNode(node.id, { backgroundColor: event.target.value }, { label: "Cor do painel" })
+                updateNode(node.id, { backgroundColor: event.target.value }, { label: t("inspector.action.panelColor") })
               }
-              aria-label="Cor do fundo do painel"
+              aria-label={t("inspector.panel.backgroundColorAria")}
               className="h-6 w-10 cursor-pointer rounded border border-border bg-transparent p-0"
             />
           </label>
           <p className="mt-2 text-[10px] leading-snug text-muted-foreground">
-            O painel fica sempre atrás dos elementos. Ao movê-lo, os elementos sobre ele acompanham.
+            {t("inspector.panel.hint")}
           </p>
         </>
       );
@@ -837,15 +848,16 @@ function NodeSpecificPanel({
 }
 
 function CommentControls({ node }: { node: CanvasNode }) {
+  const t = useT();
   const toggleResolved = useAppStore((state) => state.toggleCommentResolved);
   const addReply = useAppStore((state) => state.addCommentReply);
   const [reply, setReply] = useState("");
 
   return (
     <>
-      <SectionTitle>Comentário</SectionTitle>
+      <SectionTitle>{t("inspector.comment.title")}</SectionTitle>
       <div className="flex items-center justify-between">
-        <span className="text-xs">Resolvido</span>
+        <span className="text-xs">{t("inspector.comment.resolved")}</span>
         <Switch checked={Boolean(node.resolved)} onCheckedChange={() => toggleResolved(node.id)} />
       </div>
       <div className="mt-2 space-y-1.5">
@@ -859,7 +871,7 @@ function CommentControls({ node }: { node: CanvasNode }) {
           <Input
             value={reply}
             onChange={(event) => setReply(event.target.value)}
-            placeholder="Responder…"
+            placeholder={t("inspector.comment.replyPlaceholder")}
             className="h-8 text-xs"
             onKeyDown={(event) => {
               if (event.key !== "Enter") return;
@@ -876,7 +888,7 @@ function CommentControls({ node }: { node: CanvasNode }) {
               setReply("");
             }}
           >
-            Enviar
+            {t("inspector.comment.send")}
           </Button>
         </div>
       </div>
@@ -885,20 +897,21 @@ function CommentControls({ node }: { node: CanvasNode }) {
 }
 
 function ColorRow({ value, onChange }: { value: NodeColor; onChange: (color: NodeColor) => void }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap gap-1.5">
       {COLOR_OPTIONS.map((option) => (
         <button
           key={option.value}
           type="button"
-          title={option.label}
+          title={t(option.labelKey)}
           onClick={() => onChange(option.value)}
           className={cn(
             "grid h-6 w-6 place-items-center rounded-full border transition-transform hover:scale-105",
             value === option.value ? "border-primary ring-2 ring-primary/40" : "border-border",
           )}
           style={{ backgroundColor: option.hex }}
-          aria-label={option.label}
+          aria-label={t(option.labelKey)}
         >
           {value === option.value ? <span className="h-1.5 w-1.5 rounded-full bg-foreground/70" /> : null}
         </button>
@@ -988,6 +1001,7 @@ function IconAction({
 }
 
 function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
+  const t = useT();
   const updateNodes = useAppStore((state) => state.updateNodes);
   const removeNodes = useAppStore((state) => state.removeNodes);
   const bringToFront = useAppStore((state) => state.bringToFront);
@@ -1039,7 +1053,7 @@ function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
       });
     }
 
-    state.commit("Alinhar elementos", (draft) => {
+    state.commit(t("inspector.action.alignElements"), (draft) => {
       for (const [id, patch] of Object.entries(patches)) {
         const target = draft.boards[board.id]?.nodes[id];
         if (target) {
@@ -1056,43 +1070,45 @@ function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
           <Copy className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-[13px] font-semibold">{nodes.length} elementos</p>
-          <p className="text-[10.5px] text-muted-foreground">Seleção múltipla</p>
+          <p className="text-[13px] font-semibold">
+            {t("inspector.multi.elementCount", { count: nodes.length })}
+          </p>
+          <p className="text-[10.5px] text-muted-foreground">{t("inspector.multi.subtitle")}</p>
         </div>
       </div>
 
-      <SectionTitle>Cor</SectionTitle>
-      <ColorRow value={nodes[0]?.color ?? "none"} onChange={(color) => updateNodes(ids, { color }, { label: "Alterar cor" })} />
+      <SectionTitle>{t("inspector.section.color")}</SectionTitle>
+      <ColorRow value={nodes[0]?.color ?? "none"} onChange={(color) => updateNodes(ids, { color }, { label: t("inspector.action.changeColor") })} />
 
-      <SectionTitle>Alinhar</SectionTitle>
+      <SectionTitle>{t("inspector.multi.alignTitle")}</SectionTitle>
       <div className="grid grid-cols-4 gap-1">
-        <IconAction label="Alinhar à esquerda" onClick={() => applyAlign("left")}>
+        <IconAction label={t("inspector.multi.alignLeft")} onClick={() => applyAlign("left")}>
           <AlignLeft />
         </IconAction>
-        <IconAction label="Centralizar horizontalmente" onClick={() => applyAlign("center")}>
+        <IconAction label={t("inspector.multi.alignCenterH")} onClick={() => applyAlign("center")}>
           <AlignCenter />
         </IconAction>
-        <IconAction label="Alinhar à direita" onClick={() => applyAlign("right")}>
+        <IconAction label={t("inspector.multi.alignRight")} onClick={() => applyAlign("right")}>
           <AlignRight />
         </IconAction>
-        <IconAction label="Distribuir horizontalmente" onClick={() => applyAlign("distribute-x")}>
+        <IconAction label={t("inspector.multi.distributeH")} onClick={() => applyAlign("distribute-x")}>
           <AlignHorizontalDistributeCenter />
         </IconAction>
-        <IconAction label="Alinhar ao topo" onClick={() => applyAlign("top")}>
+        <IconAction label={t("inspector.multi.alignTop")} onClick={() => applyAlign("top")}>
           <AlignLeft className="rotate-90" />
         </IconAction>
-        <IconAction label="Centralizar verticalmente" onClick={() => applyAlign("middle")}>
+        <IconAction label={t("inspector.multi.alignCenterV")} onClick={() => applyAlign("middle")}>
           <AlignCenter className="rotate-90" />
         </IconAction>
-        <IconAction label="Alinhar à base" onClick={() => applyAlign("bottom")}>
+        <IconAction label={t("inspector.multi.alignBottom")} onClick={() => applyAlign("bottom")}>
           <AlignRight className="rotate-90" />
         </IconAction>
-        <IconAction label="Distribuir verticalmente" onClick={() => applyAlign("distribute-y")}>
+        <IconAction label={t("inspector.multi.distributeV")} onClick={() => applyAlign("distribute-y")}>
           <AlignVerticalDistributeCenter />
         </IconAction>
       </div>
 
-      <SectionTitle>Auto-layout</SectionTitle>
+      <SectionTitle>{t("inspector.multi.autoLayoutTitle")}</SectionTitle>
       <div className="flex flex-col gap-1.5">
         <Button
           variant="outline"
@@ -1100,7 +1116,7 @@ function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
           className="justify-start"
           onClick={() => applyAutoLayout("tree")}
         >
-          <ListTree className="h-3.5 w-3.5" /> Organizar em árvore
+          <ListTree className="h-3.5 w-3.5" /> {t("inspector.multi.organizeTree")}
         </Button>
         <Button
           variant="outline"
@@ -1108,24 +1124,23 @@ function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
           className="justify-start"
           onClick={() => applyAutoLayout("mindmap")}
         >
-          <Brain className="h-3.5 w-3.5" /> Organizar em mapa mental
+          <Brain className="h-3.5 w-3.5" /> {t("inspector.multi.organizeMindmap")}
         </Button>
       </div>
       <p className="mt-1.5 text-[10px] leading-snug text-muted-foreground">
-        Reposiciona os elementos selecionados usando os conectores entre eles. Selecione um único
-        elemento para usá-lo como raiz do diagrama.
+        {t("inspector.multi.autoLayoutHint")}
       </p>
 
-      <SectionTitle>Ações</SectionTitle>
+      <SectionTitle>{t("inspector.section.actions")}</SectionTitle>
       <div className="flex flex-col gap-1.5">
         <Button variant="outline" size="sm" className="justify-start" onClick={() => duplicateSelection(ids)}>
-          <Copy className="h-3.5 w-3.5" /> Duplicar seleção
+          <Copy className="h-3.5 w-3.5" /> {t("inspector.multi.duplicateSelection")}
         </Button>
         <Button variant="outline" size="sm" className="justify-start" onClick={() => bringToFront(ids)}>
-          <ArrowUpToLine className="h-3.5 w-3.5" /> Trazer para frente
+          <ArrowUpToLine className="h-3.5 w-3.5" /> {t("inspector.action.bringToFront")}
         </Button>
         <Button variant="outline" size="sm" className="justify-start" onClick={() => sendToBack(ids)}>
-          <ArrowDownToLine className="h-3.5 w-3.5" /> Enviar para trás
+          <ArrowDownToLine className="h-3.5 w-3.5" /> {t("inspector.action.sendToBack")}
         </Button>
         <Button
           variant="ghost"
@@ -1133,7 +1148,7 @@ function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
           className="justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={() => removeNodes(ids)}
         >
-          <Trash2 className="h-3.5 w-3.5" /> Excluir seleção
+          <Trash2 className="h-3.5 w-3.5" /> {t("inspector.multi.deleteSelection")}
         </Button>
       </div>
     </div>
@@ -1141,6 +1156,7 @@ function MultiSelectionPanel({ nodes }: { nodes: CanvasNode[] }) {
 }
 
 function ConnectorPanel({ connector }: { connector: Connector }) {
+  const t = useT();
   const updateConnector = useAppStore((state) => state.updateConnector);
   const removeConnector = useAppStore((state) => state.removeConnector);
 
@@ -1151,23 +1167,23 @@ function ConnectorPanel({ connector }: { connector: Connector }) {
           <Link2 className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-[13px] font-semibold">Conector</p>
+          <p className="text-[13px] font-semibold">{t("inspector.connector.title")}</p>
           <p className="text-[10.5px] text-muted-foreground">
-            {connector.from.nodeId ? "origem vinculada" : "origem livre"} →{" "}
-            {connector.to.nodeId ? "destino vinculado" : "destino livre"}
+            {connector.from.nodeId ? t("inspector.connector.originLinked") : t("inspector.connector.originFree")} →{" "}
+            {connector.to.nodeId ? t("inspector.connector.targetLinked") : t("inspector.connector.targetFree")}
           </p>
         </div>
       </div>
 
-      <SectionTitle>Rótulo</SectionTitle>
+      <SectionTitle>{t("inspector.connector.labelTitle")}</SectionTitle>
       <Input
         value={connector.label ?? ""}
         onChange={(event) => updateConnector(connector.id, { label: event.target.value || undefined })}
-        placeholder="Ex.: depende de"
+        placeholder={t("inspector.connector.labelPlaceholder")}
         className="h-8 text-xs"
       />
 
-      <SectionTitle>Forma</SectionTitle>
+      <SectionTitle>{t("inspector.connector.shapeTitle")}</SectionTitle>
       <div className="grid grid-cols-3 gap-1">
         {(["curve", "straight", "elbow"] as const).map((kind) => (
           <button
@@ -1181,12 +1197,16 @@ function ConnectorPanel({ connector }: { connector: Connector }) {
                 : "border-border text-muted-foreground hover:bg-accent",
             )}
           >
-            {kind === "curve" ? "Curva" : kind === "straight" ? "Reta" : "Cotovelo"}
+            {kind === "curve"
+              ? t("inspector.connector.shapeCurve")
+              : kind === "straight"
+                ? t("inspector.connector.shapeStraight")
+                : t("inspector.connector.shapeElbow")}
           </button>
         ))}
       </div>
 
-      <SectionTitle>Cor</SectionTitle>
+      <SectionTitle>{t("inspector.section.color")}</SectionTitle>
       <div className="flex flex-wrap gap-1.5">
         {(Object.keys(CONNECTOR_COLORS) as NodeColor[]).map((color) => (
           <button
@@ -1198,26 +1218,26 @@ function ConnectorPanel({ connector }: { connector: Connector }) {
               connector.color === color ? "border-primary ring-2 ring-primary/40" : "border-border",
             )}
             style={{ backgroundColor: CONNECTOR_COLORS[color] }}
-            aria-label={`Cor ${color}`}
+            aria-label={t("inspector.connector.colorAria", { color })}
           />
         ))}
       </div>
 
-      <SectionTitle>Estilo</SectionTitle>
+      <SectionTitle>{t("inspector.connector.styleTitle")}</SectionTitle>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs">Tracejado</span>
+          <span className="text-xs">{t("inspector.connector.dashed")}</span>
           <Switch checked={Boolean(connector.dashed)} onCheckedChange={(dashed) => updateConnector(connector.id, { dashed })} />
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-xs">Seta no início</span>
+          <span className="text-xs">{t("inspector.connector.arrowStart")}</span>
           <Switch
             checked={Boolean(connector.arrowStart)}
             onCheckedChange={(arrowStart) => updateConnector(connector.id, { arrowStart })}
           />
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-xs">Seta no fim</span>
+          <span className="text-xs">{t("inspector.connector.arrowEnd")}</span>
           <Switch
             checked={connector.arrowEnd !== false}
             onCheckedChange={(arrowEnd) => updateConnector(connector.id, { arrowEnd })}
@@ -1232,13 +1252,14 @@ function ConnectorPanel({ connector }: { connector: Connector }) {
         className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => removeConnector(connector.id)}
       >
-        <Trash2 className="h-3.5 w-3.5" /> Excluir conector
+        <Trash2 className="h-3.5 w-3.5" /> {t("inspector.connector.delete")}
       </Button>
     </div>
   );
 }
 
 function ReferencesPanel({ node }: { node: CanvasNode | null }) {
+  const t = useT();
   const board = useActiveBoard();
   const boards = useAppStore((state) => state.boards);
   const addReference = useAppStore((state) => state.addReference);
@@ -1253,32 +1274,32 @@ function ReferencesPanel({ node }: { node: CanvasNode | null }) {
     if (!parsed) return { title: ref, boardId: null, exists: false };
     if (parsed.kind === "board") {
       const target = boards[parsed.id];
-      return { title: target?.title ?? "Quadro removido", boardId: target?.id ?? null, exists: Boolean(target) };
+      return { title: target?.title ?? t("inspector.refs.boardRemoved"), boardId: target?.id ?? null, exists: Boolean(target) };
     }
     const located = locateNode({ boards }, parsed.id);
     return {
-      title: located ? nodeDisplayTitle(located.node) : "Elemento removido",
+      title: located ? nodeDisplayTitle(located.node) : t("inspector.refs.nodeRemoved"),
       boardId: located?.board.id ?? null,
       exists: Boolean(located),
     };
   };
 
-  if (!node && !board) return <p className="text-xs text-muted-foreground">Selecione um elemento.</p>;
+  if (!node && !board) return <p className="text-xs text-muted-foreground">{t("inspector.refs.selectNode")}</p>;
 
   return (
     <div>
       <p className="text-[11px] font-medium">
-        {node ? "Referências deste elemento" : "Referências deste quadro"}
+        {node ? t("inspector.refs.elementRefs") : t("inspector.refs.boardRefs")}
       </p>
       <p className="mt-0.5 text-[10px] text-muted-foreground">
-        Links bidirecionais são indexados automaticamente entre quadros e elementos.
+        {t("inspector.refs.description")}
       </p>
 
       {node ? (
         <>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {references.length === 0 ? (
-              <p className="text-[11px] text-muted-foreground">Nenhuma referência ainda.</p>
+              <p className="text-[11px] text-muted-foreground">{t("inspector.refs.empty")}</p>
             ) : (
               references.map((ref) => {
                 const resolved = resolveRef(ref);
@@ -1298,7 +1319,7 @@ function ReferencesPanel({ node }: { node: CanvasNode | null }) {
                       type="button"
                       onClick={() => removeReference(node.id, ref)}
                       className="text-muted-foreground hover:text-destructive"
-                      aria-label="Remover referência"
+                      aria-label={t("inspector.refs.removeAria")}
                     >
                       <X className="h-2.5 w-2.5" />
                     </button>
@@ -1311,11 +1332,11 @@ function ReferencesPanel({ node }: { node: CanvasNode | null }) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="mt-2 w-full justify-start">
-                <Plus className="h-3.5 w-3.5" /> Adicionar referência
+                <Plus className="h-3.5 w-3.5" /> {t("inspector.refs.add")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="max-h-[320px] w-[260px] overflow-auto">
-              <DropdownMenuLabel>Quadros</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("inspector.refs.boardsMenu")}</DropdownMenuLabel>
               {Object.values(boards)
                 .filter((candidate) => candidate.id !== node.boardId)
                 .slice(0, 30)
@@ -1330,7 +1351,7 @@ function ReferencesPanel({ node }: { node: CanvasNode | null }) {
               {board ? (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Elementos deste quadro</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("inspector.refs.nodesMenu")}</DropdownMenuLabel>
                   {Object.values(board.nodes)
                     .filter((candidate) => candidate.id !== node.id)
                     .slice(0, 40)
@@ -1349,9 +1370,9 @@ function ReferencesPanel({ node }: { node: CanvasNode | null }) {
         </>
       ) : null}
 
-      <SectionTitle>Backlinks</SectionTitle>
+      <SectionTitle>{t("inspector.refs.backlinks")}</SectionTitle>
       {backlinks.length === 0 ? (
-        <p className="text-[11px] text-muted-foreground">Nenhum elemento aponta para cá.</p>
+        <p className="text-[11px] text-muted-foreground">{t("inspector.refs.noBacklinks")}</p>
       ) : (
         <div className="space-y-1">
           {backlinks.map((source) => (
@@ -1374,9 +1395,9 @@ function ReferencesPanel({ node }: { node: CanvasNode | null }) {
 
       {node ? (
         <>
-          <SectionTitle>Resumo</SectionTitle>
+          <SectionTitle>{t("inspector.refs.summaryTitle")}</SectionTitle>
           <p className="rounded-lg bg-muted/60 p-2 text-[10.5px] leading-relaxed text-muted-foreground">
-            {nodeTexts(node).join(" ").slice(0, 240) || "Sem conteúdo textual."}
+            {nodeTexts(node).join(" ").slice(0, 240) || t("inspector.refs.noContent")}
           </p>
         </>
       ) : null}
@@ -1385,6 +1406,7 @@ function ReferencesPanel({ node }: { node: CanvasNode | null }) {
 }
 
 function CommentsPanel() {
+  const t = useT();
   const board = useActiveBoard();
   const addReply = useAppStore((state) => state.addCommentReply);
   const toggleResolved = useAppStore((state) => state.toggleCommentResolved);
@@ -1398,13 +1420,16 @@ function CommentsPanel() {
     [board?.nodes],
   );
 
-  if (!board) return <p className="text-xs text-muted-foreground">Nenhum quadro ativo.</p>;
+  if (!board) return <p className="text-xs text-muted-foreground">{t("inspector.comments.noBoard")}</p>;
 
   return (
     <div>
-      <p className="text-[11px] font-medium">Comentários locais</p>
+      <p className="text-[11px] font-medium">{t("inspector.comments.title")}</p>
       <p className="mt-0.5 text-[10px] text-muted-foreground">
-        {comments.filter((comment) => !comment.resolved).length} em aberto · {comments.length} no total
+        {t("inspector.comments.count", {
+          open: comments.filter((comment) => !comment.resolved).length,
+          total: comments.length,
+        })}
       </p>
 
       <Button
@@ -1421,19 +1446,19 @@ function CommentsPanel() {
           state.addNode("comment", { x: Math.round(world.x - 130), y: Math.round(world.y - 80) });
         }}
       >
-        <MessageCircle className="h-3.5 w-3.5" /> Novo comentário
+        <MessageCircle className="h-3.5 w-3.5" /> {t("inspector.comments.new")}
       </Button>
 
       <div className="mt-3 space-y-2">
         {comments.length === 0 ? (
-          <p className="text-[11px] text-muted-foreground">Nenhum comentário neste quadro.</p>
+          <p className="text-[11px] text-muted-foreground">{t("inspector.comments.empty")}</p>
         ) : (
           comments.map((comment) => (
             <div key={comment.id} className={cn("rounded-lg border border-border bg-card p-2", comment.resolved && "opacity-70")}>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10.5px] font-semibold">{comment.author ?? "Você"}</span>
+                <span className="text-[10.5px] font-semibold">{comment.author ?? t("inspector.comments.you")}</span>
                 <span className="text-[9.5px] text-muted-foreground">{timeAgo(comment.updatedAt)}</span>
-                {comment.resolved ? <Badge variant="success" className="ml-auto">Resolvido</Badge> : null}
+                {comment.resolved ? <Badge variant="success" className="ml-auto">{t("inspector.comment.resolved")}</Badge> : null}
               </div>
               <p className="mt-1 whitespace-pre-wrap text-[11px] leading-relaxed">{comment.content}</p>
               {(comment.replies ?? []).map((reply) => (
@@ -1445,7 +1470,7 @@ function CommentsPanel() {
                 <Input
                   value={drafts[comment.id] ?? ""}
                   onChange={(event) => setDrafts((current) => ({ ...current, [comment.id]: event.target.value }))}
-                  placeholder="Responder…"
+                  placeholder={t("inspector.comment.replyPlaceholder")}
                   className="h-7 text-[11px]"
                   onKeyDown={(event) => {
                     if (event.key !== "Enter") return;
@@ -1456,7 +1481,7 @@ function CommentsPanel() {
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={comment.resolved ? "Reabrir" : "Resolver"}
+                  aria-label={comment.resolved ? t("inspector.comment.reopen") : t("inspector.comment.resolve")}
                   onClick={() => toggleResolved(comment.id)}
                 >
                   {comment.resolved ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}

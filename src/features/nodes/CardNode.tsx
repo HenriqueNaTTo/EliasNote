@@ -1,9 +1,11 @@
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { cn } from "@/lib/utils";
 import { nodeColorClass, stopDrag } from "./nodeUi";
 import type { NodeProps } from "./types";
 
 export function CardNode({ node, editing }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
 
   return (
@@ -21,9 +23,9 @@ export function CardNode({ node, editing }: NodeProps) {
       <input
         data-no-drag
         value={node.title ?? ""}
-        onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar cartão" })}
+        onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("nodes.card.edit") })}
         onPointerDown={stopDrag}
-        placeholder="Título do cartão"
+        placeholder={t("nodes.card.titlePlaceholder")}
         className="node-input text-[15px] font-semibold leading-snug placeholder:opacity-40"
       />
       {editing ? (
@@ -32,15 +34,15 @@ export function CardNode({ node, editing }: NodeProps) {
           autoFocus
           value={node.description ?? ""}
           onChange={(event) =>
-            updateNode(node.id, { description: event.target.value }, { label: "Editar cartão" })
+            updateNode(node.id, { description: event.target.value }, { label: t("nodes.card.edit") })
           }
           onPointerDown={stopDrag}
-          placeholder="Descrição…"
+          placeholder={t("nodes.card.descriptionPlaceholder")}
           className="node-input scrollbar-thin min-h-0 flex-1 resize-none text-xs leading-relaxed opacity-90 placeholder:opacity-40"
         />
       ) : (
         <p className="scrollbar-thin min-h-0 flex-1 overflow-auto whitespace-pre-wrap text-[12.5px] leading-relaxed opacity-75">
-          {node.description?.trim() || "Duplo clique para adicionar uma descrição…"}
+          {node.description?.trim() || t("nodes.card.emptyDescription")}
         </p>
       )}
     </div>

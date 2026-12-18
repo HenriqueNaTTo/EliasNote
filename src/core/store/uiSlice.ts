@@ -1,4 +1,5 @@
 import { clampZoom, zoomAtPoint } from "@/lib/geometry";
+import { setRuntimeLocale } from "@/lib/i18n";
 import { DEFAULT_SETTINGS } from "@/core/domain/constants";
 import { presentationBoardIds } from "@/core/domain/tree";
 import { createHistoryState } from "./history";
@@ -335,5 +336,6 @@ export const createUiSlice: AppStoreCreator<UiSlice> = (set, get) => ({
       draft.transaction = null;
       ensureNavigation(draft);
     });
+    setRuntimeLocale(get().settings.language);
   },
 });

@@ -9,6 +9,7 @@ import {
   Video,
 } from "lucide-react";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { cn, formatBytes, truncate } from "@/lib/utils";
 import { hostnameOf, openExternal } from "@/lib/platform";
 import { saveAttachment, useAttachmentUrl } from "@/core/media/attachments";
@@ -18,6 +19,7 @@ import { nodeColorClass, stopDrag } from "./nodeUi";
 import type { NodeProps } from "./types";
 
 function useFilePicker(nodeId: string, kind: "image" | "video" | "file") {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const element = (
     <input
@@ -40,7 +42,7 @@ function useFilePicker(nodeId: string, kind: "image" | "video" | "file") {
             size: meta.size,
             src: undefined,
           },
-          { label: "Anexar arquivo" },
+          { label: t("nodes.media.attachFile") },
         );
         state.bumpAttachments();
       }}
@@ -50,10 +52,12 @@ function useFilePicker(nodeId: string, kind: "image" | "video" | "file") {
 }
 
 export function ImageNode({ node }: NodeProps) {
+  const t = useT();
   const url = useAttachmentUrl(node.attachmentId);
   const [lightbox, setLightbox] = useState(false);
   const picker = useFilePicker(node.id, "image");
   const source = url ?? node.src ?? "";
+  const altText = node.caption || node.name || t("domain.node.image");
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden rounded-none border border-[var(--node-border)] bg-card">
@@ -61,7 +65,7 @@ export function ImageNode({ node }: NodeProps) {
         {source ? (
           <img
             src={source}
-            alt={node.caption || node.name || "Imagem"}
+            alt={altText}
             draggable={false}
             className={cn("h-full w-full", node.fit === "contain" ? "object-contain" : "object-cover")}
             onDoubleClick={() => setLightbox(true)}
@@ -75,7 +79,7 @@ export function ImageNode({ node }: NodeProps) {
             className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-muted/70"
           >
             <Upload className="h-5 w-5" />
-            <span className="text-xs font-medium">Escolher imagem</span>
+            <span className="text-xs font-medium">{t("nodes.image.choose")}</span>
           </button>
         )}
 
@@ -87,7 +91,7 @@ export function ImageNode({ node }: NodeProps) {
             variant="secondary"
             className="absolute right-2 top-2 h-6 w-6 rounded-none bg-black/45 text-white opacity-0 transition-opacity hover:bg-black/65 group-hover/image:opacity-100"
             onClick={() => setLightbox(true)}
-            aria-label="Ampliar imagem"
+            aria-label={t("nodes.image.zoom")}
           >
             <Maximize2 className="h-3 w-3" />
           </Button>
@@ -103,7 +107,7 @@ export function ImageNode({ node }: NodeProps) {
       {lightbox && source ? (
         <ImageLightbox
           src={source}
-          alt={node.caption || node.name || "Imagem"}
+          alt={altText}
           onClose={() => setLightbox(false)}
         />
       ) : null}
@@ -113,6 +117,7 @@ export function ImageNode({ node }: NodeProps) {
 }
 
 export function VideoNode({ node }: NodeProps) {
+  const t = useT();
   const url = useAttachmentUrl(node.attachmentId);
   const picker = useFilePicker(node.id, "video");
   const source = url ?? node.src ?? "";
@@ -131,7 +136,7 @@ export function VideoNode({ node }: NodeProps) {
             className="flex h-full w-full flex-col items-center justify-center gap-2 text-white/70 hover:text-white"
           >
             <Video className="h-5 w-5" />
-            <span className="text-xs font-medium">Escolher vídeo</span>
+            <span className="text-xs font-medium">{t("nodes.video.choose")}</span>
           </button>
         )}
       </div>
@@ -146,6 +151,7 @@ export function VideoNode({ node }: NodeProps) {
 }
 
 export function FileNode({ node }: NodeProps) {
+  const t = useT();
   const url = useAttachmentUrl(node.attachmentId);
   const picker = useFilePicker(node.id, "file");
 
@@ -160,21 +166,23 @@ export function FileNode({ node }: NodeProps) {
         <FileText className="h-5 w-5 opacity-70" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[12.5px] font-semibold">{node.name ?? node.title ?? "Arquivo"}</p>
+        <p className="truncate text-[12.5px] font-semibold">
+          {node.name ?? node.title ?? t("domain.node.file")}
+        </p>
         <p className="text-[10.5px] opacity-55">
-          {node.mime || "arquivo"} · {formatBytes(node.size)}
+          {node.mime || t("nodes.file.defaultName")} · {formatBytes(node.size)}
         </p>
       </div>
       {url ? (
         <div className="flex shrink-0 items-center gap-1" data-no-drag>
           <a
             href={url}
-            download={node.name ?? "arquivo"}
+            download={node.name ?? t("nodes.file.defaultName")}
             target="_blank"
             rel="noreferrer"
             onPointerDown={stopDrag}
             className="grid h-7 w-7 place-items-center rounded-none bg-current/10 hover:bg-current/20"
-            aria-label="Baixar arquivo"
+            aria-label={t("nodes.file.download")}
           >
             <Download className="h-3.5 w-3.5" />
           </a>
@@ -188,7 +196,7 @@ export function FileNode({ node }: NodeProps) {
           onClick={picker.open}
           className="shrink-0"
         >
-          <Upload className="h-3 w-3" /> Anexar
+          <Upload className="h-3 w-3" /> {t("nodes.file.attach")}
         </Button>
       )}
       {picker.element}
@@ -197,8 +205,9 @@ export function FileNode({ node }: NodeProps) {
 }
 
 export function LinkNode({ node, editing }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
-  const host = node.url ? hostnameOf(node.url) : "sem link";
+  const host = node.url ? hostnameOf(node.url) : t("nodes.link.noHost");
 
   return (
     <div
@@ -217,15 +226,15 @@ export function LinkNode({ node, editing }: NodeProps) {
             data-no-drag
             autoFocus
             value={node.title ?? ""}
-            onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar link" })}
+            onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("nodes.link.edit") })}
             onPointerDown={stopDrag}
-            placeholder="Título do link"
+            placeholder={t("nodes.link.titlePlaceholder")}
             className="node-input text-sm font-semibold placeholder:opacity-40"
           />
           <input
             data-no-drag
             value={node.url ?? ""}
-            onChange={(event) => updateNode(node.id, { url: event.target.value }, { label: "Editar link" })}
+            onChange={(event) => updateNode(node.id, { url: event.target.value }, { label: t("nodes.link.edit") })}
             onPointerDown={stopDrag}
             placeholder="https://…"
             className="node-input text-[11px] opacity-70 placeholder:opacity-40"
@@ -234,10 +243,10 @@ export function LinkNode({ node, editing }: NodeProps) {
       ) : (
         <>
           <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug">
-            {node.title?.trim() || truncate(node.url ?? "Novo link", 60)}
+            {node.title?.trim() || truncate(node.url ?? t("nodes.link.defaultTitle"), 60)}
           </h3>
           <p className="line-clamp-2 text-[11.5px] leading-relaxed opacity-65">
-            {node.description?.trim() || node.url || "Sem descrição"}
+            {node.description?.trim() || node.url || t("nodes.link.noDescription")}
           </p>
         </>
       )}
@@ -251,7 +260,7 @@ export function LinkNode({ node, editing }: NodeProps) {
           onClick={() => void openExternal(node.url ?? "")}
           disabled={!node.url}
         >
-          <ExternalLink className="h-3 w-3" /> Abrir
+          <ExternalLink className="h-3 w-3" /> {t("common.open")}
         </Button>
       </div>
     </div>

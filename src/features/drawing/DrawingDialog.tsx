@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClipboardPaste, Download, FileUp, Layers, Loader2, PenTool, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { Excalidraw, exportToBlob } from "@excalidraw/excalidraw";
+import { t as translate } from "@/lib/i18n";
 import { useAppStore } from "@/core/store";
 import { getAdapter } from "@/core/persistence/adapter";
 import { downloadBlob, readFileAsText } from "@/core/media/attachments";
 import type { CanvasNode, DrawingScene } from "@/core/domain/types";
 import { blobToDataUrl, sceneToPdfBlob, sceneToPngBlob, sceneToSvgString } from "./drawingExport";
 import { mergeExcalidrawScenes, parseExcalidrawSceneData } from "./sceneMerge";
+import { useT } from "@/features/i18n/useT";
 import { suggestedFilename } from "@/features/export/boardExport";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -67,7 +69,7 @@ function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Falha ao carregar miniatura"));
+    image.onerror = () => reject(new Error(translate("drawing.legacy.loadThumbnail")));
     image.src = dataUrl;
   });
 }
@@ -111,6 +113,7 @@ async function makeThumbnail(snapshot: SceneSnapshot): Promise<string | null> {
  * é gerada de forma adiada para manter o canvas principal leve.
  */
 export function DrawingDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "drawing");
   const closeDialog = useAppStore((state) => state.closeDialog);
   const node = useAppStore((state) => {
@@ -127,7 +130,7 @@ export function DrawingDialog() {
   const boards = useAppStore((state) => state.boards);
 
   const [ready, setReady] = useState(false);
-  const [title, setTitle] = useState(node?.title ?? "Desenho");
+  const [title, setTitle] = useState(node?.title ?? t("drawing.defaultTitle"));
   const [count, setCount] = useState(node?.scene?.elements.length ?? 0);
   const [saving, setSaving] = useState(false);
   const [libraryItems, setLibraryItems] = useState<unknown[]>([]);
@@ -162,7 +165,7 @@ export function DrawingDialog() {
     if (!open) return;
     apiRef.current = null;
     const current = nodeRef.current;
-    setTitle(current?.title ?? "Desenho");
+    setTitle(current?.title ?? t("drawing.defaultTitle"));
     setCount(current?.scene?.elements.length ?? 0);
     setReady(false);
     let active = true;
@@ -241,7 +244,7 @@ export function DrawingDialog() {
     if (current && sceneRef.current) await persist(true);
     sceneRef.current = null;
     if (current && title.trim() && title.trim() !== current.title) {
-      updateNode(current.id, { title: title.trim() }, { label: "Renomear desenho" });
+      updateNode(current.id, { title: title.trim() }, { label: t("drawing.renameLabel") });
     }
     closeDialog();
   };
@@ -249,7 +252,7 @@ export function DrawingDialog() {
   const mergeScene = (incoming: DrawingScene, sourceLabel: string) => {
     const api = apiRef.current;
     if (!api) {
-      toast.error("O editor ainda está carregando.");
+      toast.error(t("drawing.legacy.loadingEditor"));
       return;
     }
     const currentElements = [...api.getSceneElements()];
@@ -259,7 +262,7 @@ export function DrawingDialog() {
       incoming,
     );
     if (result.addedCount === 0) {
-      toast.info("Nada para mesclar nesta cena.");
+      toast.info(t("drawing.legacy.nothingToMerge"));
       return;
     }
 
@@ -281,7 +284,9 @@ export function DrawingDialog() {
     void persist(true);
 
     toast.success(
-      `${result.addedCount} ${result.addedCount === 1 ? "elemento adicionado" : "elementos adicionados"}`,
+      result.addedCount === 1
+        ? t("drawing.legacy.merged.one", { count: result.addedCount })
+        : t("drawing.legacy.merged.other", { count: result.addedCount }),
       { description: sourceLabel },
     );
   };
@@ -289,7 +294,7 @@ export function DrawingDialog() {
   const mergeFromRaw = (raw: string, sourceLabel: string) => {
     const scene = parseExcalidrawSceneData(raw);
     if (!scene || scene.elements.length === 0) {
-      throw new Error("O conteúdo não é uma cena Excalidraw válida.");
+      throw new Error(t("drawing.legacy.invalidScene"));
     }
     mergeScene(scene, sourceLabel);
   };
@@ -299,7 +304,7 @@ export function DrawingDialog() {
     try {
       mergeFromRaw(await readFileAsText(file), file.name);
     } catch (error) {
-      toast.error("Arquivo Excalidraw inválido", {
+      toast.error(t("drawing.legacy.invalidFile"), {
         description: error instanceof Error ? error.message : String(error),
       });
     }
@@ -308,20 +313,27 @@ export function DrawingDialog() {
   const pasteScene = async () => {
     try {
       if (!navigator.clipboard?.readText) {
-        throw new Error("A área de transferência não está acessível.");
+        throw new Error(t("drawing.legacy.clipboardUnavailable"));
       }
       const text = await navigator.clipboard.readText();
-      mergeFromRaw(text, "Área de transferência");
+      mergeFromRaw(text, t("drawing.legacy.clipboardSource"));
     } catch (error) {
-      toast.error("Não foi possível colar a cena", {
-        description: `${error instanceof Error ? error.message : String(error)} Use “Importar arquivo .excalidraw” ou “Mesclar desenho do workspace”.`,
+      toast.error(t("drawing.legacy.pasteFailed"), {
+        description: t("drawing.legacy.pasteFailedDescription", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
       });
     }
   };
 
   const mergeOtherDrawing = (candidate: CanvasNode) => {
     if (!candidate.scene) return;
-    mergeScene(candidate.scene, `Desenho: ${candidate.title || "sem título"}`);
+    mergeScene(
+      candidate.scene,
+      t("drawing.legacy.sourceLabel", {
+        title: candidate.title || t("drawing.legacy.untitled"),
+      }),
+    );
   };
 
   const isDark =
@@ -360,7 +372,9 @@ export function DrawingDialog() {
     sceneRef.current = null;
     const trimmed = title.trim();
     if (trimmed && trimmed !== current.title) {
-      useAppStore.getState().updateNode(current.id, { title: trimmed }, { label: "Renomear desenho" });
+      useAppStore
+        .getState()
+        .updateNode(current.id, { title: trimmed }, { label: t("drawing.renameLabel") });
     }
     useAppStore.getState().openSketch(current.id);
   };
@@ -380,13 +394,13 @@ export function DrawingDialog() {
       updatedAt: Date.now(),
     };
     try {
-      const name = suggestedFilename(title || "desenho", mode);
+      const name = suggestedFilename(title || t("drawing.fallbackFilename"), mode);
       if (mode === "png") downloadBlob(name, await sceneToPngBlob(drawingScene));
       else if (mode === "pdf") downloadBlob(name, await sceneToPdfBlob(drawingScene));
       else downloadBlob(name, new Blob([await sceneToSvgString(drawingScene)], { type: "image/svg+xml" }));
-      toast.success(`Desenho exportado em ${mode.toUpperCase()}`);
+      toast.success(t("drawing.export.success", { format: mode.toUpperCase() }));
     } catch (error) {
-      toast.error("Falha ao exportar desenho", { description: String(error) });
+      toast.error(t("drawing.export.failed"), { description: String(error) });
     }
   };
 
@@ -395,7 +409,7 @@ export function DrawingDialog() {
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? undefined : void handleClose())}>
       <DialogContent className="flex h-[92vh] w-[96vw] max-w-none flex-col gap-0 overflow-hidden p-0" hideClose>
-        <DialogTitle className="sr-only">Editor de desenho</DialogTitle>
+        <DialogTitle className="sr-only">{t("drawing.dialog.legacyTitle")}</DialogTitle>
         <input
           ref={mergeInputRef}
           type="file"
@@ -416,22 +430,24 @@ export function DrawingDialog() {
             onChange={(event) => setTitle(event.target.value)}
             onBlur={() => {
               if (node && title.trim() && title.trim() !== node.title) {
-                useAppStore.getState().updateNode(node.id, { title: title.trim() }, { label: "Renomear desenho" });
+                useAppStore
+                  .getState()
+                  .updateNode(node.id, { title: title.trim() }, { label: t("drawing.renameLabel") });
               }
             }}
             className="h-8 max-w-[280px] border-transparent bg-transparent text-sm font-medium shadow-none focus-visible:border-input"
           />
           <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-            {count} elementos
+            {t("drawing.elementCount.other", { count })}
           </span>
           <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
             {saving ? (
               <>
-                <Loader2 className="h-3 w-3 animate-spin" /> salvando…
+                <Loader2 className="h-3 w-3 animate-spin" /> {t("drawing.saving")}
               </>
             ) : (
               <>
-                <Save className="h-3 w-3" /> salvo automaticamente
+                <Save className="h-3 w-3" /> {t("drawing.saved")}
               </>
             )}
           </span>
@@ -440,26 +456,26 @@ export function DrawingDialog() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline">
-                  <Layers className="h-3.5 w-3.5" /> Cena
+                  <Layers className="h-3.5 w-3.5" /> {t("drawing.scene")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72">
-                <DropdownMenuLabel>Editor</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("drawing.menu.editor")}</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => void openNativeEditor()}>
-                  <PenTool /> Abrir no editor nativo
+                  <PenTool /> {t("drawing.legacy.openNative")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Adicionar elementos</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("drawing.legacy.addElements")}</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => void pasteScene()}>
-                  <ClipboardPaste /> Colar cena do clipboard
+                  <ClipboardPaste /> {t("drawing.legacy.pasteScene")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => mergeInputRef.current?.click()}>
-                  <FileUp /> Importar arquivo .excalidraw
+                  <FileUp /> {t("drawing.legacy.importFile")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Mesclar desenho do workspace</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("drawing.legacy.mergeWorkspace")}</DropdownMenuLabel>
                 {otherDrawings.length === 0 ? (
-                  <DropdownMenuItem disabled>Nenhum outro desenho</DropdownMenuItem>
+                  <DropdownMenuItem disabled>{t("drawing.legacy.noOtherDrawings")}</DropdownMenuItem>
                 ) : (
                   otherDrawings.map((item) => (
                     <DropdownMenuItem
@@ -467,7 +483,9 @@ export function DrawingDialog() {
                       onClick={() => mergeOtherDrawing(item.node)}
                     >
                       <PenTool />
-                      <span className="min-w-0 flex-1 truncate">{item.node.title || "Desenho"}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {item.node.title || t("drawing.defaultTitle")}
+                      </span>
                       <span className="max-w-[76px] shrink-0 truncate text-[9px] text-muted-foreground">
                         {item.boardTitle}
                       </span>
@@ -479,20 +497,28 @@ export function DrawingDialog() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline">
-                  <Download className="h-3.5 w-3.5" /> Exportar
+                  <Download className="h-3.5 w-3.5" /> {t("drawing.export")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Formato</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => void exportScene("png")}>PNG (imagem)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void exportScene("svg")}>SVG (vetor)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void exportScene("pdf")}>PDF (documento)</DropdownMenuItem>
+                <DropdownMenuLabel>{t("drawing.menu.format")}</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => void exportScene("png")}>
+                  {t("drawing.format.png")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void exportScene("svg")}>
+                  {t("drawing.format.svg")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void exportScene("pdf")}>
+                  {t("drawing.format.pdf")}
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => void persist(true)}>Salvar agora</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void persist(true)}>
+                  {t("drawing.saveNow")}
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button size="sm" onClick={() => void handleClose()}>
-              <X className="h-3.5 w-3.5" /> Fechar
+              <X className="h-3.5 w-3.5" /> {t("common.close")}
             </Button>
           </div>
         </header>
@@ -531,7 +557,7 @@ export function DrawingDialog() {
             />
           ) : (
             <div className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Carregando biblioteca de desenho…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("drawing.legacy.loadingLibrary")}
             </div>
           )}
         </div>

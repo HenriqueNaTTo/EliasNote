@@ -3,6 +3,8 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
 
+import { t } from "@/lib/i18n";
+
 /**
  * Contrato entre o assistente e o backend Rust do instalador.
  *
@@ -70,7 +72,7 @@ export const tauriSetupApi: SetupApi = {
       directory: true,
       multiple: false,
       defaultPath: current,
-      title: "Escolha a pasta do EliasNote",
+      title: t("setup.api.chooseFolderTitle"),
     });
     return typeof selected === "string" ? selected : null;
   },

@@ -3,9 +3,11 @@ import { ChevronLeft, ChevronRight, Presentation, X } from "lucide-react";
 import { useAppStore } from "@/core/store";
 import { Button } from "@/components/ui/button";
 import { fitBoardToView } from "@/features/canvas/viewportActions";
+import { useT } from "@/features/i18n/useT";
 
 /** Controles e navegação do modo apresentação. O canvas fica por baixo. */
 export function PresentationMode() {
+  const t = useT();
   const presentation = useAppStore((state) => state.presentation);
   const boards = useAppStore((state) => state.boards);
   const canvasSize = useAppStore((state) => state.canvasSize);
@@ -59,18 +61,18 @@ export function PresentationMode() {
     <div
       className="pointer-events-none fixed inset-0 z-50"
       role="region"
-      aria-label="Modo apresentação"
+      aria-label={t("presentation.region")}
     >
       <div className="pointer-events-auto absolute right-4 top-4">
         <Button
           variant="secondary"
           size="sm"
           onClick={stopPresentation}
-          aria-label="Sair do modo apresentação"
+          aria-label={t("presentation.exitAria")}
           className="gap-1.5 shadow-panel"
         >
           <X className="h-3.5 w-3.5" />
-          Sair
+          {t("presentation.exit")}
           <span className="rounded border border-border px-1 text-[9px] text-muted-foreground">Esc</span>
         </Button>
       </div>
@@ -81,7 +83,7 @@ export function PresentationMode() {
           size="icon-sm"
           disabled={atStart}
           onClick={presentationPrevious}
-          aria-label="Quadro anterior"
+          aria-label={t("presentation.previousAria")}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -89,7 +91,7 @@ export function PresentationMode() {
         <div className="flex min-w-[160px] max-w-[min(460px,60vw)] flex-col items-center px-1 text-center">
           <span className="flex items-center gap-1.5 text-[12px] font-medium">
             <Presentation className="h-3.5 w-3.5 shrink-0 text-primary" />
-            <span className="truncate">{board?.title ?? "Quadro"}</span>
+            <span className="truncate">{board?.title ?? t("presentation.boardFallback")}</span>
           </span>
           <span className="text-[9.5px] tabular-nums text-muted-foreground">
             {presentation.index + 1} / {total}
@@ -101,14 +103,14 @@ export function PresentationMode() {
           size="icon-sm"
           disabled={atEnd}
           onClick={presentationNext}
-          aria-label="Próximo quadro"
+          aria-label={t("presentation.nextAria")}
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
 
       <p className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[9px] text-muted-foreground">
-        ← → navegar · Esc sair
+        {t("presentation.hint")}
       </p>
     </div>
   );

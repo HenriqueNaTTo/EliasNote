@@ -531,7 +531,7 @@ export const esSite: SiteContent = {
     },
     countOne: "{count} función en esta categoría",
     countMany: "{count} funciones en esta categoría",
-    meta: "Atajos reasignables · interfaz en portugués",
+    meta: "Atajos reasignables · interfaz en 4 idiomas",
     items: {
       "canvas-infinito": {
         title: "Canvas infinito",
@@ -691,7 +691,7 @@ export const esSite: SiteContent = {
       personalizacao: {
         title: "Tema y personalización",
         description:
-          "Claro, oscuro o sistema, seis colores de acento, densidad, escala de la interfaz, textura del canvas y atajos reasignables.",
+          "Claro, oscuro o sistema, seis colores de acento, densidad, escala de la interfaz, textura del canvas, atajos reasignables e interfaz en 4 idiomas (portugués, inglés, español y chino).",
       },
       historico: {
         title: "Historial fiable",

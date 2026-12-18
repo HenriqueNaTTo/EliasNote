@@ -252,7 +252,7 @@ Para recomeçar, feche o app e apague a pasta de dados (ou limpe o IndexedDB). V
 - Estado mutável apenas dentro de `commit`/`set` do Zustand com Immer.
 - Utilitários puros e testáveis em `lib/` e `core/domain`.
 - Nenhum import de `features/` em `core/`.
-- Textos de interface em português; identificadores e código em inglês.
+- Textos de interface em 4 idiomas (pt-BR, en, es, zh) em `src/lib/i18n` (`useT()` em componentes e `t()` em runtime); identificadores e código em inglês.
 - Componentes pequenos, props explícitas, sem lógica de domínio duplicada.
 - Para animações/transições, respeite `prefers-reduced-motion` quando aplicável.
 - Não introduza dependência pesada sem justificar o custo de bundle (o Excalidraw já é lazy).

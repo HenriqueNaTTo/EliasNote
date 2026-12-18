@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { CanvasNode, TextAlign, TextFontFamily } from "@/core/domain/types";
+import type { MessageKey } from "@/lib/i18n";
 
 /** Tamanhos de fonte oferecidos no seletor, em px. */
 export const TEXT_FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 64, 80];
@@ -10,31 +11,31 @@ export const MAX_TEXT_FONT_SIZE = 96;
 
 export interface TextFontFamilyOption {
   id: TextFontFamily;
-  label: string;
+  labelKey: MessageKey;
   stack: string;
 }
 
 /** Pilhas tipográficas do texto avulso; `sans` herda a fonte da interface. */
 export const TEXT_FONT_FAMILIES: TextFontFamilyOption[] = [
-  { id: "sans", label: "Sans", stack: "inherit" },
+  { id: "sans", labelKey: "nodes.format.fontFamilySans", stack: "inherit" },
   {
     id: "serif",
-    label: "Serifa",
+    labelKey: "nodes.format.fontFamilySerif",
     stack: "'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif",
   },
   {
     id: "mono",
-    label: "Mono",
+    labelKey: "nodes.format.fontFamilyMono",
     stack: "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace",
   },
 ];
 
 export const TEXT_ALIGNMENTS: TextAlign[] = ["left", "center", "right"];
 
-export const TEXT_ALIGN_LABELS: Record<TextAlign, string> = {
-  left: "Alinhar à esquerda",
-  center: "Centralizar",
-  right: "Alinhar à direita",
+export const TEXT_ALIGN_LABELS: Record<TextAlign, MessageKey> = {
+  left: "nodes.format.alignLeft",
+  center: "nodes.format.alignCenter",
+  right: "nodes.format.alignRight",
 };
 
 export interface TextFormat {

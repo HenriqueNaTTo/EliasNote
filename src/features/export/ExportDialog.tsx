@@ -21,6 +21,8 @@ import {
   sceneToSvgString,
 } from "@/features/drawing/drawingExport";
 import { cn } from "@/lib/utils";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/features/i18n/useT";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -29,14 +31,35 @@ import { Separator } from "@/components/ui/separator";
 
 type Format = "png" | "pdf" | "markdown" | "json";
 
-const FORMATS: { id: Format; label: string; description: string; icon: typeof FileText }[] = [
-  { id: "png", label: "Imagem PNG", description: "Quadro inteiro em imagem de alta resolução.", icon: ImageIcon },
-  { id: "pdf", label: "PDF", description: "Documento de página única pronto para imprimir.", icon: FileDown },
-  { id: "markdown", label: "Markdown", description: "Texto estruturado com colunas, tarefas e notas.", icon: FileText },
-  { id: "json", label: "JSON", description: "Backup completo do quadro para reimportar.", icon: FileJson },
+const FORMATS: { id: Format; labelKey: MessageKey; descriptionKey: MessageKey; icon: typeof FileText }[] = [
+  {
+    id: "png",
+    labelKey: "export.format.png.label",
+    descriptionKey: "export.format.png.description",
+    icon: ImageIcon,
+  },
+  {
+    id: "pdf",
+    labelKey: "export.format.pdf.label",
+    descriptionKey: "export.format.pdf.description",
+    icon: FileDown,
+  },
+  {
+    id: "markdown",
+    labelKey: "export.format.markdown.label",
+    descriptionKey: "export.format.markdown.description",
+    icon: FileText,
+  },
+  {
+    id: "json",
+    labelKey: "export.format.json.label",
+    descriptionKey: "export.format.json.description",
+    icon: FileJson,
+  },
 ];
 
 export function ExportDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "export");
   const close = useAppStore((state) => state.closeDialog);
   const board = useActiveBoard();
@@ -63,10 +86,10 @@ export function ExportDialog() {
       } else {
         downloadBlob(suggestedFilename(board.title, "pdf"), await exportActiveBoardPdf({ scale }));
       }
-      toast.success("Exportação concluída");
+      toast.success(t("export.toast.done"));
       close();
     } catch (error) {
-      toast.error("Falha ao exportar", { description: error instanceof Error ? error.message : String(error) });
+      toast.error(t("export.toast.failed"), { description: error instanceof Error ? error.message : String(error) });
     } finally {
       setBusy(false);
     }
@@ -76,7 +99,7 @@ export function ExportDialog() {
     if (!firstDrawing?.scene) return;
     setBusy(true);
     try {
-      const base = suggestedFilename(firstDrawing.title || "desenho", mode);
+      const base = suggestedFilename(firstDrawing.title || t("export.drawing.fallbackFilename"), mode);
       if (mode === "png") downloadBlob(base, await sceneToPngBlob(firstDrawing.scene));
       else if (mode === "pdf") downloadBlob(base, await sceneToPdfBlob(firstDrawing.scene));
       else
@@ -84,9 +107,9 @@ export function ExportDialog() {
           base,
           new Blob([await sceneToSvgString(firstDrawing.scene)], { type: "image/svg+xml" }),
         );
-      toast.success(`Desenho exportado em ${mode.toUpperCase()}`);
+      toast.success(t("export.drawing.success", { format: mode.toUpperCase() }));
     } catch (error) {
-      toast.error("Falha ao exportar desenho", { description: String(error) });
+      toast.error(t("export.drawing.failed"), { description: String(error) });
     } finally {
       setBusy(false);
     }
@@ -97,10 +120,13 @@ export function ExportDialog() {
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Download className="h-4 w-4 text-primary" /> Exportar
+            <Download className="h-4 w-4 text-primary" /> {t("export.title")}
           </DialogTitle>
           <DialogDescription>
-            {board ? `Quadro: ${board.title}` : "Nenhum quadro ativo"} · tudo é gerado no seu dispositivo.
+            {board
+              ? t("export.description.board", { title: board.title })
+              : t("export.description.noBoard")}{" "}
+            · {t("export.description.local")}
           </DialogDescription>
         </DialogHeader>
 
@@ -118,9 +144,9 @@ export function ExportDialog() {
               )}
             >
               <span className="flex items-center gap-1.5 text-[12px] font-medium">
-                <item.icon className="h-3.5 w-3.5 text-muted-foreground" /> {item.label}
+                <item.icon className="h-3.5 w-3.5 text-muted-foreground" /> {t(item.labelKey)}
               </span>
-              <span className="text-[10.5px] leading-relaxed text-muted-foreground">{item.description}</span>
+              <span className="text-[10.5px] leading-relaxed text-muted-foreground">{t(item.descriptionKey)}</span>
             </button>
           ))}
         </div>
@@ -130,7 +156,7 @@ export function ExportDialog() {
             <Separator />
             <div className="flex items-center justify-between gap-4">
               <div>
-                <Label>Resolução</Label>
+                <Label>{t("export.resolution")}</Label>
                 <div className="mt-1 flex gap-1">
                   {[1, 2, 3].map((value) => (
                     <button
@@ -150,7 +176,7 @@ export function ExportDialog() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-muted-foreground">Fundo do canvas</span>
+                <span className="text-[11px] text-muted-foreground">{t("export.canvasBackground")}</span>
                 <Switch checked={background} onCheckedChange={setBackground} />
               </div>
             </div>
@@ -162,12 +188,13 @@ export function ExportDialog() {
             <Separator />
             <div className="rounded-xl border border-border bg-muted/40 p-3">
               <p className="flex items-center gap-1.5 text-[11.5px] font-medium">
-                <PenTool className="h-3.5 w-3.5 text-primary" /> Desenho selecionado:{" "}
-                {firstDrawing.title || "Desenho"}
+                <PenTool className="h-3.5 w-3.5 text-primary" />{" "}
+                {t("export.drawing.selected", {
+                  title: firstDrawing.title || t("export.drawing.untitled"),
+                })}
               </p>
               <p className="mt-0.5 text-[10.5px] text-muted-foreground">
-                {(firstDrawing.scene?.elements.length ?? 0)} elementos · exporte o desenho isolado com fundo
-                transparente ou branco.
+                {t("export.drawing.info", { count: firstDrawing.scene?.elements.length ?? 0 })}
               </p>
               <div className="mt-2 flex gap-1.5">
                 <Button size="xs" variant="outline" onClick={() => void exportDrawing("png")} disabled={busy}>
@@ -187,15 +214,15 @@ export function ExportDialog() {
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-muted-foreground">
             <Sparkles className="mr-1 inline h-3 w-3" />
-            A exportação enquadra o quadro e restaura seu zoom.
+            {t("export.footer.hint")}
           </span>
           <div className="flex gap-1.5">
             <Button variant="ghost" onClick={close}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button onClick={() => void run()} disabled={busy || !board}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-              {busy ? "Exportando…" : "Exportar"}
+              {busy ? t("export.busy") : t("export.action")}
             </Button>
           </div>
         </div>

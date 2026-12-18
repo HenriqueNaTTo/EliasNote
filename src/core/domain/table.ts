@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { uid } from "@/lib/utils";
 import type { TableColumn, TableData, TableRow } from "./types";
 
@@ -7,7 +8,10 @@ export const TABLE_MAX_ROWS = 100;
 export const TABLE_COLUMN_NAME_MAX = 80;
 export const TABLE_CELL_MAX_LENGTH = 2000;
 
-export function createTableColumn(name = "Coluna", id: string = uid("col")): TableColumn {
+export function createTableColumn(
+  name = t("core.table.defaultColumnName"),
+  id: string = uid("col"),
+): TableColumn {
   return { id, name: name.slice(0, TABLE_COLUMN_NAME_MAX) };
 }
 
@@ -25,7 +29,9 @@ export function createTableRow(
 
 /** Tabela inicial de um novo elemento: 3 colunas de exemplo e 3 linhas vazias. */
 export function createDefaultTable(): TableData {
-  const columns = [1, 2, 3].map((index) => createTableColumn(`Coluna ${index}`));
+  const columns = [1, 2, 3].map((index) =>
+    createTableColumn(t("core.table.columnName", { number: index })),
+  );
   const rows = [0, 1, 2].map(() => createTableRow(columns));
   return { columns, rows };
 }
@@ -97,7 +103,9 @@ export function cloneTableData(table: TableData | undefined): TableData | undefi
 
 export function addTableColumn(table: TableData, name?: string): TableData {
   if (table.columns.length >= TABLE_MAX_COLUMNS) return table;
-  const nextName = (name ?? `Coluna ${table.columns.length + 1}`).slice(0, TABLE_COLUMN_NAME_MAX);
+  const nextName = (
+    name ?? t("core.table.columnName", { number: table.columns.length + 1 })
+  ).slice(0, TABLE_COLUMN_NAME_MAX);
   const column = createTableColumn(nextName);
   return {
     columns: [...table.columns, column],
@@ -176,7 +184,7 @@ export function clearTableCells(table: TableData): TableData {
 }
 
 function columnName(column: TableColumn, index: number): string {
-  return column.name.trim() || `Coluna ${index + 1}`;
+  return column.name.trim() || t("core.table.columnName", { number: index + 1 });
 }
 
 function escapeMarkdownCell(value: string): string {

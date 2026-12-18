@@ -239,7 +239,7 @@ export const esDocs: DocsContent = {
                 "Aspecto inspirado en Milanote: canvas gris neutro, tarjetas blancas, notas de color sin cabecera, tableros en mosaicos de color, columnas transparentes, conectores finos con etiquetas oscuras y esquinas rectas en toda la interfaz.",
                 "Autoguardado incremental con indicador de estado y almacenamiento identificado (SQLite/IndexedDB).",
                 "Copias de seguridad automáticas por intervalo configurable y manuales, con retención y restauración.",
-                "Tema claro/oscuro/sistema, color de acento, textura del canvas, densidad, escala de UI, sombra de los elementos, minimapa y etiquetas de conectores.",
+                "Tema claro/oscuro/sistema, color de acento, textura del canvas, densidad, escala de UI, sombra de los elementos, minimapa, etiquetas de conectores e idioma de la interfaz (portugués, inglés, español y chino).",
                 "Atajos totalmente reasignables con detección de conflictos y restauración de los valores por defecto.",
                 "Adjuntos locales, almacenamiento por dispositivo, sin subidas.",
               ],

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { EditorState, Transaction } from "@codemirror/state";
+import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, drawSelection, keymap, placeholder as cmPlaceholder } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { tags } from "@lezer/highlight";
+import { useT } from "@/features/i18n/useT";
 import { cn } from "@/lib/utils";
 import { livePreview } from "./livePreview";
 import { MarkdownToolbar, applyMarkdownToView } from "./MarkdownToolbar";
@@ -56,19 +57,33 @@ const EDITOR_THEME = EditorView.theme({
 export function MarkdownEditor({
   value,
   onChange,
-  placeholder = "Escreva em Markdown…",
+  placeholder,
   autoFocus = false,
   className,
   compact = false,
-  ariaLabel = "Conteúdo da nota",
+  ariaLabel,
   fontSize = 13.5,
 }: MarkdownEditorProps) {
+  const t = useT();
+  const placeholderText = placeholder ?? t("nodes.markdownEditor.placeholder");
+  const ariaLabelText = ariaLabel ?? t("nodes.note.contentAria");
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const [view, setView] = useState<EditorView | null>(null);
   const [failed, setFailed] = useState(false);
+  const placeholderCompartment = useRef(new Compartment()).current;
+  const attributesCompartment = useRef(new Compartment()).current;
+
+  const contentAttributes = (label: string) =>
+    EditorView.contentAttributes.of({
+      "aria-label": label,
+      role: "textbox",
+      "aria-multiline": "true",
+      spellcheck: "true",
+      autocapitalize: "sentences",
+    });
 
   useEffect(() => {
     const host = hostRef.current;
@@ -116,14 +131,8 @@ export function MarkdownEditor({
           markdown({ base: markdownLanguage }),
           syntaxHighlighting(HIGHLIGHT),
           livePreview(),
-          cmPlaceholder(placeholder),
-          EditorView.contentAttributes.of({
-            "aria-label": ariaLabel,
-            role: "textbox",
-            "aria-multiline": "true",
-            spellcheck: "true",
-            autocapitalize: "sentences",
-          }),
+          placeholderCompartment.of(cmPlaceholder(placeholderText)),
+          attributesCompartment.of(contentAttributes(ariaLabelText)),
           EDITOR_THEME,
           EditorView.updateListener.of((update) => {
             if (update.docChanged) onChangeRef.current(update.state.doc.toString());
@@ -153,6 +162,17 @@ export function MarkdownEditor({
     // A view é criada uma única vez; o valor externo é sincronizado abaixo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const editor = viewRef.current;
+    if (!editor) return;
+    editor.dispatch({
+      effects: [
+        placeholderCompartment.reconfigure(cmPlaceholder(placeholderText)),
+        attributesCompartment.reconfigure(contentAttributes(ariaLabelText)),
+      ],
+    });
+  }, [placeholderText, ariaLabelText, placeholderCompartment, attributesCompartment]);
 
   useEffect(() => {
     const editor = viewRef.current;
@@ -188,8 +208,8 @@ export function MarkdownEditor({
           autoFocus={autoFocus}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
+          placeholder={placeholderText}
+          aria-label={ariaLabelText}
           spellCheck
           className="node-input scrollbar-thin min-h-0 flex-1 resize-none bg-transparent p-1 text-[13px] leading-relaxed placeholder:opacity-45 focus:outline-none"
         />

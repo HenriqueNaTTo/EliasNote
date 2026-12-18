@@ -534,7 +534,7 @@ export const enSite: SiteContent = {
     },
     countOne: "{count} feature in this category",
     countMany: "{count} features in this category",
-    meta: "Remappable shortcuts · interface in Portuguese",
+    meta: "Remappable shortcuts · interface in 4 languages",
     items: {
       "canvas-infinito": {
         title: "Infinite canvas",
@@ -693,7 +693,7 @@ export const enSite: SiteContent = {
       personalizacao: {
         title: "Theme and customization",
         description:
-          "Light, dark or system, six accent colors, density, UI scale, canvas texture and remappable shortcuts.",
+          "Light, dark or system, six accent colors, density, UI scale, canvas texture, remappable shortcuts and a 4-language interface (Portuguese, English, Spanish and Chinese).",
       },
       historico: {
         title: "Reliable history",

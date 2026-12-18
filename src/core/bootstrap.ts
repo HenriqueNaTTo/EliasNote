@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS } from "@/core/domain/constants";
 import { createSeedState } from "@/core/domain/factories";
 import { useAppStore } from "@/core/store";
+import { t } from "@/lib/i18n";
 import { getAdapter } from "./persistence/adapter";
 import { persistenceService } from "./persistence/persistenceService";
 import { loadPersisted } from "./persistence/repository";
@@ -28,7 +29,7 @@ export async function bootstrapApplication(): Promise<BootstrapResult> {
     }
   } catch (error) {
     console.error("[EliasNote] Falha ao carregar dados", error);
-    store.getState().setStatus("error", error instanceof Error ? error.message : "Falha ao carregar dados");
+    store.getState().setStatus("error", error instanceof Error ? error.message : t("core.bootstrap.loadError"));
   }
 
   const seed = createSeedState(DEFAULT_SETTINGS);

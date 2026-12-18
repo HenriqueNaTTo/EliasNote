@@ -13,6 +13,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
 import type { InstallOptions, SetupEnvironment } from "@/setup/api";
 import {
   FeatureCard,
@@ -31,26 +32,31 @@ export function WelcomeScreen({ env }: { env: SetupEnvironment }) {
   return (
     <div className="space-y-4">
       <ScreenHeader
-        eyebrow={updating ? "Atualização" : "Instalação"}
-        title={updating ? "Atualizar o EliasNote" : "Instalar o EliasNote"}
-        description="Canvas infinito para notas, quadros, tarefas e desenhos — 100% offline."
+        eyebrow={t(updating ? "setup.welcome.eyebrowUpdate" : "setup.welcome.eyebrowInstall")}
+        title={t(updating ? "setup.welcome.titleUpdate" : "setup.welcome.titleInstall")}
+        description={t("setup.welcome.description")}
       />
 
       <section className="rounded-xl border border-border bg-card p-5 shadow-node">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold">Versão {env.version} pronta para instalar</h2>
+            <h2 className="text-sm font-semibold">
+              {t("setup.welcome.versionReady", { version: env.version })}
+            </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {updating && env.installed
-                ? `Instalação atual: ${env.installed.version} em ${env.installed.location}`
-                : "Nenhuma instalação anterior encontrada neste usuário do Windows."}
+                ? t("setup.welcome.currentInstall", {
+                    version: env.installed.version,
+                    location: env.installed.location,
+                  })
+                : t("setup.welcome.noPrevious")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {formatBytes(env.payloadBytes)} serão copiados para a pasta escolhida na próxima etapa.
+              {t("setup.welcome.payloadNote", { size: formatBytes(env.payloadBytes) })}
             </p>
           </div>
           <span className="rounded-md border border-primary/25 bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
-            {updating ? "Atualização" : "Novo"}
+            {t(updating ? "setup.welcome.badgeUpdate" : "setup.welcome.badgeNew")}
           </span>
         </div>
 
@@ -59,33 +65,32 @@ export function WelcomeScreen({ env }: { env: SetupEnvironment }) {
         <div className="grid gap-3 sm:grid-cols-2">
           <FeatureCard
             icon={LayoutGrid}
-            title="Notas e quadros"
-            description="Markdown, tarefas, checklists, colunas e quadros aninhados no mesmo canvas."
+            title={t("setup.welcome.featureNotesTitle")}
+            description={t("setup.welcome.featureNotesDescription")}
           />
           <FeatureCard
             icon={Lock}
-            title="Local-first"
-            description="Quadros em SQLite na sua máquina, com exportação para JSON e Markdown."
+            title={t("setup.welcome.featureLocalTitle")}
+            description={t("setup.welcome.featureLocalDescription")}
           />
           <FeatureCard
             icon={PenTool}
-            title="Completo"
-            description="Desenho Excalidraw nativo, importação de cofre Obsidian e exportação em PDF."
+            title={t("setup.welcome.featureCompleteTitle")}
+            description={t("setup.welcome.featureCompleteDescription")}
           />
           <FeatureCard
             icon={RefreshCw}
-            title="Fácil de atualizar"
-            description="Rode este instalador de novo quando quiser; seus dados continuam onde estão."
+            title={t("setup.welcome.featureUpdateTitle")}
+            description={t("setup.welcome.featureUpdateDescription")}
           />
         </div>
       </section>
 
-      <NoteRow icon={ShieldCheck}>
-        A instalação roda só para o seu usuário: não pede administrador, conta nem dados pessoais.
-      </NoteRow>
+      <NoteRow icon={ShieldCheck}>{t("setup.welcome.localOnlyNote")}</NoteRow>
       <NoteRow icon={HardDriveDownload}>
-        Seus quadros ficam em <code className="rounded bg-background/70 px-1 py-px text-[11px]">{env.dataPath}</code> e
-        continuam intactos ao desinstalar.
+        {t("setup.welcome.dataNoteBefore")}
+        <code className="rounded bg-background/70 px-1 py-px text-[11px]">{env.dataPath}</code>
+        {t("setup.welcome.dataNoteAfter")}
       </NoteRow>
     </div>
   );
@@ -106,16 +111,18 @@ export function OptionsScreen({
   return (
     <div className="space-y-4">
       <ScreenHeader
-        eyebrow="Opções"
-        title="Onde instalar"
-        description="A pasta do programa e os atalhos criados no Windows."
+        eyebrow={t("setup.options.eyebrow")}
+        title={t("setup.options.title")}
+        description={t("setup.options.description")}
       />
 
       <section className="rounded-xl border border-border bg-card p-5 shadow-node">
-        <FieldLabel hint="sem necessidade de administrador">Pasta do programa</FieldLabel>
+        <FieldLabel hint={t("setup.options.folderHint")}>
+          {t("setup.options.folderLabel")}
+        </FieldLabel>
         <div className="flex gap-2">
           <Input
-            aria-label="Pasta do programa"
+            aria-label={t("setup.options.folderLabel")}
             value={options.target}
             onChange={(event) => update("target", event.target.value)}
             spellCheck={false}
@@ -123,7 +130,7 @@ export function OptionsScreen({
           />
           <Button variant="outline" onClick={onChooseFolder}>
             <FolderOpen />
-            Escolher pasta
+            {t("setup.options.chooseFolder")}
           </Button>
         </div>
 
@@ -131,29 +138,27 @@ export function OptionsScreen({
 
         <div className="divide-y divide-border">
           <ToggleRow
-            label="Criar atalho na área de trabalho"
-            description="Um ícone do EliasNote na área de trabalho."
+            label={t("setup.options.desktopShortcutLabel")}
+            description={t("setup.options.desktopShortcutDescription")}
             checked={options.desktopShortcut}
             onCheckedChange={(checked) => update("desktopShortcut", checked)}
           />
           <ToggleRow
-            label="Criar atalho no Menu Iniciar"
-            description="O app aparece em Iniciar → Programas → EliasNote."
+            label={t("setup.options.startMenuShortcutLabel")}
+            description={t("setup.options.startMenuShortcutDescription")}
             checked={options.startMenuShortcut}
             onCheckedChange={(checked) => update("startMenuShortcut", checked)}
           />
           <ToggleRow
-            label="Abrir o EliasNote ao concluir"
-            description="Abre o app assim que a instalação terminar."
+            label={t("setup.options.launchAfterLabel")}
+            description={t("setup.options.launchAfterDescription")}
             checked={options.launchAfter}
             onCheckedChange={(checked) => update("launchAfter", checked)}
           />
         </div>
       </section>
 
-      <NoteRow icon={ShieldCheck}>
-        O desinstalador fica na mesma pasta e aparece em Configurações → Aplicativos.
-      </NoteRow>
+      <NoteRow icon={ShieldCheck}>{t("setup.options.uninstallerNote")}</NoteRow>
     </div>
   );
 }
@@ -179,14 +184,18 @@ export function ProgressScreen({
 
   return (
     <div className="space-y-4">
-      <ScreenHeader eyebrow={done ? "Concluído" : "Em andamento"} title={title} description={description} />
+      <ScreenHeader
+        eyebrow={t(done ? "setup.progress.eyebrowDone" : "setup.progress.eyebrowRunning")}
+        title={title}
+        description={description}
+      />
 
       <section className="rounded-xl border border-border bg-card p-5 shadow-node">
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-medium">{detail}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {done ? "Etapas finalizadas" : "Não feche esta janela durante o processo"}
+              {t(done ? "setup.progress.stagesFinished" : "setup.progress.dontClose")}
             </p>
           </div>
           <span className="text-2xl font-semibold tabular-nums">{clamped}%</span>
@@ -197,7 +206,7 @@ export function ProgressScreen({
           aria-valuenow={clamped}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Progresso"
+          aria-label={t("setup.progress.ariaLabel")}
           className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted"
         >
           <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${clamped}%` }} />
@@ -228,13 +237,11 @@ export function DoneScreen({
   return (
     <div className="space-y-4">
       <ScreenHeader
-        eyebrow="Concluído"
-        title={removed ? "EliasNote removido" : "Tudo pronto"}
-        description={
-          removed
-            ? "Os arquivos do programa saíram deste computador."
-            : "O EliasNote está instalado e pronto para abrir."
-        }
+        eyebrow={t("setup.done.eyebrow")}
+        title={t(removed ? "setup.done.titleUninstalled" : "setup.done.titleInstalled")}
+        description={t(
+          removed ? "setup.done.descriptionUninstalled" : "setup.done.descriptionInstalled",
+        )}
       />
 
       <section className="rounded-xl border border-border bg-card p-5 shadow-node">
@@ -244,13 +251,15 @@ export function DoneScreen({
           </span>
           <div className="min-w-0">
             <h2 className="text-sm font-semibold">
-              {removed ? "Remoção concluída" : `EliasNote ${env.version} instalado`}
+              {removed
+                ? t("setup.done.headingUninstalled")
+                : t("setup.done.headingInstalled", { version: env.version })}
             </h2>
             <p className="mt-1 break-all text-xs leading-relaxed text-muted-foreground">{target}</p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               {removed
-                ? "Seus quadros e anexos continuam em " + env.dataPath + "."
-                : "Seus quadros ficam em " + env.dataPath + " e o app abre sem internet."}
+                ? t("setup.done.dataKept", { path: env.dataPath })
+                : t("setup.done.dataLocation", { path: env.dataPath })}
             </p>
           </div>
         </div>
@@ -259,12 +268,12 @@ export function DoneScreen({
           {removed ? null : (
             <Button onClick={onLaunch}>
               <CheckCircle2 />
-              Abrir o EliasNote
+              {t("setup.done.launch")}
             </Button>
           )}
           <Button variant="outline" onClick={onReveal}>
             <FolderOpen />
-            Abrir pasta
+            {t("setup.done.reveal")}
           </Button>
         </div>
       </section>
@@ -284,16 +293,18 @@ export function UninstallScreen({
   return (
     <div className="space-y-4">
       <ScreenHeader
-        eyebrow="Remoção"
-        title="Remover o EliasNote"
-        description="Os arquivos do programa e os atalhos serão apagados deste usuário."
+        eyebrow={t("setup.uninstall.eyebrow")}
+        title={t("setup.uninstall.title")}
+        description={t("setup.uninstall.description")}
       />
 
       <section className="rounded-xl border border-border bg-card p-5 shadow-node">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold">
-              {env.installed ? `Versão instalada: ${env.installed.version}` : "Instalação encontrada"}
+              {env.installed
+                ? t("setup.uninstall.installedVersion", { version: env.installed.version })
+                : t("setup.uninstall.installFound")}
             </h2>
             <p className="mt-1 break-all text-xs leading-relaxed text-muted-foreground">{env.defaultTarget}</p>
           </div>
@@ -305,17 +316,15 @@ export function UninstallScreen({
         <div className="my-4 h-px bg-border" />
 
         <ToggleRow
-          label="Remover também quadros, anexos e configurações"
-          description={`Apaga ${env.dataPath} e não pode ser desfeito. Deixe desligado para reinstalar depois com seus dados.`}
+          label={t("setup.uninstall.removeDataLabel")}
+          description={t("setup.uninstall.removeDataDescription", { path: env.dataPath })}
           checked={removeData}
           onCheckedChange={onChange}
         />
       </section>
 
       <NoteRow icon={removeData ? AlertTriangle : Trash2}>
-        {removeData
-          ? "Atenção: seus quadros e anexos serão apagados junto com o programa."
-          : "Seus quadros e anexos serão mantidos no disco."}
+        {t(removeData ? "setup.uninstall.removeDataWarning" : "setup.uninstall.keepDataNote")}
       </NoteRow>
     </div>
   );

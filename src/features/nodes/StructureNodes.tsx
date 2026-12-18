@@ -9,9 +9,10 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { activeBoard } from "@/core/store/helpers";
 import { boardStats } from "@/core/domain/tree";
-import { DEFAULT_PANEL_COLOR } from "@/core/domain/constants";
+import { DEFAULT_PANEL_COLOR, nodeLabel } from "@/core/domain/constants";
 import { nodesBounds } from "@/core/domain/layout";
 import { importFiles } from "@/core/media/attachments";
 import { cn, sanitizeHexColor, timeAgo, truncate } from "@/lib/utils";
@@ -40,6 +41,7 @@ const BOARD_TILE_COLORS: Record<NodeColor, string> = {
 };
 
 export function ColumnNode({ node }: NodeProps) {
+  const t = useT();
   const board = useAppStore(activeBoard);
   const updateNode = useAppStore((state) => state.updateNode);
   const addNode = useAppStore((state) => state.addNode);
@@ -73,16 +75,16 @@ export function ColumnNode({ node }: NodeProps) {
           onPointerDown={stopDrag}
           onClick={() => updateNode(node.id, { collapsed: !node.collapsed })}
           className="rounded-none p-0.5 text-muted-foreground opacity-70 hover:bg-foreground/5 hover:opacity-100"
-          aria-label={node.collapsed ? "Expandir coluna" : "Recolher coluna"}
+          aria-label={node.collapsed ? t("nodes.column.expand") : t("nodes.column.collapse")}
         >
           {node.collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
         <input
           data-no-drag
           value={node.title ?? ""}
-          onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar coluna" })}
+          onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("nodes.column.edit") })}
           onPointerDown={stopDrag}
-          placeholder="Coluna"
+          placeholder={t("domain.node.column")}
           className="node-input min-w-0 flex-1 text-[12.5px] font-semibold placeholder:opacity-40"
         />
         <span className="shrink-0 px-1 text-[10px] font-medium tabular-nums text-muted-foreground">
@@ -96,47 +98,47 @@ export function ColumnNode({ node }: NodeProps) {
               variant="ghost"
               size="icon-xs"
               className="rounded-none text-muted-foreground opacity-60 hover:bg-foreground/5 hover:opacity-100"
-              aria-label="Ações da coluna"
+              aria-label={t("nodes.column.actions")}
             >
               <MoreHorizontal className="h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Adicionar à coluna</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("nodes.column.addTo")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => addChild("note")}>
-              <NodeTypeIcon type="note" /> Nota
+              <NodeTypeIcon type="note" /> {nodeLabel("note")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("text")}>
-              <NodeTypeIcon type="text" /> Texto
+              <NodeTypeIcon type="text" /> {nodeLabel("text")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("code")}>
-              <NodeTypeIcon type="code" /> Código
+              <NodeTypeIcon type="code" /> {nodeLabel("code")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("task")}>
-              <NodeTypeIcon type="task" /> Tarefa
+              <NodeTypeIcon type="task" /> {nodeLabel("task")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("checklist")}>
-              <NodeTypeIcon type="checklist" /> Checklist
+              <NodeTypeIcon type="checklist" /> {nodeLabel("checklist")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("card")}>
-              <NodeTypeIcon type="card" /> Cartão
+              <NodeTypeIcon type="card" /> {nodeLabel("card")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("drawing")}>
-              <NodeTypeIcon type="drawing" /> Desenho
+              <NodeTypeIcon type="drawing" /> {nodeLabel("drawing")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("palette")}>
-              <NodeTypeIcon type="palette" /> Paleta
+              <NodeTypeIcon type="palette" /> {nodeLabel("palette")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => addChild("table")}>
-              <NodeTypeIcon type="table" /> Tabela
+              <NodeTypeIcon type="table" /> {nodeLabel("table")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => updateNode(node.id, { collapsed: !node.collapsed })}>
               {node.collapsed ? <ChevronDown /> : <ChevronUpGlyph />}
-              {node.collapsed ? "Expandir" : "Recolher"}
+              {node.collapsed ? t("nodes.action.expand") : t("nodes.action.collapse")}
             </DropdownMenuItem>
             <DropdownMenuItem destructive onClick={() => removeNodes([node.id])}>
-              <Trash2 /> Excluir coluna e itens
+              <Trash2 /> {t("nodes.column.deleteWithItems")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -144,13 +146,15 @@ export function ColumnNode({ node }: NodeProps) {
 
       {node.collapsed ? (
         <div className="flex flex-1 items-start px-1 pt-1.5 text-[11px] text-muted-foreground">
-          {children.length} {children.length === 1 ? "item recolhido" : "itens recolhidos"}
+          {t(children.length === 1 ? "nodes.column.hiddenItemOne" : "nodes.column.hiddenItemOther", {
+            count: children.length,
+          })}
         </div>
       ) : children.length === 0 ? (
         <div className="m-1 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-none border border-dashed border-border px-3 text-center">
           <Plus className="h-4 w-4 text-muted-foreground/50" />
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Arraste elementos para esta coluna ou use o menu
+            {t("nodes.column.emptyHint")}
           </p>
         </div>
       ) : (
@@ -162,6 +166,7 @@ export function ColumnNode({ node }: NodeProps) {
 
 /** Fundo colorido independente; fica sempre atrás dos demais elementos. */
 export function PanelNode({ node }: NodeProps) {
+  const t = useT();
   const background = sanitizeHexColor(node.backgroundColor) ?? DEFAULT_PANEL_COLOR;
   const ink = readablePanelInk(background);
   const border = ink === "#f8fafc" ? "rgba(255, 255, 255, 0.20)" : "rgba(15, 23, 42, 0.20)";
@@ -169,8 +174,8 @@ export function PanelNode({ node }: NodeProps) {
     <div
       className="node-panel h-full w-full border"
       style={{ backgroundColor: background, borderColor: border, color: ink }}
-      title={node.title?.trim() || "Painel colorido"}
-      aria-label={node.title?.trim() || "Painel colorido"}
+      title={node.title?.trim() || t("nodes.panel.defaultLabel")}
+      aria-label={node.title?.trim() || t("nodes.panel.defaultLabel")}
     />
   );
 }
@@ -191,6 +196,7 @@ function ChevronUpGlyph() {
 }
 
 export function BoardNode({ node, editing }: NodeProps) {
+  const t = useT();
   const childBoard = useAppStore((state) => (node.childBoardId ? state.boards[node.childBoardId] : undefined));
   const updateNode = useAppStore((state) => state.updateNode);
   const openBoard = useAppStore((state) => state.openBoard);
@@ -206,6 +212,18 @@ export function BoardNode({ node, editing }: NodeProps) {
   );
 
   const stats = childBoard ? boardStats(childBoard) : { nodes: 0, tasks: 0, tasksDone: 0, boards: 0 };
+  const elementText = t(
+    stats.nodes === 1 ? "nodes.board.elementOne" : "nodes.board.elementOther",
+    { count: stats.nodes },
+  );
+  const subboardText = t(
+    stats.boards === 1 ? "nodes.board.subboardOne" : "nodes.board.subboardOther",
+    { count: stats.boards },
+  );
+  const dropCountText = t(
+    dropCount === 1 ? "nodes.board.elementOne" : "nodes.board.elementOther",
+    { count: dropCount },
+  );
 
   const attachFiles = async (files: File[]) => {
     if (!childBoard) return;
@@ -215,7 +233,7 @@ export function BoardNode({ node, editing }: NodeProps) {
       : { x: 140, y: 140 };
     try {
       const store = useAppStore.getState();
-      store.beginTransaction("Adicionar imagens ao quadro");
+      store.beginTransaction(t("nodes.board.addImages"));
       let ids: string[] = [];
       try {
         ids = await importFiles(files, position, { boardId: childBoard.id });
@@ -225,17 +243,17 @@ export function BoardNode({ node, editing }: NodeProps) {
         throw error;
       }
       if (ids.length === 0) {
-        toast.error("Nenhum arquivo pôde ser adicionado.");
+        toast.error(t("nodes.board.noFilesAdded"));
         return;
       }
       toast.success(
         ids.length === 1
-          ? `Anexo adicionado ao quadro "${childBoard.title}"`
-          : `${ids.length} anexos adicionados ao quadro "${childBoard.title}"`,
-        { description: "Abra o quadro para ver e organizar os itens." },
+          ? t("nodes.board.attachmentAddedOne", { board: childBoard.title })
+          : t("nodes.board.attachmentAddedOther", { count: ids.length, board: childBoard.title }),
+        { description: t("nodes.board.attachmentAddedDescription") },
       );
     } catch (error) {
-      toast.error("Falha ao adicionar ao quadro", {
+      toast.error(t("nodes.board.addError"), {
         description: error instanceof Error ? error.message : String(error),
       });
     }
@@ -276,7 +294,7 @@ export function BoardNode({ node, editing }: NodeProps) {
     >
       <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.12em] text-white/80">
         <LayoutDashboard className="h-4 w-4" />
-        <span>Quadro</span>
+        <span>{nodeLabel("board")}</span>
         <button
           type="button"
           data-no-drag
@@ -284,7 +302,7 @@ export function BoardNode({ node, editing }: NodeProps) {
           onClick={() => node.childBoardId && openBoard(node.childBoardId)}
           className="ml-auto rounded-none border border-white/30 px-1.5 py-0.5 text-[10px] font-medium normal-case tracking-normal text-white transition-colors hover:bg-white/15"
         >
-          Abrir
+          {t("common.open")}
         </button>
       </div>
 
@@ -294,24 +312,24 @@ export function BoardNode({ node, editing }: NodeProps) {
             data-no-drag
             autoFocus
             value={node.title ?? ""}
-            onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar quadro" })}
+            onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("nodes.board.edit") })}
             onPointerDown={stopDrag}
             className="node-input text-[16px] font-semibold text-white placeholder:text-white/50"
           />
         ) : (
           <h3 className="line-clamp-2 text-[16px] font-semibold leading-snug">
-            {childBoard?.title ?? node.title ?? "Quadro"}
+            {childBoard?.title ?? node.title ?? nodeLabel("board")}
           </h3>
         )}
         <p className="mt-1 text-[10.5px] text-white/75">
-          {stats.nodes} {stats.nodes === 1 ? "elemento" : "elementos"} · {stats.boards} subquadros
+          {elementText} · {subboardText}
         </p>
       </div>
 
       {dropActive ? (
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-none bg-black/20 ring-2 ring-white/70">
           <span className="rounded-none bg-white px-2 py-1 text-[10px] font-semibold text-foreground shadow">
-            Solte para adicionar ao quadro
+            {t("nodes.board.dropHint")}
           </span>
         </div>
       ) : null}
@@ -319,11 +337,10 @@ export function BoardNode({ node, editing }: NodeProps) {
       {dropMode ? (
         <div className="pointer-events-none absolute inset-0 z-30 flex animate-[node-drop-in_140ms_ease-out] flex-col items-center justify-center gap-1.5 rounded-none bg-black/45 backdrop-blur-[1px]">
           <span className="rounded-none bg-white px-2.5 py-1 text-[10.5px] font-semibold text-foreground shadow">
-            {dropMode === "copy" ? "Soltar para copiar" : "Soltar para mover"} {dropCount}{" "}
-            {dropCount === 1 ? "elemento" : "elementos"}
+            {t(dropMode === "copy" ? "nodes.board.dropCopy" : "nodes.board.dropMove")} {dropCountText}
           </span>
           <span className="text-[9px] font-medium uppercase tracking-[0.16em] text-white/80">
-            {dropMode === "copy" ? "Nova cópia no quadro" : "Segure Alt para copiar"}
+            {t(dropMode === "copy" ? "nodes.board.dropCopySubtitle" : "nodes.board.dropMoveSubtitle")}
           </span>
         </div>
       ) : null}
@@ -336,9 +353,11 @@ export function BoardNode({ node, editing }: NodeProps) {
 }
 
 export function CommentNode({ node }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const toggleResolved = useAppStore((state) => state.toggleCommentResolved);
   const addReply = useAppStore((state) => state.addCommentReply);
+  const author = node.author ?? t("nodes.comment.you");
 
   return (
     <div
@@ -349,10 +368,10 @@ export function CommentNode({ node }: NodeProps) {
     >
       <div className="flex items-center gap-2 px-3 pt-3">
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-none bg-primary/10 text-[10px] font-semibold uppercase text-primary">
-          {(node.author ?? "Você").slice(0, 1)}
+          {author.slice(0, 1)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[11px] font-semibold">{node.author ?? "Você"}</p>
+          <p className="truncate text-[11px] font-semibold">{author}</p>
           <p className="text-[9.5px] text-muted-foreground">{timeAgo(node.updatedAt)}</p>
         </div>
         <span
@@ -363,16 +382,16 @@ export function CommentNode({ node }: NodeProps) {
               : "bg-amber-500/15 text-amber-700 dark:text-amber-300",
           )}
         >
-          {node.resolved ? "Resolvido" : "Aberto"}
+          {node.resolved ? t("nodes.comment.resolved") : t("nodes.comment.open")}
         </span>
       </div>
 
       <textarea
         data-no-drag
         value={node.content ?? ""}
-        onChange={(event) => updateNode(node.id, { content: event.target.value }, { label: "Editar comentário" })}
+        onChange={(event) => updateNode(node.id, { content: event.target.value }, { label: t("nodes.comment.edit") })}
         onPointerDown={stopDrag}
-        placeholder="Escreva um comentário…"
+        placeholder={t("nodes.comment.placeholder")}
         className="node-input scrollbar-thin min-h-0 flex-1 resize-none px-3 text-[12.5px] leading-relaxed placeholder:opacity-40"
       />
 
@@ -394,7 +413,7 @@ export function CommentNode({ node }: NodeProps) {
           onClick={() => toggleResolved(node.id)}
           className="shrink-0 rounded-none bg-foreground/5 px-2 py-1 text-[10px] font-semibold hover:bg-foreground/10"
         >
-          {node.resolved ? "Reabrir" : "Resolver"}
+          {node.resolved ? t("nodes.comment.reopen") : t("nodes.comment.resolve")}
         </button>
       </div>
     </div>
@@ -402,11 +421,12 @@ export function CommentNode({ node }: NodeProps) {
 }
 
 function ReplyInput({ onSubmit }: { onSubmit: (text: string) => void }) {
+  const t = useT();
   return (
     <input
       data-no-drag
       onPointerDown={stopDrag}
-      placeholder="Responder…"
+      placeholder={t("nodes.comment.replyPlaceholder")}
       onKeyDown={(event) => {
         if (event.key !== "Enter") return;
         event.preventDefault();

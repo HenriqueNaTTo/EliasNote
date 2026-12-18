@@ -5,10 +5,23 @@ import { useActiveBoard } from "@/core/store/selectors";
 import { TEMPLATES, templateCategories } from "@/core/domain/templates";
 import type { TemplateDefinition } from "@/core/domain/types";
 import { cn } from "@/lib/utils";
+import type { MessageKey } from "@/lib/i18n";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PromptDialog } from "@/components/feedback/PromptDialog";
+import { useT } from "@/features/i18n/useT";
+
+type TemplateCategory = TemplateDefinition["category"];
+
+const CATEGORY_LABEL_KEYS: Record<TemplateCategory, MessageKey> = {
+  planejamento: "templates.category.planejamento",
+  criativo: "templates.category.criativo",
+  jogo: "templates.category.jogo",
+  projeto: "templates.category.projeto",
+  estudo: "templates.category.estudo",
+  pessoal: "templates.category.pessoal",
+};
 
 const ACCENT_BG: Record<string, string> = {
   none: "bg-muted",
@@ -22,6 +35,7 @@ const ACCENT_BG: Record<string, string> = {
 };
 
 export function TemplatesDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "templates");
   const close = useAppStore((state) => state.closeDialog);
   const applyTemplate = useAppStore((state) => state.applyTemplate);
@@ -37,6 +51,16 @@ export function TemplatesDialog() {
   const all: TemplateDefinition[] = [...TEMPLATES, ...customTemplates];
   const filtered =
     category === "todos" ? all : all.filter((template) => template.category === category);
+  const categories = [
+    { id: "todos", label: t("templates.dialog.categoryAll") },
+    ...templateCategories().map((item) => ({
+      id: item.id,
+      label: t(CATEGORY_LABEL_KEYS[item.id]),
+    })),
+  ];
+  const defaultTemplateName = board
+    ? t("templates.savePrompt.defaultName", { title: board.title })
+    : "";
 
   const apply = (template: TemplateDefinition, target: "current" | "new") => {
     if (target === "current") {
@@ -53,15 +77,15 @@ export function TemplatesDialog() {
         <DialogContent className="max-w-3xl gap-0 p-0">
           <DialogHeader className="border-b border-border px-5 py-4">
             <DialogTitle className="flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-primary" /> Modelos
+              <Wand2 className="h-4 w-4 text-primary" /> {t("templates.dialog.title")}
             </DialogTitle>
             <DialogDescription>
-              Comece com uma estrutura pronta ou salve o quadro atual como modelo reutilizável.
+              {t("templates.dialog.description")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-wrap items-center gap-1 border-b border-border px-4 py-2">
-            {[{ id: "todos", label: "Todos" }, ...templateCategories()].map((item) => (
+            {categories.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -82,9 +106,9 @@ export function TemplatesDialog() {
                 size="xs"
                 onClick={() => setSaving(true)}
                 disabled={!board}
-                title="Salvar o quadro atual como modelo"
+                title={t("templates.dialog.saveCurrentTitle")}
               >
-                <LayoutTemplate className="h-3 w-3" /> Salvar quadro atual
+                <LayoutTemplate className="h-3 w-3" /> {t("templates.dialog.saveCurrent")}
               </Button>
             </div>
           </div>
@@ -101,7 +125,7 @@ export function TemplatesDialog() {
                   </div>
                   <div className="mt-2 flex items-center gap-1.5">
                     <p className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">{template.name}</p>
-                    {template.custom ? <Badge variant="outline">Meu modelo</Badge> : null}
+                    {template.custom ? <Badge variant="outline">{t("templates.dialog.customBadge")}</Badge> : null}
                   </div>
                   <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
                     {template.description}
@@ -114,13 +138,13 @@ export function TemplatesDialog() {
                       disabled={!board}
                       onClick={() => apply(template, "current")}
                     >
-                      <Check className="h-3 w-3" /> Usar neste quadro
+                      <Check className="h-3 w-3" /> {t("templates.dialog.useInCurrent")}
                     </Button>
                     <Button
                       size="icon-xs"
                       variant="ghost"
-                      aria-label="Usar em novo quadro"
-                      title="Criar novo quadro com este modelo"
+                      aria-label={t("templates.dialog.useInNewAria")}
+                      title={t("templates.dialog.useInNewTitle")}
                       onClick={() => apply(template, "new")}
                     >
                       <LayoutTemplate className="h-3.5 w-3.5" />
@@ -129,7 +153,7 @@ export function TemplatesDialog() {
                       <Button
                         size="icon-xs"
                         variant="ghost"
-                        aria-label="Excluir modelo"
+                        aria-label={t("templates.dialog.deleteAria")}
                         className="text-muted-foreground hover:text-destructive"
                         onClick={() => deleteCustomTemplate(template.id)}
                       >
@@ -143,8 +167,8 @@ export function TemplatesDialog() {
           </div>
 
           <div className="flex items-center justify-between border-t border-border px-4 py-2 text-[10.5px] text-muted-foreground">
-            <span>{filtered.length} modelos</span>
-            <span>Os modelos inserem elementos ao lado da área visível.</span>
+            <span>{t("templates.dialog.count", { count: filtered.length })}</span>
+            <span>{t("templates.dialog.footerHint")}</span>
           </div>
         </DialogContent>
       </Dialog>
@@ -152,11 +176,11 @@ export function TemplatesDialog() {
       <PromptDialog
         open={saving}
         onOpenChange={setSaving}
-        title="Salvar quadro como modelo"
-        description="O modelo guarda notas, colunas, tarefas e desenhos (sem os quadros aninhados)."
-        label="Nome do modelo"
-        defaultValue={board ? `${board.title} — modelo` : ""}
-        confirmLabel="Salvar modelo"
+        title={t("templates.savePrompt.title")}
+        description={t("templates.savePrompt.description")}
+        label={t("templates.savePrompt.label")}
+        defaultValue={defaultTemplateName}
+        confirmLabel={t("templates.savePrompt.confirm")}
         onSubmit={(name) => saveBoardAsTemplate(name)}
       />
     </>

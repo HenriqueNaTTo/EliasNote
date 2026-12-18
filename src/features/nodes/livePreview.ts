@@ -14,6 +14,7 @@ import {
   planLivePreview,
   type LivePreviewMarkKind,
 } from "@/lib/livePreview";
+import { t } from "@/lib/i18n";
 
 const MARK_CLASS: Record<LivePreviewMarkKind, string> = {
   strong: "cm-md-strong",
@@ -56,7 +57,10 @@ class TaskWidget extends WidgetType {
     checkbox.type = "checkbox";
     checkbox.className = "cm-md-checkbox";
     checkbox.checked = this.checked;
-    checkbox.setAttribute("aria-label", this.checked ? "Marcar tarefa como pendente" : "Concluir tarefa");
+    checkbox.setAttribute(
+      "aria-label",
+      t(this.checked ? "nodes.livePreview.uncheckTask" : "nodes.livePreview.checkTask"),
+    );
     checkbox.addEventListener("mousedown", (event) => event.preventDefault());
     checkbox.addEventListener("click", (event) => {
       event.preventDefault();

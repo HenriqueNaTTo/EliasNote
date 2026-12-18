@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { PenTool, Sparkles } from "lucide-react";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { Button } from "@/components/ui/button";
 import { sketchBackground } from "@/core/domain/sketch";
 import { SketchView } from "@/features/drawing/native/SketchView";
@@ -12,6 +13,7 @@ import type { NodeProps } from "./types";
  * miniatura de cenas Excalidraw antigas, conforme `drawingEngine`.
  */
 export function DrawingNode({ node }: NodeProps) {
+  const t = useT();
   const openDrawing = useAppStore((state) => state.openDrawing);
   const openSketch = useAppStore((state) => state.openSketch);
   const native =
@@ -32,19 +34,19 @@ export function DrawingNode({ node }: NodeProps) {
         {native ? (
           elementCount > 0 && node.sketch ? (
             <div className="h-full w-full p-2">
-              <SketchView sketch={node.sketch} alt={node.title || "Desenho"} />
+              <SketchView sketch={node.sketch} alt={node.title || t("domain.node.drawing")} />
             </div>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-foreground">
               <PenTool className="h-6 w-6 opacity-40" />
-              <span className="text-[11px] font-medium">Desenho vazio</span>
-              <span className="text-[10px] opacity-60">Caneta, formas, texto e setas</span>
+              <span className="text-[11px] font-medium">{t("nodes.drawing.empty")}</span>
+              <span className="text-[10px] opacity-60">{t("nodes.drawing.nativeHint")}</span>
             </div>
           )
         ) : thumbnail ? (
           <img
             src={thumbnail}
-            alt={node.title || "Desenho"}
+            alt={node.title || t("domain.node.drawing")}
             draggable={false}
             className="h-full w-full object-contain p-2"
           />
@@ -53,13 +55,20 @@ export function DrawingNode({ node }: NodeProps) {
             {elementCount === 0 ? (
               <>
                 <PenTool className="h-6 w-6 opacity-40" />
-                <span className="text-[11px] font-medium">Desenho vazio</span>
-                <span className="text-[10px] opacity-60">Cena Excalidraw</span>
+                <span className="text-[11px] font-medium">{t("nodes.drawing.empty")}</span>
+                <span className="text-[10px] opacity-60">{t("nodes.drawing.sceneHint")}</span>
               </>
             ) : (
               <>
                 <Sparkles className="h-5 w-5 opacity-40" />
-                <span className="text-[11px] opacity-70">{elementCount} elementos</span>
+                <span className="text-[11px] opacity-70">
+                  {t(
+                    elementCount === 1
+                      ? "nodes.drawing.elementCountOne"
+                      : "nodes.drawing.elementCountOther",
+                    { count: elementCount },
+                  )}
+                </span>
               </>
             )}
           </div>
@@ -67,9 +76,11 @@ export function DrawingNode({ node }: NodeProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1.5">
-        <span className="line-clamp-1 flex-1 text-[11px] font-medium">{node.title || "Desenho"}</span>
+        <span className="line-clamp-1 flex-1 text-[11px] font-medium">
+          {node.title || t("domain.node.drawing")}
+        </span>
         <span className="shrink-0 text-[9px] uppercase tracking-wide text-muted-foreground">
-          {native ? "Nativo" : "Excalidraw"}
+          {native ? t("nodes.drawing.native") : "Excalidraw"}
         </span>
         <div className="flex items-center gap-1" data-no-drag>
           <Button
@@ -80,7 +91,7 @@ export function DrawingNode({ node }: NodeProps) {
             className="h-6 rounded-none px-1.5 text-[10px] opacity-0 transition-opacity group-hover/drawing:opacity-100"
             onClick={open}
           >
-            <PenTool className="h-3 w-3" /> Editar
+            <PenTool className="h-3 w-3" /> {t("common.edit")}
           </Button>
         </div>
       </div>

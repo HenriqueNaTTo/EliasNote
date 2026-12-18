@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { isTauriRuntime } from "@/core/persistence/adapter";
 import { openExternal } from "@/lib/platform";
+import { t } from "@/lib/i18n";
 import { isNewerVersion } from "./version";
 
 export const REPOSITORY = "HenriqueNaTTo/EliasNote";
@@ -92,7 +93,7 @@ export async function fetchLatestRelease(): Promise<UpdateInfo | null> {
     headers: { Accept: "application/vnd.github+json" },
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`GitHub respondeu ${response.status}`);
+  if (!response.ok) throw new Error(t("update.error.githubStatus", { status: response.status }));
   const payload = (await response.json()) as ReleasePayload;
   const tag = payload.tag_name?.trim();
   if (!tag || payload.draft) return null;
@@ -177,10 +178,10 @@ let installInFlight: Promise<void> | null = null;
 export async function installUpdate(): Promise<void> {
   if (installInFlight) return installInFlight;
   const info = state.info;
-  if (!info) throw new Error("Nenhuma atualização disponível.");
+  if (!info) throw new Error(t("update.error.noneAvailable"));
   const asset = selectInstallerAsset(info);
   if (!asset) {
-    throw new Error("Esta release não tem um instalador compatível com a plataforma atual.");
+    throw new Error(t("update.error.noCompatibleAsset"));
   }
 
   installInFlight = (async () => {

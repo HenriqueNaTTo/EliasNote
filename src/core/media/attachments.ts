@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "@/lib/i18n";
 import type { Point } from "@/lib/geometry";
 import { uid } from "@/lib/utils";
 import type { ID } from "@/core/domain/types";
@@ -80,7 +81,7 @@ export function readFileAsText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(reader.error ?? new Error("Falha ao ler arquivo"));
+    reader.onerror = () => reject(reader.error ?? new Error(t("core.attachments.readError")));
     reader.readAsText(file);
   });
 }

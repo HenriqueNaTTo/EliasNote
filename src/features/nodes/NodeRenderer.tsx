@@ -1,4 +1,5 @@
 import type { CanvasNode } from "@/core/domain/types";
+import { useT } from "@/features/i18n/useT";
 import { CardNode } from "./CardNode";
 import { ChecklistNode } from "./ChecklistNode";
 import { CodeNode } from "./CodeNode";
@@ -19,6 +20,7 @@ interface NodeRendererProps {
 
 /** Ponto único de renderização por tipo de elemento (extensível). */
 export function NodeRenderer({ node, editing, selected }: NodeRendererProps) {
+  const t = useT();
   const props = { node, editing, selected };
   switch (node.type) {
     case "note":
@@ -58,7 +60,7 @@ export function NodeRenderer({ node, editing, selected }: NodeRendererProps) {
     default:
       return (
         <div className="grid h-full place-items-center rounded-xl border border-dashed bg-muted text-xs text-muted-foreground">
-          Elemento desconhecido
+          {t("nodes.unknownElement")}
         </div>
       );
   }

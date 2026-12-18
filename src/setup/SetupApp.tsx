@@ -1,7 +1,15 @@
 import { Loader2 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  getRuntimeLocale,
+  setRuntimeLocale,
+  translate,
+  type Locale,
+  type MessageKey,
+  type TranslateParams,
+} from "@/lib/i18n";
 import { tauriSetupApi } from "@/setup/api";
 import type { InstallOptions, SetupApi, SetupEnvironment, SetupProgress } from "@/setup/api";
 import { LocalNote, ScreenHeader, Sidebar, TopBar } from "@/setup/parts";
@@ -21,25 +29,31 @@ type Phase =
 
 const THEME_KEY = "eliasnote-setup-theme";
 
-const INSTALL_STEPS: StepDescriptor[] = [
-  { id: "welcome", label: "Bem-vindo" },
-  { id: "options", label: "Opções" },
-  { id: "installation", label: "Instalação" },
-  { id: "done", label: "Concluído" },
+const INSTALL_STEPS: { id: SetupStep; labelKey: MessageKey }[] = [
+  { id: "welcome", labelKey: "setup.steps.welcome" },
+  { id: "options", labelKey: "setup.steps.options" },
+  { id: "installation", labelKey: "setup.steps.installation" },
+  { id: "done", labelKey: "setup.steps.done" },
 ];
 
-const UNINSTALL_STEPS: StepDescriptor[] = [
-  { id: "welcome", label: "Remover" },
-  { id: "done", label: "Concluído" },
+const UNINSTALL_STEPS: { id: SetupStep; labelKey: MessageKey }[] = [
+  { id: "welcome", labelKey: "setup.steps.remove" },
+  { id: "done", labelKey: "setup.steps.done" },
 ];
 
 const describeError = (cause: unknown): string => {
   if (typeof cause === "string") return cause;
   if (cause instanceof Error) return cause.message;
-  return "Falha inesperada durante a instalação.";
+  return translate(getRuntimeLocale(), "setup.error.unexpected");
 };
 
 export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
+  const [locale, setLocale] = useState<Locale>("pt");
+  setRuntimeLocale(locale);
+  const t = useMemo(
+    () => (key: MessageKey, params?: TranslateParams) => translate(locale, key, params),
+    [locale],
+  );
   const [env, setEnv] = useState<SetupEnvironment | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [dark, setDark] = useState(() => {
@@ -116,31 +130,41 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
   const startInstall = useCallback(async () => {
     setError(null);
     setPhase("installing");
-    setProgress({ stage: "prepare", percent: 0, detail: "Iniciando a instalação" });
+    setProgress({ stage: "prepare", percent: 0, detail: t("setup.progress.installStart") });
     try {
       await api.install(options);
-      setProgress((current) => ({ ...current, stage: "finish", percent: 100, detail: "Instalação concluída" }));
+      setProgress((current) => ({
+        ...current,
+        stage: "finish",
+        percent: 100,
+        detail: t("setup.progress.installDone"),
+      }));
       setPhase("done");
     } catch (cause) {
       setError(describeError(cause));
       setPhase("error");
     }
-  }, [api, options]);
+  }, [api, options, t]);
 
   const startUninstall = useCallback(async () => {
     if (!env) return;
     setError(null);
     setPhase("uninstalling");
-    setProgress({ stage: "shortcuts", percent: 0, detail: "Iniciando a remoção" });
+    setProgress({ stage: "shortcuts", percent: 0, detail: t("setup.progress.uninstallStart") });
     try {
       await api.uninstall({ target: env.defaultTarget, removeData });
-      setProgress((current) => ({ ...current, stage: "finish", percent: 100, detail: "Remoção concluída" }));
+      setProgress((current) => ({
+        ...current,
+        stage: "finish",
+        percent: 100,
+        detail: t("setup.progress.uninstallDone"),
+      }));
       setPhase("done");
     } catch (cause) {
       setError(describeError(cause));
       setPhase("error");
     }
-  }, [api, env, removeData]);
+  }, [api, env, removeData, t]);
 
   const chooseFolder = useCallback(async () => {
     try {
@@ -166,7 +190,9 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
               ? "options"
               : "welcome";
 
-  const steps = uninstallMode ? UNINSTALL_STEPS : INSTALL_STEPS;
+  const steps: StepDescriptor[] = (uninstallMode ? UNINSTALL_STEPS : INSTALL_STEPS).map(
+    (step) => ({ id: step.id, label: t(step.labelKey) }),
+  );
 
   const canInstall = options.target.trim().length > 0;
 
@@ -175,7 +201,7 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
       return (
         <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
           <Loader2 className="mr-2 size-4 animate-spin" />
-          Preparando o assistente…
+          {t("setup.loading.preparing")}
         </div>
       );
     }
@@ -183,12 +209,14 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
     if (phase === "installing" || phase === "uninstalling") {
       return (
         <ProgressScreen
-          title={uninstallMode ? "Removendo o EliasNote" : "Instalando o EliasNote"}
-          description={
+          title={t(
+            uninstallMode ? "setup.progress.uninstallTitle" : "setup.progress.installTitle",
+          )}
+          description={t(
             uninstallMode
-              ? "Removendo arquivos, atalhos e o registro do programa."
-              : "Copiando o aplicativo, criando atalhos e registrando no Windows."
-          }
+              ? "setup.progress.uninstallDescription"
+              : "setup.progress.installDescription",
+          )}
           stages={uninstallMode ? UNINSTALL_STAGES : INSTALL_STAGES}
           stage={progress.stage}
           percent={progress.percent}
@@ -227,12 +255,14 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
     return (
       <div className="space-y-4">
         <ScreenHeader
-          eyebrow="Algo deu errado"
-          title="Não foi possível concluir"
-          description="Nada foi alterado além do necessário. Confira a mensagem abaixo."
+          eyebrow={t("setup.error.eyebrow")}
+          title={t("setup.error.title")}
+          description={t("setup.error.description")}
         />
         <section className="rounded-xl border border-destructive/30 bg-card p-5 shadow-node">
-          <p className="text-sm font-medium text-destructive">{error ?? "Falha inesperada."}</p>
+          <p className="text-sm font-medium text-destructive">
+            {error ?? t("setup.error.fallback")}
+          </p>
         </section>
       </div>
     );
@@ -243,15 +273,17 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
       return (
         <>
           <p className="text-xs text-muted-foreground">
-            {phase === "loading" ? "Lendo a instalação atual" : "Não feche esta janela durante o processo"}
+            {phase === "loading"
+              ? t("setup.footer.reading")
+              : t("setup.progress.dontClose")}
           </p>
           <div className="flex items-center gap-2">
             <Button variant="ghost" onClick={closeWindow} disabled={phase !== "loading"}>
-              Cancelar
+              {t("setup.footer.cancel")}
             </Button>
             <Button disabled>
               <Loader2 className="animate-spin" />
-              {uninstallMode ? "Removendo" : "Instalando"}
+              {t(uninstallMode ? "setup.footer.removing" : "setup.footer.installing")}
             </Button>
           </div>
         </>
@@ -262,9 +294,13 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
       return (
         <>
           <p className="text-xs text-muted-foreground">
-            {uninstallMode ? "O desinstalador também sai da pasta" : "Atalhos criados conforme as opções escolhidas"}
+            {t(
+              uninstallMode
+                ? "setup.footer.uninstallerRemoved"
+                : "setup.footer.shortcutsCreated",
+            )}
           </p>
-          <Button onClick={closeWindow}>Fechar</Button>
+          <Button onClick={closeWindow}>{t("setup.footer.close")}</Button>
         </>
       );
     }
@@ -272,13 +308,13 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
     if (phase === "confirm-uninstall") {
       return (
         <>
-          <p className="text-xs text-muted-foreground">Esta ação remove o programa deste usuário do Windows.</p>
+          <p className="text-xs text-muted-foreground">{t("setup.footer.uninstallWarning")}</p>
           <div className="flex items-center gap-2">
             <Button variant="ghost" onClick={closeWindow}>
-              Cancelar
+              {t("setup.footer.cancel")}
             </Button>
             <Button variant="destructive" onClick={() => void startUninstall()}>
-              Remover o EliasNote
+              {t("setup.footer.removeApp")}
             </Button>
           </div>
         </>
@@ -288,12 +324,14 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
     if (phase === "error") {
       return (
         <>
-          <p className="text-xs text-muted-foreground">Você pode voltar e tentar de novo.</p>
+          <p className="text-xs text-muted-foreground">{t("setup.footer.errorHint")}</p>
           <div className="flex items-center gap-2">
             <Button variant="ghost" onClick={closeWindow}>
-              Fechar
+              {t("setup.footer.close")}
             </Button>
-            <Button onClick={() => setPhase(uninstallMode ? "confirm-uninstall" : "options")}>Voltar</Button>
+            <Button onClick={() => setPhase(uninstallMode ? "confirm-uninstall" : "options")}>
+              {t("setup.footer.back")}
+            </Button>
           </div>
         </>
       );
@@ -302,13 +340,13 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
     if (phase === "options") {
       return (
         <>
-          <p className="text-xs text-muted-foreground">A instalação não pede privilégios de administrador.</p>
+          <p className="text-xs text-muted-foreground">{t("setup.footer.noAdmin")}</p>
           <div className="flex items-center gap-2">
             <Button variant="ghost" onClick={() => setPhase("welcome")}>
-              Voltar
+              {t("setup.footer.back")}
             </Button>
             <Button onClick={() => void startInstall()} disabled={!canInstall}>
-              Instalar o EliasNote
+              {t("setup.footer.installApp")}
             </Button>
           </div>
         </>
@@ -317,12 +355,12 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
 
     return (
       <>
-        <p className="text-xs text-muted-foreground">Ao continuar, você escolhe onde instalar.</p>
+        <p className="text-xs text-muted-foreground">{t("setup.footer.welcomeHint")}</p>
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={closeWindow}>
-            Cancelar
+            {t("setup.footer.cancel")}
           </Button>
-          <Button onClick={() => setPhase("options")}>Continuar</Button>
+          <Button onClick={() => setPhase("options")}>{t("setup.footer.continue")}</Button>
         </div>
       </>
     );
@@ -333,6 +371,8 @@ export function SetupApp({ api = tauriSetupApi }: { api?: SetupApi }) {
       <TopBar
         version={env?.version ?? "0.2.0"}
         dark={dark}
+        locale={locale}
+        onLocaleChange={setLocale}
         onToggleTheme={() => setDark((current) => !current)}
         onClose={closeWindow}
       />

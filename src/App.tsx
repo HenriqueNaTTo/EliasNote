@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Toaster } from "sonner";
+import { getLocaleEntry } from "@/lib/i18n";
+import { useT } from "@/features/i18n/useT";
 import { bootstrapApplication } from "@/core/bootstrap";
 import { useAppStore } from "@/core/store";
 import { AppMark } from "@/components/brand/AppMark";
@@ -18,19 +20,25 @@ import { Button } from "@/components/ui/button";
 let bootstrapped = false;
 
 export default function App() {
+  const t = useT();
   const hydrated = useAppStore((state) => state.hydrated);
   const presenting = useAppStore((state) => state.presentation !== null);
+  const language = useAppStore((state) => state.settings.language);
   const [bootError, setBootError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useTheme();
   useAppHotkeys();
 
   useEffect(() => {
+    document.documentElement.lang = getLocaleEntry(language).htmlLang;
+  }, [language]);
+
+  useEffect(() => {
     if (bootstrapped) return;
     bootstrapped = true;
     void bootstrapApplication().catch((error: unknown) => {
       console.error(error);
-      setBootError(error instanceof Error ? error.message : "Falha ao iniciar o EliasNote");
+      setBootError(error instanceof Error ? error.message : t("app.bootError"));
     });
   }, [attempt]);
 
@@ -42,9 +50,7 @@ export default function App() {
         </div>
         <div className="text-center">
           <p className="text-sm font-semibold tracking-tight">EliasNote</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Organização visual local-first · 100% offline
-          </p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{t("app.tagline")}</p>
         </div>
         {bootError ? (
           <div className="flex max-w-sm flex-col items-center gap-2">
@@ -58,12 +64,12 @@ export default function App() {
                 setAttempt((value) => value + 1);
               }}
             >
-              <RefreshCw className="h-3.5 w-3.5" /> Tentar novamente
+              <RefreshCw className="h-3.5 w-3.5" /> {t("app.retry")}
             </Button>
           </div>
         ) : (
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Carregando dados locais…
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("app.loadingData")}
           </div>
         )}
       </div>

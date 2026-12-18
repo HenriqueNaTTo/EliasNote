@@ -19,6 +19,7 @@ import {
 } from "@/core/import/vaultPlatform";
 import type { VaultEntry, VaultModel } from "@/core/import/vaultTypes";
 import { formatBytes, uid } from "@/lib/utils";
+import { useT } from "@/features/i18n/useT";
 import {
   Dialog,
   DialogContent,
@@ -46,6 +47,7 @@ interface Progress {
 
 /** Importa um cofre Obsidian (pasta com Markdown, canvas e anexos). */
 export function ObsidianImportDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "obsidian");
   const close = useAppStore((state) => state.closeDialog);
   const importVault = useAppStore((state) => state.importVault);
@@ -92,19 +94,17 @@ export function ObsidianImportDialog() {
       const rootName = vaultNameFromPath(root);
       const parsed = parseVaultEntries(scanned, rootName);
       if (parsed.notes.length + parsed.canvases.length + parsed.drawings.length === 0) {
-        setError(
-          "Nenhuma nota, canvas ou desenho encontrado. Confirme se a pasta selecionada é a raiz do cofre (a que contém os arquivos .md).",
-        );
+        setError(t("import.obsidian.error.noContentRoot"));
         return;
       }
       setEntries(scanned);
       setModel(parsed);
       setVaultName(rootName);
-      setWorkspaceName(`Obsidian · ${rootName}`);
+      setWorkspaceName(t("import.obsidian.workspaceName", { name: rootName }));
       setScanTruncated(truncated);
       if (truncated) {
-        toast.warning("Cofre muito grande", {
-          description: "Foram lidos os primeiros 20.000 arquivos; importe subpastas separadamente para o restante.",
+        toast.warning(t("import.obsidian.warning.truncatedTitle"), {
+          description: t("import.obsidian.warning.truncatedDescription"),
         });
       }
     } catch (scanError) {
@@ -113,7 +113,7 @@ export function ObsidianImportDialog() {
           ? scanError.message
           : typeof scanError === "string"
             ? scanError
-            : "Falha ao ler a pasta do cofre.",
+            : t("import.obsidian.error.readVault"),
       );
     } finally {
       if (token === readToken.current) {
@@ -135,7 +135,7 @@ export function ObsidianImportDialog() {
             ? dialogError.message
             : typeof dialogError === "string"
               ? dialogError
-              : "Não foi possível abrir o seletor de pastas.",
+              : t("import.obsidian.error.openPicker"),
         );
       }
       return;
@@ -147,7 +147,7 @@ export function ObsidianImportDialog() {
     const files = Array.from(fileList);
     if (files.length === 0) return;
     if (files.length > MAX_FILES) {
-      setError(`O cofre tem ${files.length} arquivos. Selecione uma pasta menor (limite: ${MAX_FILES}).`);
+      setError(t("import.obsidian.error.tooManyFiles", { count: files.length, limit: MAX_FILES }));
       return;
     }
 
@@ -158,7 +158,7 @@ export function ObsidianImportDialog() {
     setEntries([]);
     setScanTruncated(false);
 
-    const rootName = files[0].webkitRelativePath?.split("/")[0] || "Cofre Obsidian";
+    const rootName = files[0].webkitRelativePath?.split("/")[0] || t("import.vault.fallbackName");
     const parsedEntries: VaultEntry[] = [];
     let done = 0;
 
@@ -166,7 +166,7 @@ export function ObsidianImportDialog() {
       for (const file of files) {
         done += 1;
         if (done % 25 === 0) {
-          setProgress({ done, total: files.length, label: "Lendo arquivos" });
+          setProgress({ done, total: files.length, label: t("import.obsidian.progress.readingFiles") });
         }
         if (token !== readToken.current) return;
 
@@ -199,17 +199,15 @@ export function ObsidianImportDialog() {
 
       const parsed = parseVaultEntries(parsedEntries, rootName);
       if (parsed.notes.length + parsed.canvases.length + parsed.drawings.length === 0) {
-        setError(
-          "Nenhuma nota, canvas ou desenho encontrado. Selecione a pasta raiz do cofre (a que contém os arquivos .md).",
-        );
+        setError(t("import.obsidian.error.noContent"));
         return;
       }
       setEntries(parsedEntries);
       setModel(parsed);
       setVaultName(rootName);
-      setWorkspaceName(`Obsidian · ${rootName}`);
+      setWorkspaceName(t("import.obsidian.workspaceName", { name: rootName }));
     } catch (readError) {
-      setError(readError instanceof Error ? readError.message : "Falha ao ler a pasta selecionada.");
+      setError(readError instanceof Error ? readError.message : t("import.obsidian.error.readFolder"));
     } finally {
       if (token === readToken.current) {
         setBusy(false);
@@ -234,7 +232,7 @@ export function ObsidianImportDialog() {
 
       for (const path of attachmentPaths) {
         done += 1;
-        setProgress({ done, total, label: "Salvando anexos" });
+        setProgress({ done, total, label: t("import.obsidian.progress.savingAttachments") });
         const entry = byPath.get(path);
         if (!entry) continue;
         if (entry.file) {
@@ -253,22 +251,27 @@ export function ObsidianImportDialog() {
       }
 
       const plan = createVaultPlan(model, {
-        workspaceName: workspaceName.trim() || `Obsidian · ${vaultName}`,
+        workspaceName: workspaceName.trim() || t("import.obsidian.workspaceName", { name: vaultName }),
         rootBoardTitle: vaultName,
         attachmentIds,
         includeUnreferencedAttachments: includeUnreferenced,
       });
       const workspaceId = importVault(plan);
-      if (!workspaceId) throw new Error("Não foi possível criar o workspace de importação.");
+      if (!workspaceId) throw new Error(t("import.obsidian.error.createWorkspace"));
       useAppStore.getState().bumpAttachments();
 
       const { stats } = plan;
-      toast.success("Cofre Obsidian importado", {
-        description: `${stats.notes} notas · ${stats.canvases} canvas · ${stats.drawings} desenhos · ${stats.attachments} anexos`,
+      toast.success(t("import.obsidian.toast.successTitle"), {
+        description: t("import.obsidian.toast.successDescription", {
+          notes: stats.notes,
+          canvases: stats.canvases,
+          drawings: stats.drawings,
+          attachments: stats.attachments,
+        }),
       });
       close();
     } catch (importError) {
-      setError(importError instanceof Error ? importError.message : "Falha ao importar o cofre.");
+      setError(importError instanceof Error ? importError.message : t("import.obsidian.error.importVault"));
     } finally {
       setBusy(false);
       setProgress(null);
@@ -280,12 +283,9 @@ export function ObsidianImportDialog() {
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Wand2 className="h-4 w-4 text-primary" /> Importar cofre do Obsidian
+            <Wand2 className="h-4 w-4 text-primary" /> {t("import.obsidian.title")}
           </DialogTitle>
-          <DialogDescription>
-            Selecione a pasta raiz do cofre. Pastas viram quadros, notas viram cartões Markdown, anexos ficam
-            locais e canvas/desenhos são convertidos.
-          </DialogDescription>
+          <DialogDescription>{t("import.obsidian.description")}</DialogDescription>
         </DialogHeader>
 
         <input
@@ -311,20 +311,26 @@ export function ObsidianImportDialog() {
               <>
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
                 <p className="text-xs font-medium">
-                  {progress ? `${progress.label} ${progress.done}/${progress.total}` : "Lendo cofre…"}
+                  {progress
+                    ? t("import.obsidian.progress.label", {
+                        label: progress.label,
+                        done: progress.done,
+                        total: progress.total,
+                      })
+                    : t("import.obsidian.progress.readingVault")}
                 </p>
               </>
             ) : (
               <>
                 <FolderOpen className="h-7 w-7 text-muted-foreground" />
-                <p className="text-sm font-medium">Escolher pasta do cofre</p>
+                <p className="text-sm font-medium">{t("import.obsidian.picker.choose")}</p>
                 <p className="max-w-sm text-[11px] leading-relaxed text-muted-foreground">
                   {isTauriRuntime()
-                    ? "Abrirá o seletor nativo de pastas do sistema. Nada é enviado para servidores."
-                    : "No navegador, selecione a pasta do cofre pelo seletor. Nada é enviado para servidores."}
+                    ? t("import.obsidian.picker.nativeHint")
+                    : t("import.obsidian.picker.browserHint")}
                 </p>
                 <span className="mt-1 text-[10px] text-muted-foreground">
-                  .obsidian, .trash e node_modules são ignorados
+                  {t("import.obsidian.picker.ignored")}
                 </span>
               </>
             )}
@@ -334,12 +340,15 @@ export function ObsidianImportDialog() {
         {model ? (
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-              <Metric label="Notas" value={model.notes.length} />
-              <Metric label="Pastas" value={model.folders.length} />
-              <Metric label="Canvas" value={model.canvases.length} />
-              <Metric label="Desenhos" value={model.drawings.length} />
-              <Metric label="Anexos" value={model.attachments.length} />
-              <Metric label="Anexos usados" value={model.referencedAttachments.length} />
+              <Metric label={t("import.obsidian.metric.notes")} value={model.notes.length} />
+              <Metric label={t("import.obsidian.metric.folders")} value={model.folders.length} />
+              <Metric label={t("import.obsidian.metric.canvases")} value={model.canvases.length} />
+              <Metric label={t("import.obsidian.metric.drawings")} value={model.drawings.length} />
+              <Metric label={t("import.obsidian.metric.attachments")} value={model.attachments.length} />
+              <Metric
+                label={t("import.obsidian.metric.referencedAttachments")}
+                value={model.referencedAttachments.length}
+              />
             </div>
 
             <div className="rounded-lg border border-border bg-muted/40 p-3">
@@ -348,31 +357,32 @@ export function ObsidianImportDialog() {
                   <p className="text-[11px] font-medium">
                     {vaultName}
                     <span className="ml-2 font-normal text-muted-foreground">
-                      {model.skipped.length > 0 ? `${model.skipped.length} arquivos ignorados` : "cofre lido"}
+                      {model.skipped.length > 0
+                        ? t("import.obsidian.summary.skipped", { count: model.skipped.length })
+                        : t("import.obsidian.summary.read")}
                     </span>
                   </p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
-                    {entries.length} arquivos catalogados · {formatBytes(
-                      entries.reduce((sum, entry) => sum + entry.size, 0),
-                    )}{" "}
-                    no total
+                    {t("import.obsidian.summary.cataloged", {
+                      count: entries.length,
+                      size: formatBytes(entries.reduce((sum, entry) => sum + entry.size, 0)),
+                    })}
                   </p>
                 </div>
                 <Button variant="ghost" size="xs" onClick={() => void chooseFolder()} disabled={busy}>
-                  <RefreshCw className="h-3 w-3" /> Trocar pasta
+                  <RefreshCw className="h-3 w-3" /> {t("import.obsidian.picker.change")}
                 </Button>
               </div>
               {model.unresolvedLinks > 0 ? (
                 <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-amber-700 dark:text-amber-400">
                   <AlertCircle className="h-3 w-3 shrink-0" />
-                  {model.unresolvedLinks} links apontam para arquivos que não estão no cofre; serão mantidos
-                  como texto.
+                  {t("import.obsidian.summary.unresolved", { count: model.unresolvedLinks })}
                 </p>
               ) : null}
               {scanTruncated ? (
                 <p className="mt-2 flex items-center gap-1.5 text-[10.5px] text-amber-700 dark:text-amber-400">
                   <AlertCircle className="h-3 w-3 shrink-0" />
-                  Foram lidos os primeiros 20.000 arquivos. Importe subpastas separadamente para o restante.
+                  {t("import.obsidian.summary.truncated")}
                 </p>
               ) : null}
               {model.warnings.length > 0 ? (
@@ -388,7 +398,7 @@ export function ObsidianImportDialog() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="obsidian-workspace">Nome do workspace</Label>
+                <Label htmlFor="obsidian-workspace">{t("import.obsidian.workspaceNameLabel")}</Label>
                 <Input
                   id="obsidian-workspace"
                   value={workspaceName}
@@ -398,24 +408,24 @@ export function ObsidianImportDialog() {
               </div>
               <div className="flex items-end justify-between gap-2 pb-1">
                 <div>
-                  <p className="text-[11px] font-medium">Anexos não referenciados</p>
-                  <p className="text-[10px] text-muted-foreground">Importa imagens/arquivos sem links.</p>
+                  <p className="text-[11px] font-medium">{t("import.obsidian.unreferenced.title")}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {t("import.obsidian.unreferenced.description")}
+                  </p>
                 </div>
                 <Switch checked={includeUnreferenced} onCheckedChange={setIncludeUnreferenced} />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              <Badge variant="outline">pastas → quadros</Badge>
-              <Badge variant="outline">wiki-links → links internos</Badge>
-              <Badge variant="outline">canvas → conectores</Badge>
-              <Badge variant="outline">anexos locais</Badge>
+              <Badge variant="outline">{t("import.obsidian.badge.folders")}</Badge>
+              <Badge variant="outline">{t("import.obsidian.badge.wikilinks")}</Badge>
+              <Badge variant="outline">{t("import.obsidian.badge.canvas")}</Badge>
+              <Badge variant="outline">{t("import.obsidian.badge.attachments")}</Badge>
             </div>
 
             <p className="text-[10px] leading-relaxed text-muted-foreground">
-              Plugins, temas e consultas Dataview não são executados; callouts e HTML entram como texto.
-              Transclusões viram links para a nota. Grupos de canvas viram colunas (os itens são reorganizados
-              verticalmente).
+              {t("import.obsidian.notes")}
             </p>
           </div>
         ) : null}
@@ -430,7 +440,11 @@ export function ObsidianImportDialog() {
         {busy && progress ? (
           <div className="space-y-1">
             <p className="text-[10px] text-muted-foreground">
-              {progress.label} {progress.done}/{progress.total}
+              {t("import.obsidian.progress.label", {
+                label: progress.label,
+                done: progress.done,
+                total: progress.total,
+              })}
             </p>
             <div className="h-1 overflow-hidden rounded-full bg-muted">
               <div
@@ -445,15 +459,19 @@ export function ObsidianImportDialog() {
 
         <DialogFooter className="items-center justify-between gap-2 sm:justify-between">
           <span className="text-[10px] text-muted-foreground">
-            {model ? `${model.notes.length + model.canvases.length + model.drawings.length} itens prontos para importar` : "Nenhum cofre selecionado"}
+            {model
+              ? t("import.obsidian.footer.ready", {
+                  count: model.notes.length + model.canvases.length + model.drawings.length,
+                })
+              : t("import.obsidian.footer.none")}
           </span>
           <div className="flex gap-1.5">
             <Button variant="ghost" onClick={close}>
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button onClick={() => void runImport()} disabled={!model || busy}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-              Importar cofre
+              {t("import.obsidian.footer.import")}
             </Button>
           </div>
         </DialogFooter>

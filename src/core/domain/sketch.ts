@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/lib/i18n";
 import { uid } from "@/lib/utils";
 
 /**
@@ -124,25 +125,25 @@ export const DEFAULT_SKETCH_STYLE: SketchStyle = {
 };
 
 /** Paleta fixa: o desenho é sempre desenhado sobre uma “folha” clara. */
-export const SKETCH_STROKE_COLORS: { value: string; label: string }[] = [
-  { value: "#1f2328", label: "Grafite" },
-  { value: "#e5484d", label: "Vermelho" },
-  { value: "#f5a524", label: "Âmbar" },
-  { value: "#30a46c", label: "Verde" },
-  { value: "#3d8fd6", label: "Azul" },
-  { value: "#8a63e8", label: "Violeta" },
-  { value: "#e0648a", label: "Rosa" },
-  { value: "#6b7280", label: "Cinza" },
+export const SKETCH_STROKE_COLORS: { value: string; labelKey: MessageKey }[] = [
+  { value: "#1f2328", labelKey: "domain.sketch.stroke.graphite" },
+  { value: "#e5484d", labelKey: "domain.sketch.stroke.red" },
+  { value: "#f5a524", labelKey: "domain.sketch.stroke.amber" },
+  { value: "#30a46c", labelKey: "domain.sketch.stroke.green" },
+  { value: "#3d8fd6", labelKey: "domain.sketch.stroke.blue" },
+  { value: "#8a63e8", labelKey: "domain.sketch.stroke.violet" },
+  { value: "#e0648a", labelKey: "domain.sketch.stroke.rose" },
+  { value: "#6b7280", labelKey: "domain.sketch.stroke.gray" },
 ];
 
-export const SKETCH_FILL_COLORS: { value: string; label: string }[] = [
-  { value: "none", label: "Sem preenchimento" },
-  { value: "#f5e6a8", label: "Amarelo" },
-  { value: "#f3c6d0", label: "Rosa" },
-  { value: "#c7e3f7", label: "Azul" },
-  { value: "#c5ecd9", label: "Verde" },
-  { value: "#ded1f8", label: "Lilás" },
-  { value: "#f0d8c0", label: "Areia" },
+export const SKETCH_FILL_COLORS: { value: string; labelKey: MessageKey }[] = [
+  { value: "none", labelKey: "domain.sketch.fill.none" },
+  { value: "#f5e6a8", labelKey: "domain.sketch.fill.yellow" },
+  { value: "#f3c6d0", labelKey: "domain.sketch.fill.rose" },
+  { value: "#c7e3f7", labelKey: "domain.sketch.fill.blue" },
+  { value: "#c5ecd9", labelKey: "domain.sketch.fill.green" },
+  { value: "#ded1f8", labelKey: "domain.sketch.fill.lilac" },
+  { value: "#f0d8c0", labelKey: "domain.sketch.fill.sand" },
 ];
 
 export const SKETCH_WIDTHS = [1, 2, 4, 7] as const;

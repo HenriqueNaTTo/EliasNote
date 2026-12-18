@@ -1,38 +1,48 @@
+import { t, type MessageKey } from "@/lib/i18n";
 import { uid } from "@/lib/utils";
 import type { PaletteColor } from "./types";
 
 /** Limite de cores por paleta. */
 export const PALETTE_MAX_COLORS = 24;
 
+function paletteEntry(color: string, nameKey: MessageKey): { color: string; name: string } {
+  return {
+    color,
+    get name() {
+      return t(nameKey);
+    },
+  };
+}
+
 /** Paleta inicial de uma nova paleta (mesma do quadro de exemplo do site). */
 export const DEFAULT_PALETTE_COLORS: readonly { color: string; name: string }[] = [
-  { color: "#ffbf00", name: "Manhã" },
-  { color: "#d42511", name: "Coral" },
-  { color: "#257ef4", name: "Cobalto" },
+  paletteEntry("#ffbf00", "core.palette.morning"),
+  paletteEntry("#d42511", "core.palette.coral"),
+  paletteEntry("#257ef4", "core.palette.cobalt"),
 ];
 
 const PALETTE_SUGGESTIONS: readonly { color: string; name: string }[] = [
   ...DEFAULT_PALETTE_COLORS,
-  { color: "#1f2328", name: "Grafite" },
-  { color: "#f5a524", name: "Âmbar" },
-  { color: "#30a46c", name: "Verde" },
-  { color: "#8a63e8", name: "Violeta" },
-  { color: "#e0648a", name: "Rosa" },
-  { color: "#6b7280", name: "Cinza" },
-  { color: "#e5484d", name: "Vermelho" },
-  { color: "#0ea5e9", name: "Céu" },
-  { color: "#14b8a6", name: "Turquesa" },
-  { color: "#f97316", name: "Laranja" },
-  { color: "#a855f7", name: "Púrpura" },
-  { color: "#eab308", name: "Amarelo" },
-  { color: "#64748b", name: "Ardósia" },
-  { color: "#f3c6d0", name: "Rosa claro" },
-  { color: "#c7e3f7", name: "Azul claro" },
-  { color: "#c5ecd9", name: "Verde claro" },
-  { color: "#ded1f8", name: "Lilás" },
-  { color: "#f0d8c0", name: "Areia" },
-  { color: "#111827", name: "Preto" },
-  { color: "#f8fafc", name: "Branco" },
+  paletteEntry("#1f2328", "core.palette.graphite"),
+  paletteEntry("#f5a524", "core.palette.amber"),
+  paletteEntry("#30a46c", "core.palette.green"),
+  paletteEntry("#8a63e8", "core.palette.violet"),
+  paletteEntry("#e0648a", "core.palette.rose"),
+  paletteEntry("#6b7280", "core.palette.gray"),
+  paletteEntry("#e5484d", "core.palette.red"),
+  paletteEntry("#0ea5e9", "core.palette.sky"),
+  paletteEntry("#14b8a6", "core.palette.teal"),
+  paletteEntry("#f97316", "core.palette.orange"),
+  paletteEntry("#a855f7", "core.palette.purple"),
+  paletteEntry("#eab308", "core.palette.yellow"),
+  paletteEntry("#64748b", "core.palette.slate"),
+  paletteEntry("#f3c6d0", "core.palette.lightRose"),
+  paletteEntry("#c7e3f7", "core.palette.lightBlue"),
+  paletteEntry("#c5ecd9", "core.palette.lightGreen"),
+  paletteEntry("#ded1f8", "core.palette.lilac"),
+  paletteEntry("#f0d8c0", "core.palette.sand"),
+  paletteEntry("#111827", "core.palette.black"),
+  paletteEntry("#f8fafc", "core.palette.white"),
 ];
 
 /** Normaliza um hexadecimal (#rgb, #rrggbb, com ou sem #) para `#rrggbb` minúsculo. */

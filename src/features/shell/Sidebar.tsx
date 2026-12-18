@@ -35,12 +35,14 @@ import {
 import { PromptDialog } from "@/components/feedback/PromptDialog";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { openDialogs } from "./dialogActions";
+import { useT } from "@/features/i18n/useT";
 import { SaveIndicator } from "./SaveIndicator";
 import type { BoardTreeNode } from "@/core/domain/tree";
 
 const COLOR_DOT = COLOR_DOT_CLASS;
 
 export function Sidebar() {
+  const t = useT();
   const collapsed = useIsSidebarCollapsed();
   const toggleSidebar = useAppStore((state) => state.toggleSidebar);
   const toggleTheme = useAppStore((state) => state.toggleTheme);
@@ -54,44 +56,44 @@ export function Sidebar() {
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.search()} aria-label="Buscar">
+            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.search()} aria-label={t("common.search")}>
               <Search className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Buscar (Ctrl+K)</TooltipContent>
+          <TooltipContent>{t("shell.searchTooltip")}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.templates()} aria-label="Modelos">
+            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.templates()} aria-label={t("shell.templates")}>
               <Wand2 className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Modelos</TooltipContent>
+          <TooltipContent>{t("shell.templates")}</TooltipContent>
         </Tooltip>
         <div className="flex-1" />
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label="Alternar tema">
+            <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label={t("shell.themeToggle")}>
               <Sun className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Alternar tema</TooltipContent>
+          <TooltipContent>{t("shell.themeToggle")}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.settings()} aria-label="Configurações">
+            <Button variant="ghost" size="icon-sm" onClick={() => openDialogs.settings()} aria-label={t("shell.settings")}>
               <Settings className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Configurações</TooltipContent>
+          <TooltipContent>{t("shell.settings")}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label="Expandir barra lateral">
+            <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label={t("shell.sidebar.expandAria")}>
               <ChevronsUpDown className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Expandir barra lateral (Ctrl+B)</TooltipContent>
+          <TooltipContent>{t("shell.sidebar.expandTooltip")}</TooltipContent>
         </Tooltip>
       </aside>
     );
@@ -108,15 +110,15 @@ export function Sidebar() {
         </div>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[13px] font-semibold tracking-tight">EliasNote</p>
-          <p className="truncate text-[10px] text-muted-foreground">Canvas local-first</p>
+          <p className="truncate text-[10px] text-muted-foreground">{t("shell.sidebar.subtitle")}</p>
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label="Recolher barra lateral">
+            <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label={t("shell.sidebar.collapseAria")}>
               <ChevronsUpDown className="h-3.5 w-3.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Recolher (Ctrl+B)</TooltipContent>
+          <TooltipContent>{t("shell.sidebar.collapseTooltip")}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -130,7 +132,7 @@ export function Sidebar() {
           onClick={() => openDialogs.search()}
         >
           <Search className="h-3.5 w-3.5" />
-          <span className="text-xs">Buscar</span>
+          <span className="text-xs">{t("common.search")}</span>
           <kbd className="ml-auto rounded border border-border bg-muted px-1 py-0.5 text-[9px] font-medium">
             Ctrl K
           </kbd>
@@ -142,12 +144,12 @@ export function Sidebar() {
               size="icon-sm"
               className="h-8 w-8 shrink-0"
               onClick={() => useAppStore.getState().createBoard({})}
-              aria-label="Novo quadro"
+              aria-label={t("shell.newBoard")}
             >
               <Plus className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Novo quadro (Ctrl+Shift+N)</TooltipContent>
+          <TooltipContent>{t("shell.newBoardShortcut")}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -165,7 +167,7 @@ export function Sidebar() {
             className="justify-start gap-2 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => openDialogs.templates()}
           >
-            <Wand2 className="h-3.5 w-3.5" /> Modelos
+            <Wand2 className="h-3.5 w-3.5" /> {t("shell.templates")}
           </Button>
           <Button
             variant="ghost"
@@ -173,7 +175,7 @@ export function Sidebar() {
             className="justify-start gap-2 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => openDialogs.settings()}
           >
-            <Settings className="h-3.5 w-3.5" /> Ajustes
+            <Settings className="h-3.5 w-3.5" /> {t("shell.settingsButton")}
           </Button>
         </div>
         <SaveIndicator />
@@ -181,7 +183,7 @@ export function Sidebar() {
 
       <div
         role="separator"
-        aria-label="Redimensionar barra lateral"
+        aria-label={t("shell.sidebar.resizeAria")}
         className="absolute -right-1 top-0 h-full w-2 cursor-col-resize hover:bg-primary/20"
         onPointerDown={(event) => {
           event.preventDefault();
@@ -213,14 +215,15 @@ function WorkspaceSwitcher() {
   const renameWorkspace = useAppStore((state) => state.renameWorkspace);
   const deleteWorkspace = useAppStore((state) => state.deleteWorkspace);
 
+  const t = useT();
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const active = workspaces[activeWorkspaceId];
 
   const createNewWorkspace = () => {
-    const name = `Espaço ${workspaceOrder.length + 1}`;
+    const name = t("shell.workspace.defaultName", { number: workspaceOrder.length + 1 });
     const id = createWorkspace(name);
-    const boardId = createBoard({ workspaceId: id, title: "Primeiro quadro" });
+    const boardId = createBoard({ workspaceId: id, title: t("shell.workspace.firstBoard") });
     if (boardId) useAppStore.getState().openBoard(boardId);
   };
 
@@ -239,33 +242,35 @@ function WorkspaceSwitcher() {
               )}
             />
             <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">
-              {active?.name ?? "Sem espaço"}
+              {active?.name ?? t("shell.workspace.none")}
             </span>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-[248px]">
-          <DropdownMenuLabel>Espaços de trabalho</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("shell.workspace.menuLabel")}</DropdownMenuLabel>
           {workspaceOrder.map((id) => (
             <DropdownMenuItem key={id} onClick={() => setActiveWorkspace(id)}>
               <span className={cn("h-2 w-2 rounded-full", COLOR_DOT[workspaces[id]?.color ?? "none"])} />
-              <span className="truncate">{workspaces[id]?.name ?? "Espaço"}</span>
-              {id === activeWorkspaceId ? <span className="ml-auto text-[10px] text-primary">ativo</span> : null}
+              <span className="truncate">{workspaces[id]?.name ?? t("shell.workspace.fallback")}</span>
+              {id === activeWorkspaceId ? (
+                <span className="ml-auto text-[10px] text-primary">{t("shell.workspace.active")}</span>
+              ) : null}
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={createNewWorkspace}>
-            <Plus /> Novo espaço
+            <Plus /> {t("shell.workspace.new")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setRenaming(true)} disabled={!active}>
-            <Pencil /> Renomear espaço
+            <Pencil /> {t("shell.workspace.rename")}
           </DropdownMenuItem>
           <DropdownMenuItem
             destructive
             onClick={() => setDeleting(true)}
             disabled={workspaceOrder.length <= 1}
           >
-            <Trash2 /> Excluir espaço
+            <Trash2 /> {t("shell.workspace.delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -273,17 +278,17 @@ function WorkspaceSwitcher() {
       <PromptDialog
         open={renaming}
         onOpenChange={setRenaming}
-        title="Renomear espaço"
-        label="Nome"
+        title={t("shell.workspace.rename")}
+        label={t("common.name")}
         defaultValue={active?.name ?? ""}
         onSubmit={(value) => active && renameWorkspace(active.id, value)}
       />
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
-        title="Excluir este espaço?"
-        description="Todos os quadros e elementos deste espaço serão removidos. Você pode desfazer com Ctrl+Z."
-        confirmLabel="Excluir espaço"
+        title={t("shell.workspace.deleteTitle")}
+        description={t("shell.workspace.deleteDescription")}
+        confirmLabel={t("shell.workspace.delete")}
         destructive
         onConfirm={() => active && deleteWorkspace(active.id)}
       />
@@ -292,6 +297,7 @@ function WorkspaceSwitcher() {
 }
 
 function ProjectTree() {
+  const t = useT();
   const workspaceId = useAppStore((state) => state.activeWorkspaceId);
   const tree = useBoardTree(workspaceId);
   const createBoard = useAppStore((state) => state.createBoard);
@@ -300,7 +306,7 @@ function ProjectTree() {
     <div className="flex flex-col">
       <div className="flex items-center justify-between px-2 pb-1 pt-1">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Quadros
+          {t("shell.tree.heading")}
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -308,12 +314,12 @@ function ProjectTree() {
               variant="ghost"
               size="icon-xs"
               onClick={() => createBoard({})}
-              aria-label="Novo quadro na raiz"
+              aria-label={t("shell.tree.newRootAria")}
             >
               <Plus className="h-3.5 w-3.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Novo quadro</TooltipContent>
+          <TooltipContent>{t("shell.newBoard")}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -321,10 +327,10 @@ function ProjectTree() {
         <div className="mx-2 rounded-lg border border-dashed border-border px-3 py-4 text-center">
           <FolderPlus className="mx-auto mb-2 h-4 w-4 text-muted-foreground" />
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Nenhum quadro neste espaço ainda.
+            {t("shell.tree.empty")}
           </p>
           <Button size="xs" variant="subtle" className="mt-2" onClick={() => createBoard({})}>
-            Criar quadro
+            {t("shell.tree.create")}
           </Button>
         </div>
       ) : (
@@ -350,6 +356,7 @@ function ProjectTree() {
 }
 
 function TreeRow({ node, depth }: { node: BoardTreeNode; depth: number }) {
+  const t = useT();
   const activeBoardId = useAppStore(
     (state) => state.tabs.find((tab) => tab.id === state.activeTabId)?.boardId ?? null,
   );
@@ -425,7 +432,7 @@ function TreeRow({ node, depth }: { node: BoardTreeNode; depth: number }) {
               event.stopPropagation();
               toggleExpanded(node.board.id);
             }}
-            aria-label={expanded ? "Recolher" : "Expandir"}
+            aria-label={expanded ? t("shell.tree.collapse") : t("shell.tree.expand")}
           >
             {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           </button>
@@ -448,7 +455,7 @@ function TreeRow({ node, depth }: { node: BoardTreeNode; depth: number }) {
 
           {nodeDropMode ? (
             <span className="shrink-0 rounded bg-primary px-1 text-[9px] font-semibold uppercase tracking-wide text-primary-foreground">
-              soltar {nodeDropCount}
+              {t("shell.tree.dropCount", { count: nodeDropCount })}
             </span>
           ) : null}
 
@@ -458,27 +465,27 @@ function TreeRow({ node, depth }: { node: BoardTreeNode; depth: number }) {
                 type="button"
                 onClick={(event) => event.stopPropagation()}
                 className="grid h-5 w-5 shrink-0 place-items-center rounded text-muted-foreground opacity-0 hover:bg-accent group-hover/tree:opacity-100"
-                aria-label="Ações do quadro"
+                aria-label={t("shell.tree.actionsAria")}
               >
                 <MoreHorizontal className="h-3.5 w-3.5" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48" onClick={(event) => event.stopPropagation()}>
               <DropdownMenuItem onClick={() => createBoard({ parentId: node.board.id })}>
-                <FolderPlus /> Novo subquadro
+                <FolderPlus /> {t("shell.tree.newSubBoard")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setRenaming(true)}>
-                <Pencil /> Renomear
+                <Pencil /> {t("common.rename")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => duplicateBoard(node.board.id)}>
-                <Copy /> Duplicar
+                <Copy /> {t("common.duplicate")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => useAppStore.getState().moveBoard(node.board.id, null)}>
-                <LayoutDashboard /> Mover para a raiz
+                <LayoutDashboard /> {t("shell.tree.moveToRoot")}
               </DropdownMenuItem>
               <DropdownMenuItem destructive onClick={() => setDeleting(true)}>
-                <Trash2 /> Excluir
+                <Trash2 /> {t("common.delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -494,17 +501,17 @@ function TreeRow({ node, depth }: { node: BoardTreeNode; depth: number }) {
       <PromptDialog
         open={renaming}
         onOpenChange={setRenaming}
-        title="Renomear quadro"
-        label="Título"
+        title={t("shell.tree.renameTitle")}
+        label={t("common.title")}
         defaultValue={node.board.title}
         onSubmit={(value) => renameBoard(node.board.id, value)}
       />
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
-        title={`Excluir "${node.board.title}"?`}
-        description="O quadro e todos os subquadros serão removidos. Você pode desfazer com Ctrl+Z."
-        confirmLabel="Excluir quadro"
+        title={t("shell.tree.deleteTitle", { title: node.board.title })}
+        description={t("shell.tree.deleteDescription")}
+        confirmLabel={t("shell.tree.deleteConfirm")}
         destructive
         onConfirm={() => deleteBoard(node.board.id)}
       />

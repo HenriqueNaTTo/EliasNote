@@ -464,7 +464,7 @@ export const zhSite: SiteContent = {
     },
     countOne: "此分类下有 {count} 个功能",
     countMany: "此分类下有 {count} 个功能",
-    meta: "快捷键可重新映射 · 界面为葡萄牙语",
+    meta: "快捷键可重新映射 · 界面支持 4 种语言",
     items: {
       "canvas-infinito": {
         title: "无限画布",
@@ -592,7 +592,7 @@ export const zhSite: SiteContent = {
       },
       personalizacao: {
         title: "主题与个性化",
-        description: "浅色、深色或跟随系统，六种强调色，密度、界面缩放、画布纹理和可重新映射的快捷键。",
+        description: "浅色、深色或跟随系统，六种强调色，密度、界面缩放、画布纹理、可重新映射的快捷键，以及 4 种语言界面（葡萄牙语、英语、西班牙语和中文）。",
       },
       historico: {
         title: "可靠的历史记录",

@@ -1,4 +1,5 @@
 import type { Viewport } from "@/lib/geometry";
+import { t } from "@/lib/i18n";
 import { uid } from "@/lib/utils";
 import { COLUMN_HEADER_HEIGHT, COLUMN_ITEM_GAP, COLUMN_MIN_HEIGHT, COLUMN_PADDING, DEFAULT_PANEL_COLOR } from "./constants";
 import { createDefaultPalette, sanitizePaletteColors } from "./palette";
@@ -60,17 +61,19 @@ export function createNode(boardId: string, seed: NodeSeed): CanvasNode {
       node.language = node.language ?? "auto";
       break;
     case "card":
-      node.title = node.title ?? "Novo cartão";
+      node.title = node.title ?? t("core.node.defaultCardTitle");
       node.description = node.description ?? "";
       break;
     case "task":
-      node.title = node.title ?? "Nova tarefa";
+      node.title = node.title ?? t("core.node.defaultTaskTitle");
       node.done = node.done ?? false;
       node.priority = node.priority ?? "medium";
       break;
     case "checklist":
-      node.title = node.title ?? "Checklist";
-      node.items = node.items?.length ? node.items : [createChecklistItem("Primeiro item")];
+      node.title = node.title ?? t("core.node.defaultChecklistTitle");
+      node.items = node.items?.length
+        ? node.items
+        : [createChecklistItem(t("core.node.defaultFirstItem"))];
       break;
     case "image":
       node.fit = node.fit ?? "cover";
@@ -81,21 +84,21 @@ export function createNode(boardId: string, seed: NodeSeed): CanvasNode {
       break;
     case "link":
       node.url = node.url ?? "";
-      node.title = node.title ?? "Novo link";
+      node.title = node.title ?? t("core.node.defaultLinkTitle");
       break;
     case "board":
-      node.title = node.title ?? "Subquadro";
+      node.title = node.title ?? t("core.node.defaultBoardTitle");
       break;
     case "column":
-      node.title = node.title ?? "Coluna";
+      node.title = node.title ?? t("core.node.defaultColumnTitle");
       node.h = Math.max(node.h, COLUMN_MIN_HEIGHT);
       break;
     case "panel":
-      node.title = node.title ?? "Painel";
+      node.title = node.title ?? t("core.node.defaultPanelTitle");
       node.backgroundColor = node.backgroundColor ?? DEFAULT_PANEL_COLOR;
       break;
     case "drawing":
-      node.title = node.title ?? "Desenho";
+      node.title = node.title ?? t("core.node.defaultDrawingTitle");
       node.drawingEngine = node.drawingEngine ?? (node.scene ? "excalidraw" : "native");
       if (!node.scene && !node.sketch) {
         node.sketch = createSketch();
@@ -104,17 +107,17 @@ export function createNode(boardId: string, seed: NodeSeed): CanvasNode {
       break;
     case "comment":
       node.content = node.content ?? "";
-      node.author = node.author ?? "Você";
+      node.author = node.author ?? t("core.node.defaultCommentAuthor");
       node.resolved = node.resolved ?? false;
       node.replies = node.replies ?? [];
       break;
     case "palette":
-      node.title = node.title ?? "Paleta";
+      node.title = node.title ?? t("core.node.defaultPaletteTitle");
       node.palette = node.palette ? sanitizePaletteColors(node.palette) : createDefaultPalette();
       if (!node.palette.length) node.palette = createDefaultPalette();
       break;
     case "table":
-      node.title = node.title ?? "Tabela";
+      node.title = node.title ?? t("core.node.defaultTableTitle");
       node.table = node.table ? sanitizeTable(node.table) : createDefaultTable();
       break;
     default:
@@ -147,7 +150,7 @@ export function createBoard(input: {
     id: input.id ?? uid("board"),
     workspaceId: input.workspaceId,
     parentId: input.parentId ?? null,
-    title: input.title ?? "Sem título",
+    title: input.title ?? t("core.board.untitled"),
     color: input.color ?? "none",
     icon: input.icon,
     nodes: {},
@@ -158,7 +161,10 @@ export function createBoard(input: {
   };
 }
 
-export function createWorkspace(name = "Meu espaço", color: NodeColor = "none"): Workspace {
+export function createWorkspace(
+  name = t("core.workspace.defaultName"),
+  color: NodeColor = "none",
+): Workspace {
   const timestamp = now();
   return { id: uid("ws"), name, color, createdAt: timestamp, updatedAt: timestamp };
 }
@@ -278,16 +284,16 @@ export interface SeedResult {
 
 /** Cria o conteúdo de boas-vindas usado no primeiro lançamento. */
 export function createSeedState(_settings: AppSettings): SeedResult {
-  const workspace = createWorkspace("Espaço pessoal", "lilac");
+  const workspace = createWorkspace(t("seed.workspace.name"), "lilac");
   const welcome = createBoard({
     workspaceId: workspace.id,
-    title: "Bem-vindo ao EliasNote",
+    title: t("seed.welcome.title"),
     icon: "sparkles",
     color: "lilac",
   });
   const child = createBoard({
     workspaceId: workspace.id,
-    title: "Quadro aninhado",
+    title: t("seed.welcome.nestedBoardTitle"),
     parentId: welcome.id,
     color: "sky",
   });
@@ -300,16 +306,16 @@ export function createSeedState(_settings: AppSettings): SeedResult {
     w: 330,
     h: 300,
     color: "amber",
-    title: "Comece por aqui",
+    title: t("seed.welcome.noteTitle"),
     content: [
-      "Organize ideias no **canvas infinito**, sem limites artificiais.",
+      t("seed.welcome.note.intro"),
       "",
-      "- Arraste itens pela barra inferior",
-      "- Duplo clique edita o conteúdo",
-      "- `Ctrl/Cmd + Z` desfaz alterações",
-      "- `Ctrl/Cmd + K` abre a busca global",
+      t("seed.welcome.note.tipDrag"),
+      t("seed.welcome.note.tipEdit"),
+      t("seed.welcome.note.tipUndo"),
+      t("seed.welcome.note.tipSearch"),
       "",
-      "Crie quadros aninhados e desenhos no editor nativo em tela cheia.",
+      t("seed.welcome.note.outro"),
     ].join("\n"),
   });
 
@@ -320,7 +326,7 @@ export function createSeedState(_settings: AppSettings): SeedResult {
     w: 330,
     h: 400,
     color: "sky",
-    title: "Meu plano",
+    title: t("seed.welcome.columnTitle"),
   });
 
   const checklist = createNode(welcome.id, {
@@ -331,11 +337,11 @@ export function createSeedState(_settings: AppSettings): SeedResult {
     h: 210,
     parentId: column.id,
     order: 0,
-    title: "Primeiros passos",
+    title: t("seed.welcome.checklistTitle"),
     items: [
-      createChecklistItem("Explorar o canvas", true),
-      createChecklistItem("Criar um quadro aninhado"),
-      createChecklistItem("Experimentar o editor de desenho"),
+      createChecklistItem(t("seed.welcome.checklist.explore"), true),
+      createChecklistItem(t("seed.welcome.checklist.nestedBoard")),
+      createChecklistItem(t("seed.welcome.checklist.drawingEditor")),
     ],
   });
 
@@ -347,7 +353,7 @@ export function createSeedState(_settings: AppSettings): SeedResult {
     h: 64,
     parentId: column.id,
     order: 1,
-    title: "Definir meu próximo projeto",
+    title: t("seed.welcome.taskTitle"),
     priority: "high",
   });
 
@@ -367,11 +373,11 @@ export function createSeedState(_settings: AppSettings): SeedResult {
     y: 360,
     w: 300,
     h: 200,
-    title: "Atalhos essenciais",
+    title: t("seed.welcome.shortcutsTitle"),
     items: [
-      createChecklistItem("Busca global — Ctrl/Cmd + K", true),
-      createChecklistItem("Nova nota — N", true),
-      createChecklistItem("Nova coluna — Shift + K"),
+      createChecklistItem(t("seed.welcome.shortcut.search"), true),
+      createChecklistItem(t("seed.welcome.shortcut.newNote"), true),
+      createChecklistItem(t("seed.welcome.shortcut.newColumn")),
     ],
   });
 
@@ -385,8 +391,8 @@ export function createSeedState(_settings: AppSettings): SeedResult {
     w: 300,
     h: 200,
     color: "mint",
-    title: "Ideia",
-    content: "Quadros dentro de quadros organizam projetos grandes sem perder contexto.",
+    title: t("seed.welcome.ideaTitle"),
+    content: t("seed.welcome.ideaContent"),
   });
 
   const nodes = [note, column, checklist, task, boardNode, shortcuts, childNote];

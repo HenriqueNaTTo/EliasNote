@@ -1,5 +1,6 @@
 import type { Board, CanvasNode, ID, Priority, Workspace } from "./types";
 import { boardPath } from "./tree";
+import { t } from "@/lib/i18n";
 import { truncate } from "@/lib/utils";
 
 export type TaskBucket = "overdue" | "today" | "week" | "later" | "none";
@@ -56,7 +57,7 @@ export function taskTitle(node: CanvasNode): string {
   if (title) return title;
   const content = node.content?.trim();
   if (content) return truncate(content, 80);
-  return "Tarefa sem título";
+  return t("tasks.untitled");
 }
 
 /**
@@ -72,7 +73,7 @@ export function collectTasks(
 
   for (const board of Object.values(boards)) {
     const path = boardPath(boards, board.id).map((item) => item.title);
-    const workspaceName = workspaces[board.workspaceId]?.name ?? "Espaço";
+    const workspaceName = workspaces[board.workspaceId]?.name ?? t("tasks.defaultWorkspace");
     const hiddenColumns = new Set(
       Object.values(board.nodes)
         .filter((node) => node.type === "column" && node.hidden)

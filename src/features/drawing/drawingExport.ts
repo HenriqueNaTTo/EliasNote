@@ -1,4 +1,5 @@
 import type { DrawingScene } from "@/core/domain/types";
+import { t as translate } from "@/lib/i18n";
 
 export type DrawingExportFormat = "png" | "svg" | "pdf";
 
@@ -35,7 +36,7 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(reader.error ?? new Error("Falha ao ler imagem"));
+    reader.onerror = () => reject(reader.error ?? new Error(translate("drawing.error.readImageBlob")));
     reader.readAsDataURL(blob);
   });
 }
@@ -51,7 +52,7 @@ async function imageSize(blob: Blob): Promise<{ width: number; height: number }>
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
-    image.onerror = () => reject(new Error("Falha ao carregar imagem"));
+    image.onerror = () => reject(new Error(translate("drawing.error.loadImage")));
     image.src = dataUrl;
   });
 }

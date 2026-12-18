@@ -1,53 +1,66 @@
+import type { MessageKey } from "@/lib/i18n";
+
+export type ShortcutGroup = "arquivo" | "edição" | "canvas" | "navegação" | "visualização";
+
 export interface ShortcutDefinition {
   id: string;
-  label: string;
-  group: "arquivo" | "edição" | "canvas" | "navegação" | "visualização";
+  labelKey: MessageKey;
+  group: ShortcutGroup;
   combo: string;
 }
+
+/** Chave de tradução do nome de cada grupo de atalhos. */
+export const SHORTCUT_GROUP_KEYS: Record<ShortcutGroup, MessageKey> = {
+  arquivo: "hotkeys.group.file",
+  edição: "hotkeys.group.edit",
+  canvas: "hotkeys.group.canvas",
+  navegação: "hotkeys.group.navigation",
+  visualização: "hotkeys.group.view",
+};
 
 /**
  * Combos usam `Mod` para representar Ctrl no Windows/Linux e Cmd no macOS.
  * A ordem canônica é: Mod, Alt, Shift, tecla.
  */
 export const SHORTCUTS: ShortcutDefinition[] = [
-  { id: "search", label: "Busca global", group: "navegação", combo: "Mod+K" },
-  { id: "tasks", label: "Painel de tarefas", group: "navegação", combo: "Mod+Shift+P" },
-  { id: "new-note", label: "Nova nota", group: "edição", combo: "N" },
-  { id: "new-text", label: "Novo texto", group: "edição", combo: "Shift+T" },
-  { id: "new-code", label: "Novo código", group: "edição", combo: "Shift+C" },
-  { id: "new-card", label: "Novo cartão", group: "edição", combo: "C" },
-  { id: "new-task", label: "Nova tarefa", group: "edição", combo: "T" },
-  { id: "new-checklist", label: "Novo checklist", group: "edição", combo: "L" },
-  { id: "new-column", label: "Nova coluna", group: "edição", combo: "Mod+Shift+K" },
-  { id: "new-board", label: "Novo quadro", group: "arquivo", combo: "Mod+Shift+N" },
-  { id: "new-drawing", label: "Novo desenho", group: "edição", combo: "D" },
-  { id: "new-comment", label: "Novo comentário", group: "edição", combo: "M" },
-  { id: "new-palette", label: "Nova paleta", group: "edição", combo: "P" },
-  { id: "new-table", label: "Nova tabela", group: "edição", combo: "B" },
-  { id: "connector-tool", label: "Ferramenta conector", group: "canvas", combo: "R" },
-  { id: "select-tool", label: "Ferramenta seleção", group: "canvas", combo: "V" },
-  { id: "pan-tool", label: "Ferramenta mão", group: "canvas", combo: "H" },
-  { id: "undo", label: "Desfazer", group: "edição", combo: "Mod+Z" },
-  { id: "redo", label: "Refazer", group: "edição", combo: "Mod+Shift+Z" },
-  { id: "duplicate", label: "Duplicar seleção", group: "edição", combo: "Mod+D" },
-  { id: "delete", label: "Excluir seleção", group: "edição", combo: "Delete" },
-  { id: "select-all", label: "Selecionar tudo", group: "edição", combo: "Mod+A" },
-  { id: "add-child-board", label: "Abrir/entrar no quadro", group: "navegação", combo: "Mod+Enter" },
-  { id: "close-tab", label: "Fechar aba", group: "navegação", combo: "Mod+W" },
-  { id: "next-tab", label: "Próxima aba", group: "navegação", combo: "Mod+Tab" },
-  { id: "zoom-in", label: "Aumentar zoom", group: "visualização", combo: "Mod+=" },
-  { id: "zoom-out", label: "Diminuir zoom", group: "visualização", combo: "Mod+-" },
-  { id: "zoom-reset", label: "Zoom 100%", group: "visualização", combo: "Mod+0" },
-  { id: "zoom-fit", label: "Enquadrar quadro", group: "visualização", combo: "Shift+1" },
-  { id: "present", label: "Modo apresentação", group: "visualização", combo: "Mod+Shift+F" },
-  { id: "toggle-sidebar", label: "Alternar barra lateral", group: "visualização", combo: "Mod+B" },
-  { id: "toggle-inspector", label: "Alternar inspector", group: "visualização", combo: "Mod+Shift+I" },
-  { id: "save-now", label: "Salvar agora", group: "arquivo", combo: "Mod+S" },
-  { id: "export", label: "Exportar quadro", group: "arquivo", combo: "Mod+Shift+E" },
-  { id: "settings", label: "Configurações", group: "arquivo", combo: "Mod+," },
-  { id: "backups", label: "Backups", group: "arquivo", combo: "Mod+Shift+B" },
-  { id: "templates", label: "Templates", group: "arquivo", combo: "Mod+Shift+T" },
-  { id: "toggle-theme", label: "Alternar tema", group: "visualização", combo: "Mod+Shift+L" },
+  { id: "search", labelKey: "hotkeys.search", group: "navegação", combo: "Mod+K" },
+  { id: "tasks", labelKey: "hotkeys.tasks", group: "navegação", combo: "Mod+Shift+P" },
+  { id: "new-note", labelKey: "hotkeys.newNote", group: "edição", combo: "N" },
+  { id: "new-text", labelKey: "hotkeys.newText", group: "edição", combo: "Shift+T" },
+  { id: "new-code", labelKey: "hotkeys.newCode", group: "edição", combo: "Shift+C" },
+  { id: "new-card", labelKey: "hotkeys.newCard", group: "edição", combo: "C" },
+  { id: "new-task", labelKey: "hotkeys.newTask", group: "edição", combo: "T" },
+  { id: "new-checklist", labelKey: "hotkeys.newChecklist", group: "edição", combo: "L" },
+  { id: "new-column", labelKey: "hotkeys.newColumn", group: "edição", combo: "Mod+Shift+K" },
+  { id: "new-board", labelKey: "hotkeys.newBoard", group: "arquivo", combo: "Mod+Shift+N" },
+  { id: "new-drawing", labelKey: "hotkeys.newDrawing", group: "edição", combo: "D" },
+  { id: "new-comment", labelKey: "hotkeys.newComment", group: "edição", combo: "M" },
+  { id: "new-palette", labelKey: "hotkeys.newPalette", group: "edição", combo: "P" },
+  { id: "new-table", labelKey: "hotkeys.newTable", group: "edição", combo: "B" },
+  { id: "connector-tool", labelKey: "hotkeys.connectorTool", group: "canvas", combo: "R" },
+  { id: "select-tool", labelKey: "hotkeys.selectTool", group: "canvas", combo: "V" },
+  { id: "pan-tool", labelKey: "hotkeys.panTool", group: "canvas", combo: "H" },
+  { id: "undo", labelKey: "hotkeys.undo", group: "edição", combo: "Mod+Z" },
+  { id: "redo", labelKey: "hotkeys.redo", group: "edição", combo: "Mod+Shift+Z" },
+  { id: "duplicate", labelKey: "hotkeys.duplicate", group: "edição", combo: "Mod+D" },
+  { id: "delete", labelKey: "hotkeys.delete", group: "edição", combo: "Delete" },
+  { id: "select-all", labelKey: "hotkeys.selectAll", group: "edição", combo: "Mod+A" },
+  { id: "add-child-board", labelKey: "hotkeys.addChildBoard", group: "navegação", combo: "Mod+Enter" },
+  { id: "close-tab", labelKey: "hotkeys.closeTab", group: "navegação", combo: "Mod+W" },
+  { id: "next-tab", labelKey: "hotkeys.nextTab", group: "navegação", combo: "Mod+Tab" },
+  { id: "zoom-in", labelKey: "hotkeys.zoomIn", group: "visualização", combo: "Mod+=" },
+  { id: "zoom-out", labelKey: "hotkeys.zoomOut", group: "visualização", combo: "Mod+-" },
+  { id: "zoom-reset", labelKey: "hotkeys.zoomReset", group: "visualização", combo: "Mod+0" },
+  { id: "zoom-fit", labelKey: "hotkeys.zoomFit", group: "visualização", combo: "Shift+1" },
+  { id: "present", labelKey: "hotkeys.present", group: "visualização", combo: "Mod+Shift+F" },
+  { id: "toggle-sidebar", labelKey: "hotkeys.toggleSidebar", group: "visualização", combo: "Mod+B" },
+  { id: "toggle-inspector", labelKey: "hotkeys.toggleInspector", group: "visualização", combo: "Mod+Shift+I" },
+  { id: "save-now", labelKey: "hotkeys.saveNow", group: "arquivo", combo: "Mod+S" },
+  { id: "export", labelKey: "hotkeys.export", group: "arquivo", combo: "Mod+Shift+E" },
+  { id: "settings", labelKey: "hotkeys.settings", group: "arquivo", combo: "Mod+," },
+  { id: "backups", labelKey: "hotkeys.backups", group: "arquivo", combo: "Mod+Shift+B" },
+  { id: "templates", labelKey: "hotkeys.templates", group: "arquivo", combo: "Mod+Shift+T" },
+  { id: "toggle-theme", labelKey: "hotkeys.toggleTheme", group: "visualização", combo: "Mod+Shift+L" },
 ];
 
 export const SHORTCUT_MAP: Record<string, ShortcutDefinition> = SHORTCUTS.reduce(

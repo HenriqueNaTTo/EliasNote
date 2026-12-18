@@ -7,9 +7,10 @@ import {
   localDateKey,
   type TaskEntry,
 } from "@/core/domain/tasks";
-import { PRIORITY_LABELS } from "@/core/domain/constants";
+import { priorityLabel } from "@/core/domain/constants";
 import type { Priority } from "@/core/domain/types";
 import { focusNode } from "@/features/canvas/viewportActions";
+import { t, type MessageKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -19,15 +20,16 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useT } from "@/features/i18n/useT";
 
 type TaskFilter = "open" | "overdue" | "today" | "week" | "done";
 
-const FILTERS: { id: TaskFilter; label: string }[] = [
-  { id: "open", label: "Em aberto" },
-  { id: "overdue", label: "Atrasadas" },
-  { id: "today", label: "Hoje" },
-  { id: "week", label: "Semana" },
-  { id: "done", label: "Concluídas" },
+const FILTERS: { id: TaskFilter; labelKey: MessageKey }[] = [
+  { id: "open", labelKey: "tasks.filter.open" },
+  { id: "overdue", labelKey: "tasks.filter.overdue" },
+  { id: "today", labelKey: "tasks.filter.today" },
+  { id: "week", labelKey: "tasks.filter.week" },
+  { id: "done", labelKey: "tasks.filter.done" },
 ];
 
 const MAX_VISIBLE = 200;
@@ -54,28 +56,28 @@ interface DueLabel {
 function dueLabel(due: string | undefined, today: string): DueLabel {
   if (!due || !/^\d{4}-\d{2}-\d{2}$/.test(due)) {
     return {
-      text: "Sem prazo",
+      text: t("tasks.due.none"),
       className: "text-muted-foreground",
       dotClassName: "bg-muted-foreground/40",
     };
   }
   if (due < today) {
     return {
-      text: `Atrasada · ${formatDue(due)}`,
+      text: t("tasks.due.overdue", { date: formatDue(due) }),
       className: "text-destructive",
       dotClassName: "bg-destructive",
     };
   }
   if (due === today) {
     return {
-      text: "Hoje",
+      text: t("tasks.due.today"),
       className: "text-amber-600 dark:text-amber-400",
       dotClassName: "bg-amber-500",
     };
   }
   if (due === addDaysKey(today, 1)) {
     return {
-      text: "Amanhã",
+      text: t("tasks.due.tomorrow"),
       className: "text-muted-foreground",
       dotClassName: "bg-muted-foreground/60",
     };
@@ -120,6 +122,7 @@ function TaskCard({
   onOpen: (task: TaskEntry) => void;
   onToggle: (task: TaskEntry) => void;
 }) {
+  const t = useT();
   const due = dueLabel(task.due, today);
   const boardPath = `${task.workspaceName} / ${task.path.join(" / ")}`;
   return (
@@ -143,7 +146,11 @@ function TaskCard({
           <button
             type="button"
             onClick={() => onToggle(task)}
-            aria-label={task.done ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
+            aria-label={
+              task.done
+                ? t("tasks.card.reopenAria", { title: task.title })
+                : t("tasks.card.completeAria", { title: task.title })
+            }
             aria-pressed={task.done}
             className={cn(
               "grid h-[18px] w-[18px] shrink-0 place-items-center rounded border transition-colors",
@@ -160,7 +167,7 @@ function TaskCard({
           variant={PRIORITY_VARIANT[task.priority]}
           className="mt-2 w-fit shrink-0 px-1.5 py-0 text-[9px]"
         >
-          {PRIORITY_LABELS[task.priority]}
+          {priorityLabel(task.priority)}
         </Badge>
 
         <button
@@ -189,6 +196,7 @@ function TaskCard({
 }
 
 export function TasksDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "tasks");
   const close = useAppStore((state) => state.closeDialog);
   const boards = useAppStore((state) => state.boards);
@@ -259,7 +267,7 @@ export function TasksDialog() {
   };
 
   const timelineLabel =
-    filter === "done" ? "Tarefas concluídas" : "Tarefas do mais próximo ao mais distante";
+    filter === "done" ? t("tasks.timeline.done") : t("tasks.timeline.upcoming");
 
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? undefined : close())}>
@@ -269,9 +277,9 @@ export function TasksDialog() {
             <ListTodo className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <DialogTitle className="text-sm">Tarefas</DialogTitle>
+            <DialogTitle className="text-sm">{t("tasks.dialog.title")}</DialogTitle>
             <DialogDescription>
-              Prazos e prioridades de todos os quadros, do mais próximo ao mais distante.
+              {t("tasks.dialog.description")}
             </DialogDescription>
           </div>
         </div>
@@ -282,15 +290,15 @@ export function TasksDialog() {
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Filtrar por tarefa ou quadro…"
-              aria-label="Filtrar tarefas"
+              placeholder={t("tasks.search.placeholder")}
+              aria-label={t("tasks.search.aria")}
               className="h-8 pl-8 pr-8 text-xs"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Limpar filtro"
+                aria-label={t("tasks.search.clearAria")}
                 className="absolute right-2 top-1/2 grid h-4 w-4 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <X className="h-3 w-3" />
@@ -302,7 +310,7 @@ export function TasksDialog() {
         <div
           className="flex items-center gap-1 overflow-x-auto border-b border-border px-4 py-1.5 scrollbar-thin"
           role="toolbar"
-          aria-label="Filtrar tarefas"
+          aria-label={t("tasks.search.aria")}
         >
           {FILTERS.map((item) => (
             <button
@@ -317,7 +325,7 @@ export function TasksDialog() {
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
-              {item.label}
+              {t(item.labelKey)}
               <span
                 className={cn(
                   "rounded-full px-1 text-[9px] tabular-nums",
@@ -335,16 +343,16 @@ export function TasksDialog() {
             <ListTodo className="h-5 w-5 text-muted-foreground/60" />
             <p className="text-xs font-medium">
               {normalizedQuery
-                ? "Nenhuma tarefa corresponde a este filtro."
+                ? t("tasks.empty.search")
                 : filter === "done"
-                  ? "Nenhuma tarefa concluída ainda."
+                  ? t("tasks.empty.done")
                   : filter === "open"
-                    ? "Nenhuma tarefa em aberto."
-                    : "Nenhuma tarefa neste filtro."}
+                    ? t("tasks.empty.open")
+                    : t("tasks.empty.filter")}
             </p>
             <p className="max-w-xs text-[10.5px] text-muted-foreground">
-              Crie uma tarefa no canvas com <kbd className="rounded border border-border px-1">T</kbd>{" "}
-              ou pelo menu flutuante.
+              {t("tasks.empty.hintBefore")} <kbd className="rounded border border-border px-1">T</kbd>{" "}
+              {t("tasks.empty.hintAfter")}
             </p>
           </div>
         ) : (
@@ -369,10 +377,13 @@ export function TasksDialog() {
         <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-[10px] text-muted-foreground">
           <span>
             {filtered.length > MAX_VISIBLE
-              ? `Mostrando ${MAX_VISIBLE} de ${filtered.length} tarefas`
-              : `${filtered.length} ${filtered.length === 1 ? "tarefa" : "tarefas"}`}
+              ? t("tasks.footer.showing", { visible: MAX_VISIBLE, total: filtered.length })
+              : t(
+                  filtered.length === 1 ? "tasks.footer.countOne" : "tasks.footer.countOther",
+                  { count: filtered.length },
+                )}
           </span>
-          <span className="hidden sm:inline">Clique para abrir no quadro · Role para o lado · Esc fecha</span>
+          <span className="hidden sm:inline">{t("tasks.footer.hint")}</span>
         </div>
       </DialogContent>
     </Dialog>

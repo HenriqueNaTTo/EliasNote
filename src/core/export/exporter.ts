@@ -1,8 +1,9 @@
 import type { Board, CanvasNode, Connector, NodeColor } from "@/core/domain/types";
-import { NODE_LABELS } from "@/core/domain/constants";
+import { nodeLabel } from "@/core/domain/constants";
 import { tableToMarkdown } from "@/core/domain/table";
 import { boardPath } from "@/core/domain/tree";
 import { formatDateTime, safeJsonParse } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 import { markdownToSearchText } from "@/core/search/search";
 
 export const BOARD_EXPORT_KIND = "eliasnote.board";
@@ -56,7 +57,7 @@ export function serializeWorkspace(
 function nodeMarkdown(node: CanvasNode, depth: number): string {
   const indent = "  ".repeat(depth);
   const lines: string[] = [];
-  const title = node.title?.trim() || NODE_LABELS[node.type];
+  const title = node.title?.trim() || nodeLabel(node.type);
   switch (node.type) {
     case "note": {
       lines.push(`${indent}### ${title}`);
@@ -99,22 +100,29 @@ function nodeMarkdown(node: CanvasNode, depth: number): string {
     case "file":
     case "image":
     case "video": {
-      lines.push(`${indent}- **${NODE_LABELS[node.type]}:** ${node.name ?? title}`);
+      lines.push(
+        `${indent}${t("export.markdown.fileLine", { label: nodeLabel(node.type), name: node.name ?? title })}`,
+      );
       if (node.caption) lines.push(`${indent}  ${node.caption}`);
       break;
     }
     case "board": {
-      lines.push(`${indent}- **Quadro:** ${title}`);
+      lines.push(`${indent}${t("export.markdown.boardLine", { title })}`);
       break;
     }
     case "drawing": {
       const total = node.sketch?.elements.length ?? node.scene?.elements.length ?? 0;
-      lines.push(`${indent}- **Desenho:** ${title} (${total} elementos)`);
+      lines.push(`${indent}${t("export.markdown.drawingLine", { title, count: total })}`);
       break;
     }
     case "comment": {
-      lines.push(`${indent}> **Comentário (${node.author ?? "local"}):** ${node.content ?? ""}`);
-      if (node.resolved) lines.push(`${indent}> Resolvido`);
+      lines.push(
+        `${indent}${t("export.markdown.commentLine", {
+          author: node.author ?? t("export.markdown.commentAuthorFallback"),
+          content: node.content ?? "",
+        })}`,
+      );
+      if (node.resolved) lines.push(`${indent}> ${t("export.markdown.resolved")}`);
       break;
     }
     case "palette": {
@@ -152,13 +160,15 @@ export function boardToMarkdown(board: Board, boards?: Record<string, Board>): s
   const path = boards ? boardPath(boards, board.id) : [board];
   parts.push(`# ${board.title}`);
   parts.push("");
-  parts.push(`_Exportado em ${formatDateTime(Date.now())}_`);
-  if (path.length > 1) parts.push("", `Caminho: ${path.map((item) => item.title).join(" / ")}`);
+  parts.push(`_${t("export.markdown.exportedAt", { date: formatDateTime(Date.now()) })}_`);
+  if (path.length > 1) {
+    parts.push("", t("export.markdown.path", { path: path.map((item) => item.title).join(" / ") }));
+  }
   if (board.description) parts.push("", board.description);
 
   const columns = Object.values(board.nodes).filter((node) => node.type === "column");
   for (const column of columns) {
-    parts.push("", `## ${column.title ?? "Coluna"}`);
+    parts.push("", `## ${column.title ?? t("export.markdown.untitledColumn")}`);
     const children = Object.values(board.nodes)
       .filter((node) => node.parentId === column.id)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -170,7 +180,7 @@ export function boardToMarkdown(board: Board, boards?: Record<string, Board>): s
   const loose = Object.values(board.nodes)
     .filter((node) => !node.parentId)
     .sort((a, b) => a.y - b.y || a.x - b.x);
-  parts.push("", "## Elementos");
+  parts.push("", `## ${t("export.markdown.elements")}`);
   for (const node of loose) {
     if (node.type === "column" || node.type === "panel") continue;
     parts.push("", nodeMarkdown(node, 0));
@@ -183,7 +193,7 @@ export function boardToMarkdown(board: Board, boards?: Record<string, Board>): s
     })
     .filter((task) => task.text);
   if (tasks.length > 0) {
-    parts.push("", "## Tarefas");
+    parts.push("", `## ${t("export.markdown.tasks")}`);
     for (const task of tasks) parts.push(`- [${task.done ? "x" : " "}] ${task.text}`);
   }
 

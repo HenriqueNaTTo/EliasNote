@@ -1,5 +1,6 @@
 import type { Point } from "@/lib/geometry";
 import { screenToWorld } from "@/lib/geometry";
+import { t } from "@/lib/i18n";
 import { uid } from "@/lib/utils";
 import type { Draft } from "immer";
 import type { AppStoreCreator } from "./slice";
@@ -62,9 +63,9 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
   expandedBoards: {},
   customTemplates: [],
 
-  createWorkspace: (name = "Novo espaço") => {
+  createWorkspace: (name = t("core.workspace.newName")) => {
     const workspace = createWorkspace(name);
-    get().commit("Criar espaço de trabalho", (draft) => {
+    get().commit(t("core.history.createWorkspace"), (draft) => {
       draft.workspaces[workspace.id] = workspace;
       draft.workspaceOrder.push(workspace.id);
       draft.activeWorkspaceId = workspace.id;
@@ -76,7 +77,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
   renameWorkspace: (id, name) => {
     const trimmed = name.trim();
     if (!trimmed) return;
-    get().commit("Renomear espaço", (draft) => {
+    get().commit(t("core.history.renameWorkspace"), (draft) => {
       const workspace = draft.workspaces[id];
       if (!workspace) return;
       workspace.name = trimmed;
@@ -87,7 +88,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
   deleteWorkspace: (id) => {
     const state = get();
     if (state.workspaceOrder.length <= 1) return;
-    get().commit("Excluir espaço", (draft) => {
+    get().commit(t("core.history.deleteWorkspace"), (draft) => {
       const boardIds = Object.values(draft.boards)
         .filter((board) => board.workspaceId === id)
         .map((board) => board.id);
@@ -132,13 +133,13 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
 
   createBoard: (options = {}) => {
     const state = get();
-    const { parentId = null, title = "Novo quadro", templateId, open = true } = options;
+    const { parentId = null, title = t("core.board.newBoardTitle"), templateId, open = true } = options;
     const workspaceId = options.workspaceId ?? state.activeWorkspaceId;
     if (!state.workspaces[workspaceId]) return null;
     if (parentId && !state.boards[parentId]) return null;
 
     const board = createBoard({ workspaceId, parentId, title, color: "none" });
-    get().commit("Criar quadro", (draft) => {
+    get().commit(t("core.history.createBoard"), (draft) => {
       draft.boards[board.id] = board;
       draft.viewports[board.id] = { x: 120, y: 100, zoom: 1 };
       if (parentId) {
@@ -166,7 +167,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
     const trimmed = title.trim();
     if (!trimmed) return;
     get().commit(
-      "Renomear quadro",
+      t("core.history.renameBoard"),
       (draft) => {
         const board = draft.boards[id];
         if (!board) return;
@@ -186,7 +187,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
 
   updateBoard: (id, patch) => {
     get().commit(
-      "Atualizar quadro",
+      t("core.history.updateBoard"),
       (draft) => {
         const board = draft.boards[id];
         if (!board) return;
@@ -201,7 +202,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
     const state = get();
     if (!state.boards[id]) return;
     const ids = [id, ...descendantBoardIds(state.boards, id)];
-    get().commit("Excluir quadro", (draft) => {
+    get().commit(t("core.history.deleteBoard"), (draft) => {
       const removed = new Set(ids);
       for (const boardId of ids) {
         const board = draft.boards[boardId];
@@ -234,7 +235,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
     const state = get();
     if (!state.boards[id]) return;
     if (parentId && (parentId === id || isDescendantOf(state.boards, parentId, id))) return;
-    get().commit("Mover quadro", (draft) => {
+    get().commit(t("core.history.moveBoard"), (draft) => {
       const board = draft.boards[id];
       if (!board) return;
       if (board.parentId) {
@@ -277,9 +278,9 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
     if (!source) return null;
     let createdId: ID | null = null;
 
-    get().commit("Duplicar quadro", (draft) => {
+    get().commit(t("core.history.duplicateBoard"), (draft) => {
       const duplicateRootId = duplicateBoardInDraft(draft, id, source.parentId, {
-        titleSuffix: " (cópia)",
+        titleSuffix: t("core.board.copySuffix"),
         offset: 48,
       });
       if (!duplicateRootId) return;
@@ -364,7 +365,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
   applyTemplate: (templateId, anchor) => {
     const board = activeBoard(get());
     if (!board) return;
-    get().commit("Aplicar template", (draft) => {
+    get().commit(t("core.history.applyTemplate"), (draft) => {
       insertTemplate(draft, board.id, templateId, anchor);
     });
   },
@@ -378,7 +379,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
     const template: TemplateDefinition = {
       id: uid("tpl"),
       name: trimmed,
-      description: `${Object.keys(board.nodes).length} elementos salvos deste quadro`,
+      description: t("core.template.savedFromBoard", { count: Object.keys(board.nodes).length }),
       category: "projeto",
       accent: board.color,
       payload,
@@ -456,7 +457,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
       mappedConnectors.push(cloned);
     }
 
-    get().commit("Importar conteúdo", (draft) => {
+    get().commit(t("core.history.importContent"), (draft) => {
       const target = draft.boards[board.id];
       if (!target) return;
       for (const node of imported) target.nodes[node.id] = node;
@@ -471,7 +472,7 @@ export const createBoardSlice: AppStoreCreator<BoardSlice> = (set, get) => ({
   importVault: (plan) => {
     if (!plan.boards.length) return null;
     const workspace = createWorkspace(plan.workspaceName, "lilac");
-    get().commit("Importar cofre Obsidian", (draft) => {
+    get().commit(t("core.history.importVault"), (draft) => {
       draft.workspaces[workspace.id] = workspace;
       draft.workspaceOrder.push(workspace.id);
 

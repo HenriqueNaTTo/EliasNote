@@ -18,6 +18,17 @@ export const esUpdates: UpdatesContent = {
     infra: "Infraestructura",
   },
   releases: {
+    "0.15.0": {
+      title: "Interfaz en 4 idiomas: portugués, inglés, español y chino",
+      summary:
+        "EliasNote incorpora la traducción completa de la interfaz a portugués (Brasil), inglés, español y chino, con cambio inmediato en Configuración → General.",
+      changes: [
+        "Diccionarios de mensajes en los 4 idiomas (pt-BR, en, es, zh) con formato, fechas y tiempos relativos en el idioma activo",
+        "Selector de idioma en Configuración → General, guardado en los ajustes y aplicado al instante en todos los paneles, diálogos y menús",
+        "Asistente de instalación traducido a los 4 idiomas, con selector de idioma en el encabezado",
+        "Contenido predeterminado (títulos, plantillas, paletas y tablero de bienvenida) creado en el idioma activo, con sitio y documentación actualizados",
+      ],
+    },
     "0.14.1": {
       title: "Landing rediseñada: hero centrado y vitrinas alternadas",
       summary:

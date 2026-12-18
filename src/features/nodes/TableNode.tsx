@@ -15,12 +15,14 @@ import {
 } from "@/core/domain/table";
 import type { TableData } from "@/core/domain/types";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { cn } from "@/lib/utils";
 import { nodeColorClass, stopDrag } from "./nodeUi";
 import type { NodeProps } from "./types";
 
 /** Elemento de tabela editável: células, cabeçalhos, linhas e colunas inline. */
 export function TableNode({ node }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const tableRef = useRef<HTMLDivElement>(null);
   const table = node.table ?? createDefaultTable();
@@ -33,9 +35,9 @@ export function TableNode({ node }: NodeProps) {
   const copyTable = async () => {
     try {
       await navigator.clipboard.writeText(tableToTsv(table));
-      toast.success("Tabela copiada");
+      toast.success(t("nodes.table.copied"));
     } catch {
-      toast.error("Não foi possível copiar para o clipboard");
+      toast.error(t("nodes.clipboard.copyError"));
     }
   };
 
@@ -62,11 +64,11 @@ export function TableNode({ node }: NodeProps) {
           data-no-drag
           value={node.title ?? ""}
           onChange={(event) =>
-            updateNode(node.id, { title: event.target.value }, { label: "Editar tabela" })
+            updateNode(node.id, { title: event.target.value }, { label: t("nodes.table.edit") })
           }
           onPointerDown={stopDrag}
-          placeholder="Tabela"
-          aria-label="Título da tabela"
+          placeholder={t("domain.node.table")}
+          aria-label={t("nodes.table.titleAria")}
           className="node-input min-w-0 flex-1 text-[12px] font-semibold placeholder:opacity-40"
         />
         <span className="shrink-0 text-[9.5px] font-medium tabular-nums text-muted-foreground">
@@ -98,13 +100,13 @@ export function TableNode({ node }: NodeProps) {
                       onChange={(event) =>
                         commit(
                           setTableColumnName(table, column.id, event.target.value),
-                          "Editar coluna",
+                          t("nodes.table.editColumn"),
                           `table:col:${node.id}:${column.id}`,
                         )
                       }
                       onPointerDown={stopDrag}
-                      aria-label={`Nome da coluna ${columnIndex + 1}`}
-                      placeholder={`Coluna ${columnIndex + 1}`}
+                      aria-label={t("nodes.table.columnNameAria", { number: columnIndex + 1 })}
+                      placeholder={t("nodes.table.columnNamePlaceholder", { number: columnIndex + 1 })}
                       className="node-input min-w-0 flex-1 px-2 py-1.5 text-[10.5px] font-semibold placeholder:opacity-40"
                     />
                     <button
@@ -112,11 +114,15 @@ export function TableNode({ node }: NodeProps) {
                       data-no-drag
                       onPointerDown={stopDrag}
                       onClick={() =>
-                        commit(removeTableColumn(table, column.id), "Remover coluna")
+                        commit(removeTableColumn(table, column.id), t("nodes.table.removeColumn"))
                       }
                       disabled={table.columns.length <= 1}
-                      aria-label={`Remover coluna ${column.name.trim() || columnIndex + 1}`}
-                      title="Remover coluna"
+                      aria-label={t("nodes.table.removeColumnAria", {
+                        column:
+                          column.name.trim() ||
+                          t("nodes.table.columnNamePlaceholder", { number: columnIndex + 1 }),
+                      })}
+                      title={t("nodes.table.removeColumn")}
                       className="mr-1 grid h-4 w-4 shrink-0 place-items-center rounded text-muted-foreground/50 opacity-0 transition-opacity hover:bg-foreground/5 hover:text-foreground focus-visible:opacity-100 disabled:pointer-events-none group-hover/col:opacity-100"
                     >
                       <X className="h-2.5 w-2.5" />
@@ -146,7 +152,7 @@ export function TableNode({ node }: NodeProps) {
                       onChange={(event) =>
                         commit(
                           setTableCell(table, row.id, column.id, event.target.value),
-                          "Editar célula",
+                          t("nodes.table.editCell"),
                           `table:cell:${node.id}:${row.id}:${column.id}`,
                         )
                       }
@@ -160,7 +166,12 @@ export function TableNode({ node }: NodeProps) {
                           event.currentTarget.blur();
                         }
                       }}
-                      aria-label={`${column.name.trim() || `Coluna ${columnIndex + 1}`}, linha ${rowIndex + 1}`}
+                      aria-label={t("nodes.table.cellAria", {
+                        column:
+                          column.name.trim() ||
+                          t("nodes.table.columnNamePlaceholder", { number: columnIndex + 1 }),
+                        row: rowIndex + 1,
+                      })}
                       placeholder="…"
                       className="node-input block w-full px-2 py-1.5 text-[11px] leading-snug placeholder:opacity-30 focus:bg-foreground/5"
                     />
@@ -171,9 +182,9 @@ export function TableNode({ node }: NodeProps) {
                     type="button"
                     data-no-drag
                     onPointerDown={stopDrag}
-                    onClick={() => commit(removeTableRow(table, row.id), "Remover linha")}
-                    aria-label={`Remover linha ${rowIndex + 1}`}
-                    title="Remover linha"
+                    onClick={() => commit(removeTableRow(table, row.id), t("nodes.table.removeRow"))}
+                    aria-label={t("nodes.table.removeRowAria", { number: rowIndex + 1 })}
+                    title={t("nodes.table.removeRow")}
                     className="mx-auto grid h-5 w-5 place-items-center rounded text-muted-foreground/40 opacity-40 transition-opacity hover:bg-foreground/5 hover:text-foreground hover:opacity-100 focus-visible:opacity-100"
                   >
                     <X className="h-3 w-3" />
@@ -185,9 +196,7 @@ export function TableNode({ node }: NodeProps) {
         </table>
         {table.rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-1.5 px-3 py-5 text-center text-muted-foreground">
-            <p className="text-[11px] leading-snug">
-              Nenhuma linha ainda. Adicione a primeira para começar.
-            </p>
+            <p className="text-[11px] leading-snug">{t("nodes.table.empty")}</p>
           </div>
         ) : null}
       </div>
@@ -198,23 +207,23 @@ export function TableNode({ node }: NodeProps) {
             type="button"
             data-no-drag
             onPointerDown={stopDrag}
-            onClick={() => commit(addTableRow(table), "Adicionar linha")}
+            onClick={() => commit(addTableRow(table), t("nodes.table.addRow"))}
             disabled={table.rows.length >= TABLE_MAX_ROWS}
-            aria-label="Adicionar linha"
+            aria-label={t("nodes.table.addRow")}
             className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground disabled:opacity-40"
           >
-            <Plus className="h-3 w-3" /> Linha
+            <Plus className="h-3 w-3" /> {t("nodes.table.rowButton")}
           </button>
           <button
             type="button"
             data-no-drag
             onPointerDown={stopDrag}
-            onClick={() => commit(addTableColumn(table), "Adicionar coluna")}
+            onClick={() => commit(addTableColumn(table), t("nodes.table.addColumn"))}
             disabled={table.columns.length >= TABLE_MAX_COLUMNS}
-            aria-label="Adicionar coluna"
+            aria-label={t("nodes.table.addColumn")}
             className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground disabled:opacity-40"
           >
-            <Plus className="h-3 w-3" /> Coluna
+            <Plus className="h-3 w-3" /> {t("nodes.table.columnButton")}
           </button>
         </div>
         <button
@@ -223,8 +232,8 @@ export function TableNode({ node }: NodeProps) {
           onPointerDown={stopDrag}
           onClick={() => void copyTable()}
           disabled={table.columns.length === 0}
-          aria-label="Copiar tabela"
-          title="Copiar como TSV para planilhas"
+          aria-label={t("nodes.table.copyAria")}
+          title={t("nodes.table.copyTitle")}
           className="grid h-5 w-5 place-items-center rounded text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground disabled:opacity-40"
         >
           <Copy className="h-3 w-3" />

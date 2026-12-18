@@ -20,6 +20,7 @@ import { TagFilter } from "./TagFilter";
 import type { ConnectorDraft } from "./canvasTypes";
 import type { ID, NodeType } from "@/core/domain/types";
 import { openDialogs } from "@/features/shell/dialogActions";
+import { useT } from "@/features/i18n/useT";
 
 const TOOL_TYPES: Partial<Record<string, NodeType>> = {
   note: "note",
@@ -36,6 +37,7 @@ const TOOL_TYPES: Partial<Record<string, NodeType>> = {
 };
 
 export function Canvas({ presentation = false }: { presentation?: boolean }) {
+  const t = useT();
   const board = useActiveBoard();
   const boardId = board?.id ?? null;
   const viewport = useViewport(boardId);
@@ -542,8 +544,8 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
           data-canvas-ui
         >
           {activeTool === "connector"
-            ? "Arraste de um elemento para outro para criar uma seta · Esc para sair"
-            : "Clique no canvas para posicionar · Esc para cancelar"}
+            ? t("canvas.hint.connector")
+            : t("canvas.hint.placement")}
         </div>
       ) : null}
 
@@ -553,8 +555,18 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
           data-canvas-ui
         >
           {selectedConnectors.length > 0
-            ? `${selectedConnectors.length} ${selectedConnectors.length === 1 ? "conector" : "conectores"}`
-            : `${selection.length} ${selection.length === 1 ? "elemento" : "elementos"}`}
+            ? t(
+                selectedConnectors.length === 1
+                  ? "canvas.selection.connectors.one"
+                  : "canvas.selection.connectors.other",
+                { count: selectedConnectors.length },
+              )
+            : t(
+                selection.length === 1
+                  ? "canvas.selection.elements.one"
+                  : "canvas.selection.elements.other",
+                { count: selection.length },
+              )}
         </div>
       ) : null}
 
@@ -584,6 +596,7 @@ export function Canvas({ presentation = false }: { presentation?: boolean }) {
 }
 
 function EmptyBoard() {
+  const t = useT();
   const state = useAppStore.getState();
   const applyTemplate = useAppStore((store) => store.applyTemplate);
   const viewport = useViewport(state.tabs.find((tab) => tab.id === state.activeTabId)?.boardId ?? null);
@@ -601,9 +614,9 @@ function EmptyBoard() {
         <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
           <Sparkles className="h-5 w-5" />
         </div>
-        <h2 className="text-sm font-semibold">Canvas vazio</h2>
+        <h2 className="text-sm font-semibold">{t("canvas.emptyBoard.title")}</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Duplo clique em qualquer lugar para criar uma nota, ou comece com um modelo.
+          {t("canvas.emptyBoard.description")}
         </p>
         <div className="mt-4 flex flex-col gap-2">
           <Button
@@ -615,13 +628,13 @@ function EmptyBoard() {
               })
             }
           >
-            <Plus className="h-3.5 w-3.5" /> Adicionar nota
+            <Plus className="h-3.5 w-3.5" /> {t("canvas.emptyBoard.addNote")}
           </Button>
           <Button size="sm" variant="outline" onClick={() => applyTemplate("brainstorm")}>
-            <LayoutTemplate className="h-3.5 w-3.5" /> Usar modelo Brainstorm
+            <LayoutTemplate className="h-3.5 w-3.5" /> {t("canvas.emptyBoard.useBrainstorm")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => openDialogs.templates()}>
-            Ver todos os modelos
+            {t("canvas.emptyBoard.allTemplates")}
           </Button>
         </div>
       </div>
@@ -630,6 +643,7 @@ function EmptyBoard() {
 }
 
 function EmptyWorkspace() {
+  const t = useT();
   const createBoard = useAppStore((state) => state.createBoard);
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-canvas">
@@ -637,12 +651,12 @@ function EmptyWorkspace() {
         <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">
           <Sparkles className="h-6 w-6" />
         </div>
-        <h2 className="text-base font-semibold">Nenhum quadro aberto</h2>
+        <h2 className="text-base font-semibold">{t("canvas.emptyWorkspace.title")}</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Crie um quadro novo para começar a organizar suas ideias visualmente.
+          {t("canvas.emptyWorkspace.description")}
         </p>
         <Button className="mt-4 w-full" onClick={() => createBoard({})}>
-          <Plus className="h-4 w-4" /> Criar quadro
+          <Plus className="h-4 w-4" /> {t("canvas.emptyWorkspace.createBoard")}
         </Button>
       </div>
     </div>

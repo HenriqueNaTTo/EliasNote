@@ -1,3 +1,4 @@
+import { t, type MessageKey } from "@/lib/i18n";
 import type { Board, CanvasNode, Connector, ID } from "./types";
 
 /** Modos de organização automática de um diagrama a partir dos conectores. */
@@ -37,10 +38,9 @@ const ROW_GAP = 32;
 const TREE_GAP = 72;
 const MINDMAP_GAP = 56;
 
-const LABELS: Record<DiagramLayoutMode, string> = {
-  tree: "Auto-layout em árvore",
-  mindmap: "Auto-layout em mapa mental",
-};
+function layoutLabel(mode: DiagramLayoutMode): string {
+  return t(`domain.autoLayout.${mode}` as MessageKey);
+}
 
 function isEligible(node: CanvasNode): boolean {
   return !node.hidden && !node.locked && node.type !== "panel" && node.type !== "column";
@@ -455,7 +455,7 @@ export function computeDiagramLayout(
 
   return {
     mode: options.mode,
-    label: LABELS[options.mode],
+    label: layoutLabel(options.mode),
     patches,
     rootIds,
     components: componentCount,

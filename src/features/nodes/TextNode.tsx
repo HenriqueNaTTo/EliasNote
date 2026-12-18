@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { stepFontSize, textCssStyle, textFormatOf } from "@/lib/textStyle";
 import { cn } from "@/lib/utils";
 import { nodeColorClass, stopDrag } from "./nodeUi";
@@ -13,6 +14,7 @@ import type { NodeProps } from "./types";
  * dos campos do nó (barra de formatação e inspector).
  */
 export function TextNode({ node, editing, selected }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const content = node.content ?? "";
   const style = textCssStyle(node);
@@ -20,14 +22,14 @@ export function TextNode({ node, editing, selected }: NodeProps) {
   const contentRef = useRef<HTMLElement | null>(null);
 
   const toggle = (field: "bold" | "italic" | "underline" | "strike") =>
-    updateNode(node.id, { [field]: !node[field] }, { label: "Formatar texto" });
+    updateNode(node.id, { [field]: !node[field] }, { label: t("nodes.text.format") });
 
   // Cresce junto com o texto e com o tamanho da fonte; o usuário ainda pode redimensionar à mão.
   useEffect(() => {
     const element = contentRef.current;
     if (!element) return;
     const needed = Math.ceil(element.scrollHeight + 12);
-    if (needed > node.h + 2) updateNode(node.id, { h: needed }, { label: "Ajustar altura do texto" });
+    if (needed > node.h + 2) updateNode(node.id, { h: needed }, { label: t("nodes.text.autoHeight") });
   }, [
     content,
     node.h,
@@ -41,6 +43,7 @@ export function TextNode({ node, editing, selected }: NodeProps) {
     editing,
     updateNode,
     node.id,
+    t,
   ]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -68,12 +71,12 @@ export function TextNode({ node, editing, selected }: NodeProps) {
     }
     if (key === "=" || key === "+") {
       event.preventDefault();
-      updateNode(node.id, { fontSize: stepFontSize(format.fontSize, 2) }, { label: "Formatar texto" });
+      updateNode(node.id, { fontSize: stepFontSize(format.fontSize, 2) }, { label: t("nodes.text.format") });
       return;
     }
     if (key === "-" || key === "_") {
       event.preventDefault();
-      updateNode(node.id, { fontSize: stepFontSize(format.fontSize, -2) }, { label: "Formatar texto" });
+      updateNode(node.id, { fontSize: stepFontSize(format.fontSize, -2) }, { label: t("nodes.text.format") });
     }
   };
 
@@ -93,10 +96,10 @@ export function TextNode({ node, editing, selected }: NodeProps) {
           data-no-drag
           autoFocus
           value={content}
-          onChange={(event) => updateNode(node.id, { content: event.target.value }, { label: "Editar texto" })}
+          onChange={(event) => updateNode(node.id, { content: event.target.value }, { label: t("nodes.text.edit") })}
           onPointerDown={stopDrag}
           onKeyDown={handleKeyDown}
-          placeholder="Escreva algo…"
+          placeholder={t("nodes.text.placeholder")}
           style={style}
           className="node-input scrollbar-thin min-h-0 flex-1 resize-none leading-relaxed placeholder:opacity-40"
         />
@@ -108,7 +111,7 @@ export function TextNode({ node, editing, selected }: NodeProps) {
           style={style}
           className="scrollbar-thin min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words leading-relaxed"
         >
-          {content.trim() ? content : <span className="opacity-35">Texto</span>}
+          {content.trim() ? content : <span className="opacity-35">{t("domain.node.text")}</span>}
         </p>
       )}
     </div>

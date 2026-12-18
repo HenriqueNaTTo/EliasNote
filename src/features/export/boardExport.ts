@@ -1,4 +1,5 @@
 import { DEFAULT_VIEWPORT } from "@/lib/geometry";
+import { t } from "@/lib/i18n";
 import { useAppStore } from "@/core/store";
 import { activeBoard, activeBoardId } from "@/core/store/helpers";
 import { fitBoardToView } from "@/features/canvas/viewportActions";
@@ -14,7 +15,7 @@ async function waitFrames(count = 2): Promise<void> {
 
 async function captureCanvasSurface(scale: number, backgroundColor?: string): Promise<Blob> {
   const element = document.getElementById("canvas-export-surface");
-  if (!element) throw new Error("Canvas não encontrado para exportação.");
+  if (!element) throw new Error(t("export.error.canvasNotFound"));
   const { toPng } = await import("html-to-image");
   const dataUrl = await toPng(element, {
     pixelRatio: scale,
@@ -35,7 +36,7 @@ export async function exportActiveBoardPng(options: { scale?: number; background
   const state = useAppStore.getState();
   const board = activeBoard(state);
   const boardId = activeBoardId(state);
-  if (!board || !boardId) throw new Error("Nenhum quadro ativo para exportar.");
+  if (!board || !boardId) throw new Error(t("export.error.noActiveBoard"));
   const previous = state.viewports[boardId] ?? DEFAULT_VIEWPORT;
   const background = options.background
     ? getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim()

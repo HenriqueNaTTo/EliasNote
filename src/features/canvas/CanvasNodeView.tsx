@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import type { CanvasNode, ID, NodeColor, NodeTransferMode } from "@/core/domain/types";
 import type { Point } from "@/lib/geometry";
 import { snapToGrid } from "@/lib/geometry";
-import { COLOR_OPTIONS, NODE_WIDTHS } from "@/core/domain/constants";
+import { COLOR_OPTIONS, NODE_WIDTHS, colorLabel } from "@/core/domain/constants";
 import { boardNodeAtPoint, columnAtPoint, expandPanelMoveIds } from "@/core/domain/layout";
 import { isDescendantOf } from "@/core/domain/tree";
 import { useAppStore } from "@/core/store";
@@ -29,7 +29,8 @@ import { NodeRenderer } from "@/features/nodes/NodeRenderer";
 import { TextFormatBar } from "@/features/nodes/TextFormatBar";
 import { duplicateSelection } from "@/features/canvas/duplicateSelection";
 import { applyAutoLayout } from "@/features/canvas/autoLayoutActions";
-import { cn, plural } from "@/lib/utils";
+import { useT } from "@/features/i18n/useT";
+import { cn } from "@/lib/utils";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -86,6 +87,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
   onStartConnector,
   readOnly = false,
 }: CanvasNodeViewProps) {
+  const t = useT();
   const selected = useAppStore((state) => state.selection.includes(node.id));
   const editing = useAppStore((state) => state.editingNodeId === node.id);
   const showShadows = useAppStore((state) => state.settings.showNodeShadows);
@@ -120,7 +122,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
     if (!primary) return;
 
     const ids = expandPanelMoveIds(board.nodes, wasSelected ? state.selection : [node.id]);
-    state.beginTransaction("Mover elementos");
+    state.beginTransaction(t("canvas.node.transaction.move"));
     dragRef.current = {
       ids,
       startClient: { x: event.clientX, y: event.clientY },
@@ -234,10 +236,25 @@ export const CanvasNodeView = memo(function CanvasNodeView({
         if (result) {
           currentState.flashDropTarget(result.boardId);
           toast.success(
-            `${pendingDrop.mode === "copy" ? "Copiado" : "Movido"} para "${result.title}"`,
+            t(
+              pendingDrop.mode === "copy"
+                ? "canvas.transfer.toast.copied"
+                : "canvas.transfer.toast.moved",
+              { title: result.title },
+            ),
             {
-              description: `${result.count} ${plural(result.count, "elemento", "elementos")} · Ctrl+Z desfaz`,
-              action: { label: "Abrir", onClick: () => useAppStore.getState().openBoard(result.boardId) },
+              description: t("canvas.transfer.toast.description", {
+                count: result.count,
+                items: t(
+                  result.count === 1
+                    ? "canvas.transfer.element.one"
+                    : "canvas.transfer.element.other",
+                ),
+              }),
+              action: {
+                label: t("common.open"),
+                onClick: () => useAppStore.getState().openBoard(result.boardId),
+              },
             },
           );
         }
@@ -249,7 +266,11 @@ export const CanvasNodeView = memo(function CanvasNodeView({
         const column = columnAtPoint(boardNow.nodes, point, [], node.id);
         const current = boardNow.nodes[node.id];
         if (column && current && current.parentId !== column.id) {
-          currentState.updateNode(node.id, { parentId: column.id }, { label: "Mover para coluna" });
+          currentState.updateNode(
+            node.id,
+            { parentId: column.id },
+            { label: t("canvas.node.transaction.moveToColumn") },
+          );
         }
       }
       currentState.endTransaction();
@@ -269,7 +290,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
     if (node.locked) return;
     const state = useAppStore.getState();
     state.select([node.id]);
-    state.beginTransaction("Redimensionar");
+    state.beginTransaction(t("canvas.node.transaction.resize"));
     const startClient = { x: event.clientX, y: event.clientY };
     const startRect = { x: node.x, y: node.y, w: node.w, h: node.h };
     const min = NODE_WIDTHS[node.type];
@@ -317,7 +338,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
   };
 
   const setColor = (color: NodeColor) => {
-    useAppStore.getState().updateNode(node.id, { color }, { label: "Alterar cor" });
+    useAppStore.getState().updateNode(node.id, { color }, { label: t("canvas.node.transaction.changeColor") });
   };
 
   if (readOnly) {
@@ -389,7 +410,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
                   key={handle.dir}
                   type="button"
                   data-no-drag
-                  aria-label={`Redimensionar ${handle.dir}`}
+                  aria-label={t("canvas.node.resizeAria", { direction: handle.dir })}
                   onPointerDown={(event) => startResize(handle.dir, event)}
                   className={cn(
                     "resize-handle absolute h-2 w-2 rounded-none border border-primary bg-background shadow-sm",
@@ -405,7 +426,7 @@ export const CanvasNodeView = memo(function CanvasNodeView({
                   key={index}
                   type="button"
                   data-no-drag
-                  aria-label="Criar conector"
+                  aria-label={t("canvas.node.createConnectorAria")}
                   onPointerDown={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -424,11 +445,12 @@ export const CanvasNodeView = memo(function CanvasNodeView({
 
       <ContextMenuContent className="w-60">
         <ContextMenuLabel>
-          {node.title?.trim() || (node.type === "board" ? "Quadro" : "Elemento")}
+          {node.title?.trim() ||
+            (node.type === "board" ? t("domain.node.board") : t("canvas.node.element"))}
         </ContextMenuLabel>
         {node.type === "board" && node.childBoardId ? (
           <ContextMenuItem onSelect={() => useAppStore.getState().openBoard(node.childBoardId as ID)}>
-            <CornerDownRight /> Abrir quadro
+            <CornerDownRight /> {t("canvas.node.openBoard")}
           </ContextMenuItem>
         ) : null}
         {node.type === "drawing" ? (
@@ -439,45 +461,45 @@ export const CanvasNodeView = memo(function CanvasNodeView({
               else state.openSketch(node.id);
             }}
           >
-            <PenTool /> Editar desenho
+            <PenTool /> {t("canvas.node.editDrawing")}
           </ContextMenuItem>
         ) : null}
         {node.type !== "panel" && node.type !== "palette" && node.type !== "table" ? (
           <ContextMenuItem onSelect={() => useAppStore.getState().setEditingNode(node.id)}>
-            <Upload /> Editar conteúdo
+            <Upload /> {t("canvas.node.editContent")}
           </ContextMenuItem>
         ) : null}
         {node.type === "note" ? (
           <ContextMenuItem onSelect={() => useAppStore.getState().openNote(node.id)}>
-            <Maximize2 /> Abrir nota em modal
+            <Maximize2 /> {t("canvas.node.openNoteModal")}
           </ContextMenuItem>
         ) : null}
         <ContextMenuItem
           disabled={node.locked}
           onSelect={() => duplicateSelection()}
         >
-          <Copy /> Duplicar
+          <Copy /> {t("common.duplicate")}
         </ContextMenuItem>
         <ContextMenuItem
           onSelect={() =>
             useAppStore.getState().openNodeTransfer(useAppStore.getState().selection, "move")
           }
         >
-          <ArrowRightLeft /> Mover para outro quadro…
+          <ArrowRightLeft /> {t("canvas.node.moveToBoard")}
         </ContextMenuItem>
         <ContextMenuItem
           onSelect={() =>
             useAppStore.getState().openNodeTransfer(useAppStore.getState().selection, "copy")
           }
         >
-          <Copy /> Copiar para outro quadro…
+          <Copy /> {t("canvas.node.copyToBoard")}
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onSelect={() => applyAutoLayout("tree")}>
-          <ListTree /> Organizar em árvore
+          <ListTree /> {t("canvas.node.arrangeTree")}
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => applyAutoLayout("mindmap")}>
-          <Brain /> Organizar em mapa mental
+          <Brain /> {t("canvas.node.arrangeMindmap")}
         </ContextMenuItem>
         <ContextMenuSeparator />
         {node.type !== "panel" ? (
@@ -485,14 +507,14 @@ export const CanvasNodeView = memo(function CanvasNodeView({
             <ContextMenuSubTrigger>
               <span className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full border border-border" style={{ background: colorSwatch(node.color) }} />
-                Cor
+                {t("canvas.node.color")}
               </span>
             </ContextMenuSubTrigger>
             <ContextMenuSubContent className="w-44">
               {COLOR_OPTIONS.map((option) => (
                 <ContextMenuItem key={option.value} onSelect={() => setColor(option.value)}>
                   <span className="h-3.5 w-3.5 rounded-full border border-border" style={{ background: option.hex }} />
-                  {option.label}
+                  {colorLabel(option.value)}
                   {node.color === option.value ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
                 </ContextMenuItem>
               ))}
@@ -503,27 +525,39 @@ export const CanvasNodeView = memo(function CanvasNodeView({
         {node.type !== "panel" ? (
           <>
             <ContextMenuItem onSelect={() => useAppStore.getState().bringToFront([node.id])}>
-              <ArrowUpToLine /> Trazer para frente
+              <ArrowUpToLine /> {t("canvas.node.bringToFront")}
             </ContextMenuItem>
             <ContextMenuItem onSelect={() => useAppStore.getState().sendToBack([node.id])}>
-              <ArrowDownToLine /> Enviar para trás
+              <ArrowDownToLine /> {t("canvas.node.sendToBack")}
             </ContextMenuItem>
           </>
         ) : null}
         <ContextMenuItem
-          onSelect={() => useAppStore.getState().updateNode(node.id, { locked: !node.locked }, { label: "Bloquear" })}
+          onSelect={() =>
+            useAppStore.getState().updateNode(
+              node.id,
+              { locked: !node.locked },
+              { label: t("canvas.node.lock") },
+            )
+          }
         >
           {node.locked ? <Unlock /> : <Lock />}
-          {node.locked ? "Desbloquear" : "Bloquear"}
+          {node.locked ? t("canvas.node.unlock") : t("canvas.node.lock")}
         </ContextMenuItem>
         <ContextMenuItem
-          onSelect={() => useAppStore.getState().updateNode(node.id, { hidden: true }, { label: "Ocultar" })}
+          onSelect={() =>
+            useAppStore.getState().updateNode(
+              node.id,
+              { hidden: true },
+              { label: t("canvas.node.hide") },
+            )
+          }
         >
-          <EyeOff /> Ocultar
+          <EyeOff /> {t("canvas.node.hide")}
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem destructive onSelect={() => useAppStore.getState().removeNodes([node.id])}>
-          <Trash2 /> Excluir
+          <Trash2 /> {t("common.delete")}
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

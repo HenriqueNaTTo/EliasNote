@@ -8,6 +8,7 @@ import {
   type SketchStyle,
 } from "@/core/domain/sketch";
 import { uid } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /** Maior lado (em px) mantido ao redimensionar uma imagem antes de embutir no desenho. */
 export const SKETCH_IMAGE_MAX_SIDE = 1600;
@@ -39,7 +40,7 @@ function readBlobAsDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(imageError("Falha ao ler a imagem.", "invalid"));
+    reader.onerror = () => reject(imageError(t("drawing.error.readImage"), "invalid"));
     reader.readAsDataURL(blob);
   });
 }
@@ -48,7 +49,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(imageError("Imagem inválida ou corrompida.", "invalid"));
+    image.onerror = () => reject(imageError(t("drawing.error.invalidImage"), "invalid"));
     image.src = src;
   });
 }
@@ -125,7 +126,7 @@ export async function prepareSketchImage(file: File): Promise<SketchImageAsset> 
   const mime = mimeForFile(file);
   if (!isSupportedSketchImageType(mime)) {
     throw imageError(
-      "Formato de imagem não suportado. Use PNG, JPEG, WebP, GIF, BMP ou AVIF.",
+      t("drawing.error.unsupportedImage"),
       "unsupported",
     );
   }
@@ -133,10 +134,10 @@ export async function prepareSketchImage(file: File): Promise<SketchImageAsset> 
   const image = await loadImage(original);
   const width = image.naturalWidth || image.width;
   const height = image.naturalHeight || image.height;
-  if (!width || !height) throw imageError("Imagem inválida ou corrompida.", "invalid");
+  if (!width || !height) throw imageError(t("drawing.error.invalidImage"), "invalid");
   if (mime === "image/gif") {
     if (original.length > SKETCH_IMAGE_MAX_DATA_URL) {
-      throw imageError("Imagem muito grande para o desenho.", "too-large");
+      throw imageError(t("drawing.error.imageTooLarge"), "too-large");
     }
     return { src: original, width, height, mime };
   }
@@ -152,7 +153,7 @@ export async function prepareSketchImage(file: File): Promise<SketchImageAsset> 
   if (original.length <= SKETCH_IMAGE_MAX_DATA_URL) {
     return { src: original, width, height, mime };
   }
-  throw imageError("Imagem muito grande para o desenho.", "too-large");
+  throw imageError(t("drawing.error.imageTooLarge"), "too-large");
 }
 
 /** Cria um elemento de imagem centralizado em `at` e com tamanho de exibição limitado. */

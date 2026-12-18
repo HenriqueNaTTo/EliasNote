@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { isTauriRuntime } from "@/core/persistence/adapter";
+import { t } from "@/lib/i18n";
 import { mimeForVaultPath } from "./obsidianParser";
 import type { VaultEntry } from "./vaultTypes";
 
@@ -18,7 +19,7 @@ interface NativeVaultScan {
 
 export function vaultNameFromPath(path: string): string {
   const normalized = path.replace(/\\/g, "/").replace(/\/+$/, "");
-  return normalized.split("/").filter(Boolean).pop() || "Cofre Obsidian";
+  return normalized.split("/").filter(Boolean).pop() || t("import.vault.fallbackName");
 }
 
 /** Abre o seletor nativo de pastas no desktop. Retorna null no navegador. */
@@ -28,7 +29,7 @@ export async function pickVaultFolder(): Promise<string | null> {
   const selected = await open({
     directory: true,
     multiple: false,
-    title: "Selecione a pasta raiz do cofre Obsidian",
+    title: t("import.vault.pickTitle"),
   });
   if (Array.isArray(selected)) return selected[0] ?? null;
   return selected ?? null;

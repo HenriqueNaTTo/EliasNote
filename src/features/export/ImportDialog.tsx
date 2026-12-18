@@ -8,6 +8,7 @@ import { markdownToNoteSeed, parseExcalidrawScene, parseImportJson } from "@/cor
 import { viewportCenter } from "@/features/canvas/viewportActions";
 import { openDialogs } from "@/features/shell/dialogActions";
 import { cn } from "@/lib/utils";
+import { useT } from "@/features/i18n/useT";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +19,7 @@ interface ImportLog {
 }
 
 export function ImportDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "import");
   const close = useAppStore((state) => state.closeDialog);
   const board = useActiveBoard();
@@ -49,39 +51,48 @@ export function ImportDialog() {
               w: seed.w,
               h: seed.h,
             });
-            results.push({ file: file.name, ok: true, message: `Nota "${seed.title}" criada` });
+            results.push({ file: file.name, ok: true, message: t("import.log.noteCreated", { title: seed.title }) });
           } else if (name.endsWith(".excalidraw")) {
             const scene = parseExcalidrawScene(await readFileAsText(file));
-            if (!scene) throw new Error("Cena Excalidraw inválida");
+            if (!scene) throw new Error(t("import.error.invalidExcalidrawScene"));
             const id = useAppStore.getState().addNode("drawing", center, { fields: { scene } });
             if (id) useAppStore.getState().openDrawing(id);
-            results.push({ file: file.name, ok: true, message: `${scene.elements.length} elementos de desenho` });
+            results.push({
+              file: file.name,
+              ok: true,
+              message: t("import.log.drawingElements", { count: scene.elements.length }),
+            });
           } else if (name.endsWith(".json")) {
             const result = parseImportJson(await readFileAsText(file));
             useAppStore.getState().importNodes(result.nodes, result.connectors);
             results.push({
               file: file.name,
               ok: true,
-              message: `${result.nodes.length} elementos e ${result.connectors.length} conectores importados`,
+              message: t("import.log.jsonImported", {
+                nodes: result.nodes.length,
+                connectors: result.connectors.length,
+              }),
             });
           } else {
             await importFiles([file], center);
-            results.push({ file: file.name, ok: true, message: "Anexo importado" });
+            results.push({ file: file.name, ok: true, message: t("import.log.attachmentImported") });
           }
         } catch (error) {
           results.push({
             file: file.name,
             ok: false,
-            message: error instanceof Error ? error.message : "Falha ao importar",
+            message: error instanceof Error ? error.message : t("import.error.generic"),
           });
         }
         setLogs([...results]);
       }
       const okCount = results.filter((item) => item.ok).length;
       if (okCount > 0) {
-        toast.success(`${okCount} ${okCount === 1 ? "arquivo importado" : "arquivos importados"}`);
+        toast.success(
+          t(okCount === 1 ? "import.toast.success.one" : "import.toast.success.other", { count: okCount }),
+        );
       }
-      if (results.some((item) => !item.ok)) toast.error("Alguns arquivos não puderam ser importados");
+      if (results.some((item) => !item.ok)) toast.error(t("import.toast.someFailed"));
       setFiles([]);
     } finally {
       setBusy(false);
@@ -93,11 +104,12 @@ export function ImportDialog() {
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileUp className="h-4 w-4 text-primary" /> Importar
+            <FileUp className="h-4 w-4 text-primary" /> {t("import.title")}
           </DialogTitle>
           <DialogDescription>
-            JSON (EliasNote), Markdown, cenas .excalidraw, imagens, vídeos e arquivos. Tudo é adicionado ao quadro
-            atual{board ? ` “${board.title}”` : ""}.
+            {board
+              ? t("import.description.withBoard", { title: board.title })
+              : t("import.description.noBoard")}
           </DialogDescription>
         </DialogHeader>
 
@@ -110,9 +122,9 @@ export function ImportDialog() {
             <FolderOpen className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[12px] font-medium">Importar cofre do Obsidian</span>
+            <span className="block text-[12px] font-medium">{t("import.obsidian.entry.title")}</span>
             <span className="block text-[10px] text-muted-foreground">
-              Pastas, notas, wiki-links, canvas, desenhos e anexos em um workspace novo.
+              {t("import.obsidian.entry.description")}
             </span>
           </span>
         </button>
@@ -135,10 +147,8 @@ export function ImportDialog() {
           }}
         >
           <Upload className="h-6 w-6 text-muted-foreground" />
-          <p className="text-xs font-medium">Arraste arquivos ou clique para escolher</p>
-          <p className="text-[10px] text-muted-foreground">
-            .json · .md · .txt · .excalidraw · imagens · vídeos · qualquer anexo
-          </p>
+          <p className="text-xs font-medium">{t("import.drop.title")}</p>
+          <p className="text-[10px] text-muted-foreground">{t("import.drop.hint")}</p>
           <input
             ref={inputRef}
             type="file"
@@ -161,7 +171,7 @@ export function ImportDialog() {
                   className="text-muted-foreground hover:text-destructive"
                   onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}
                 >
-                  remover
+                  {t("import.remove")}
                 </button>
               </div>
             ))}
@@ -187,11 +197,11 @@ export function ImportDialog() {
 
         <DialogFooter>
           <Button variant="ghost" onClick={close}>
-            Fechar
+            {t("common.close")}
           </Button>
           <Button onClick={() => void run()} disabled={busy || files.length === 0 || !board}>
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-            Importar {files.length > 0 ? `(${files.length})` : ""}
+            {files.length > 0 ? t("import.actionWithCount", { count: files.length }) : t("import.action")}
           </Button>
         </DialogFooter>
       </DialogContent>

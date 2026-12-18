@@ -3,31 +3,34 @@ import { CornerDownLeft, FileText, Search } from "lucide-react";
 import { useAppStore } from "@/core/store";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { searchBoards } from "@/core/search/search";
-import { NODE_LABELS } from "@/core/domain/constants";
+import { nodeLabel } from "@/core/domain/constants";
 import { boardPath } from "@/core/domain/tree";
 import type { NodeType, SearchResult } from "@/core/domain/types";
 import { cn } from "@/lib/utils";
+import type { MessageKey } from "@/lib/i18n";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { NodeTypeIcon } from "@/features/nodes/nodeUi";
 import { focusNode } from "@/features/canvas/viewportActions";
+import { useT } from "@/features/i18n/useT";
 
-const FILTERS: { id: NodeType | "all"; label: string }[] = [
-  { id: "all", label: "Tudo" },
-  { id: "note", label: "Notas" },
-  { id: "text", label: "Textos" },
-  { id: "code", label: "Código" },
-  { id: "task", label: "Tarefas" },
-  { id: "checklist", label: "Checklists" },
-  { id: "board", label: "Quadros" },
-  { id: "drawing", label: "Desenhos" },
-  { id: "link", label: "Links" },
-  { id: "image", label: "Imagens" },
-  { id: "comment", label: "Comentários" },
-  { id: "palette", label: "Paletas" },
-  { id: "table", label: "Tabelas" },
+const FILTERS: { id: NodeType | "all"; labelKey: MessageKey }[] = [
+  { id: "all", labelKey: "search.filter.all" },
+  { id: "note", labelKey: "search.filter.note" },
+  { id: "text", labelKey: "search.filter.text" },
+  { id: "code", labelKey: "search.filter.code" },
+  { id: "task", labelKey: "search.filter.task" },
+  { id: "checklist", labelKey: "search.filter.checklist" },
+  { id: "board", labelKey: "search.filter.board" },
+  { id: "drawing", labelKey: "search.filter.drawing" },
+  { id: "link", labelKey: "search.filter.link" },
+  { id: "image", labelKey: "search.filter.image" },
+  { id: "comment", labelKey: "search.filter.comment" },
+  { id: "palette", labelKey: "search.filter.palette" },
+  { id: "table", labelKey: "search.filter.table" },
 ];
 
 export function GlobalSearchDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "search");
   const close = useAppStore((state) => state.closeDialog);
   const boards = useAppStore((state) => state.boards);
@@ -82,14 +85,14 @@ export function GlobalSearchDialog() {
           document.getElementById("global-search-input")?.focus();
         }}
       >
-        <DialogTitle className="sr-only">Busca global</DialogTitle>
+        <DialogTitle className="sr-only">{t("search.dialog.title")}</DialogTitle>
         <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
             id="global-search-input"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar em todos os quadros, notas, tarefas e desenhos…"
+            placeholder={t("search.input.placeholder")}
             className="h-7 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             autoFocus
             onKeyDown={(event) => {
@@ -128,7 +131,7 @@ export function GlobalSearchDialog() {
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
-              {item.label}
+              {t(item.labelKey)}
             </button>
           ))}
         </div>
@@ -138,7 +141,7 @@ export function GlobalSearchDialog() {
             <div className="flex flex-col items-center justify-center gap-1.5 py-10 text-center">
               <FileText className="h-5 w-5 text-muted-foreground/60" />
               <p className="text-xs text-muted-foreground">
-                {query.trim() ? "Nada encontrado para esta busca." : "Nenhum elemento recente."}
+                {query.trim() ? t("search.empty.noResults") : t("search.empty.noRecent")}
               </p>
             </div>
           ) : (
@@ -161,7 +164,7 @@ export function GlobalSearchDialog() {
                   <span className="flex items-center gap-2">
                     <span className="truncate text-[12.5px] font-medium">{result.title}</span>
                     <span className="shrink-0 text-[9.5px] uppercase tracking-wide text-muted-foreground">
-                      {result.kind === "board" ? "Quadro" : NODE_LABELS[result.type as NodeType]}
+                      {result.kind === "board" ? nodeLabel("board") : nodeLabel(result.type as NodeType)}
                     </span>
                   </span>
                   {result.snippet ? (
@@ -182,8 +185,8 @@ export function GlobalSearchDialog() {
         </div>
 
         <div className="flex items-center justify-between border-t border-border px-3 py-1.5 text-[10px] text-muted-foreground">
-          <span>{results.length} resultados</span>
-          <span>↑ ↓ navegar · Enter abrir · Esc fechar</span>
+          <span>{t("search.footer.results", { count: results.length })}</span>
+          <span>{t("search.footer.hints")}</span>
         </div>
       </DialogContent>
     </Dialog>

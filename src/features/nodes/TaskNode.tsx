@@ -1,11 +1,13 @@
 import { Check } from "lucide-react";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import { cn, formatDate } from "@/lib/utils";
-import { PRIORITY_LABELS } from "@/core/domain/constants";
+import { priorityLabel } from "@/core/domain/constants";
 import { priorityDotClass, nodeColorClass, stopDrag } from "./nodeUi";
 import type { NodeProps } from "./types";
 
 export function TaskNode({ node }: NodeProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const toggleTask = useAppStore((state) => state.toggleTask);
   const done = Boolean(node.done);
@@ -22,7 +24,7 @@ export function TaskNode({ node }: NodeProps) {
         data-no-drag
         onPointerDown={stopDrag}
         onClick={() => toggleTask(node.id)}
-        aria-label={done ? "Marcar como pendente" : "Marcar como concluída"}
+        aria-label={done ? t("nodes.task.markPending") : t("nodes.task.markDone")}
         className={cn(
           "grid h-4 w-4 shrink-0 place-items-center rounded-none border transition-colors",
           done ? "border-primary bg-primary text-primary-foreground" : "border-current/30 hover:border-current/60",
@@ -34,7 +36,7 @@ export function TaskNode({ node }: NodeProps) {
       <input
         data-no-drag
         value={node.title ?? ""}
-        onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: "Editar tarefa" })}
+        onChange={(event) => updateNode(node.id, { title: event.target.value }, { label: t("nodes.task.edit") })}
         onPointerDown={stopDrag}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
@@ -42,7 +44,7 @@ export function TaskNode({ node }: NodeProps) {
             useAppStore.getState().addNode("task", { x: node.x, y: node.y + node.h + 8 });
           }
         }}
-        placeholder="Nova tarefa"
+        placeholder={t("nodes.task.placeholder")}
         className={cn(
           "node-input min-w-0 flex-1 text-[13px] font-medium placeholder:opacity-40",
           done && "line-through opacity-55",
@@ -57,7 +59,9 @@ export function TaskNode({ node }: NodeProps) {
         ) : null}
         <span
           className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide opacity-60"
-          title={`Prioridade ${PRIORITY_LABELS[node.priority ?? "medium"]}`}
+          title={t("nodes.task.priorityTitle", {
+            priority: priorityLabel(node.priority ?? "medium"),
+          })}
         >
           <span className={cn("h-1.5 w-1.5 rounded-full", priorityDotClass(node.priority))} />
         </span>

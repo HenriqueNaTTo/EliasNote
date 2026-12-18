@@ -1,0 +1,28 @@
+export const backups = {
+  "backups.dialog.title": "Backups locais",
+  "backups.dialog.description":
+    "Snapshots completos de quadros e configurações. O app mantém os mais recentes conforme a retenção configurada. Armazenamento: {storage}.",
+  "backups.storage.memory": "memória",
+  "backups.action.createNow": "Criar backup agora",
+  "backups.action.creating": "Criando…",
+  "backups.action.refresh": "Atualizar",
+  "backups.count": "{count} snapshots",
+  "backups.empty": "Nenhum backup ainda.",
+  "backups.action.createFirst": "Criar o primeiro backup",
+  "backups.latest": "mais recente",
+  "backups.action.restore": "Restaurar",
+  "backups.deleteAria": "Excluir backup",
+  "backups.toast.created": "Backup criado",
+  "backups.toast.createError": "Não foi possível criar o backup",
+  "backups.toast.restored": "Backup restaurado",
+  "backups.toast.restoredDescription": "Os dados foram recarregados do snapshot.",
+  "backups.toast.invalid": "Backup inválido ou não encontrado.",
+  "backups.toast.deleted": "Backup excluído.",
+  "backups.confirm.restoreTitle": "Restaurar este backup?",
+  "backups.confirm.restoreDescription":
+    "O estado atual será substituído pelo snapshot. A restauração limpa o histórico e não cria um backup automático do estado atual — crie um backup antes se precisar voltar.",
+  "backups.confirm.restoreLabel": "Restaurar",
+  "backups.confirm.deleteTitle": "Excluir este backup?",
+  "backups.confirm.deleteDescription": "O snapshot será removido permanentemente.",
+  "backups.confirm.deleteLabel": "Excluir",
+} as const;

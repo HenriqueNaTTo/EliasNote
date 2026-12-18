@@ -19,6 +19,8 @@ import {
   Video,
 } from "lucide-react";
 import type { NodeColor, NodeType } from "@/core/domain/types";
+import { nodeLabel } from "@/core/domain/constants";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export const NODE_ICONS: Record<NodeType, LucideIcon> = {
@@ -71,43 +73,8 @@ export function priorityDotClass(priority: string | undefined): string {
   }
 }
 
+const KNOWN_NODE_TYPES = new Set<string>(Object.keys(NODE_ICONS));
+
 export function nodeDisplayName(type: NodeType): string {
-  switch (type) {
-    case "note":
-      return "Nota";
-    case "text":
-      return "Texto";
-    case "code":
-      return "Código";
-    case "card":
-      return "Cartão";
-    case "task":
-      return "Tarefa";
-    case "checklist":
-      return "Checklist";
-    case "image":
-      return "Imagem";
-    case "video":
-      return "Vídeo";
-    case "file":
-      return "Arquivo";
-    case "link":
-      return "Link";
-    case "board":
-      return "Quadro";
-    case "column":
-      return "Coluna";
-    case "panel":
-      return "Painel";
-    case "drawing":
-      return "Desenho";
-    case "comment":
-      return "Comentário";
-    case "palette":
-      return "Paleta";
-    case "table":
-      return "Tabela";
-    default:
-      return "Elemento";
-  }
+  return KNOWN_NODE_TYPES.has(type) ? nodeLabel(type) : t("nodes.unknownType");
 }

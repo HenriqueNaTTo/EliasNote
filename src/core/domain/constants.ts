@@ -1,4 +1,8 @@
+import { DEFAULT_LOCALE, t, type Locale, type MessageKey } from "@/lib/i18n";
 import type { AppSettings, CanvasNode, NodeColor, NodeType, Priority } from "./types";
+
+/** Ajustes padrão; o idioma inicial é o português (Brasil). */
+export const DEFAULT_LANGUAGE: Locale = DEFAULT_LOCALE;
 
 export const SCHEMA_VERSION = 3;
 export const SNAPSHOT_VERSION = 1;
@@ -23,36 +27,26 @@ export const NODE_WIDTHS: Record<NodeType, { w: number; h: number; minW: number;
   table: { w: 440, h: 240, minW: 240, minH: 120 },
 };
 
-export const NODE_LABELS: Record<NodeType, string> = {
-  note: "Nota",
-  text: "Texto",
-  code: "Código",
-  card: "Cartão",
-  task: "Tarefa",
-  checklist: "Checklist",
-  image: "Imagem",
-  video: "Vídeo",
-  file: "Arquivo",
-  link: "Link",
-  board: "Quadro",
-  column: "Coluna",
-  panel: "Painel",
-  drawing: "Desenho",
-  comment: "Comentário",
-  palette: "Paleta",
-  table: "Tabela",
-};
+/** Nome exibido de um tipo de elemento no idioma ativo. */
+export function nodeLabel(type: NodeType): string {
+  return t(`domain.node.${type}` as MessageKey);
+}
 
-export const COLOR_OPTIONS: { value: NodeColor; label: string; hex: string }[] = [
-  { value: "none", label: "Sem cor", hex: "#ffffff" },
-  { value: "amber", label: "Âmbar", hex: "#fdf0b8" },
-  { value: "rose", label: "Rosa", hex: "#fbdfe5" },
-  { value: "sky", label: "Céu", hex: "#d9ecfb" },
-  { value: "mint", label: "Menta", hex: "#d9f2e4" },
-  { value: "lilac", label: "Lilás", hex: "#e8e0fb" },
-  { value: "sand", label: "Areia", hex: "#f6e6d4" },
-  { value: "slate", label: "Ardósia", hex: "#e3e6ec" },
+export const COLOR_OPTIONS: { value: NodeColor; labelKey: MessageKey; hex: string }[] = [
+  { value: "none", labelKey: "domain.color.none", hex: "#ffffff" },
+  { value: "amber", labelKey: "domain.color.amber", hex: "#fdf0b8" },
+  { value: "rose", labelKey: "domain.color.rose", hex: "#fbdfe5" },
+  { value: "sky", labelKey: "domain.color.sky", hex: "#d9ecfb" },
+  { value: "mint", labelKey: "domain.color.mint", hex: "#d9f2e4" },
+  { value: "lilac", labelKey: "domain.color.lilac", hex: "#e8e0fb" },
+  { value: "sand", labelKey: "domain.color.sand", hex: "#f6e6d4" },
+  { value: "slate", labelKey: "domain.color.slate", hex: "#e3e6ec" },
 ];
+
+/** Nome exibido de uma cor de elemento no idioma ativo. */
+export function colorLabel(color: NodeColor): string {
+  return t(`domain.color.${color}` as MessageKey);
+}
 
 export const COLOR_HEX: Record<NodeColor, string> = COLOR_OPTIONS.reduce(
   (acc, option) => {
@@ -75,13 +69,13 @@ export const COLOR_DOT_CLASS: Record<NodeColor, string> = {
 };
 
 /** Cores sugeridas para painéis de fundo (sólidas, com texto claro). */
-export const PANEL_COLORS: { value: string; label: string }[] = [
-  { value: "#33415c", label: "Azul" },
-  { value: "#2f5d3a", label: "Verde" },
-  { value: "#5b4636", label: "Marrom" },
-  { value: "#5d3a4a", label: "Vinho" },
-  { value: "#475569", label: "Ardósia" },
-  { value: "#5a5a5a", label: "Cinza" },
+export const PANEL_COLORS: { value: string; labelKey: MessageKey }[] = [
+  { value: "#33415c", labelKey: "domain.panelColor.blue" },
+  { value: "#2f5d3a", labelKey: "domain.panelColor.green" },
+  { value: "#5b4636", labelKey: "domain.panelColor.brown" },
+  { value: "#5d3a4a", labelKey: "domain.panelColor.wine" },
+  { value: "#475569", labelKey: "domain.panelColor.slate" },
+  { value: "#5a5a5a", labelKey: "domain.panelColor.gray" },
 ];
 
 export const DEFAULT_PANEL_COLOR = PANEL_COLORS[0].value;
@@ -97,13 +91,13 @@ export const CONNECTOR_COLORS: Record<NodeColor, string> = {
   slate: "#6b7280",
 };
 
-export const PRIORITY_LABELS: Record<Priority, string> = {
-  low: "Baixa",
-  medium: "Média",
-  high: "Alta",
-};
+/** Nome exibido de uma prioridade de tarefa no idioma ativo. */
+export function priorityLabel(priority: Priority): string {
+  return t(`domain.priority.${priority}` as MessageKey);
+}
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  language: DEFAULT_LANGUAGE,
   theme: "system",
   accent: "blue",
   canvasTexture: "plain",
@@ -121,7 +115,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autosaveDelay: 700,
   backupIntervalMinutes: 20,
   backupRetention: 20,
-  authorName: "Você",
+  authorName: "",
   shortcuts: {},
   sidebarWidth: 272,
   inspectorWidth: 306,

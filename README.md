@@ -17,6 +17,7 @@ O EliasNote é um aplicativo desktop inspirado no Milanote, pensado para quem pr
 - **Excalidraw integrado** para cenas antigas e avançadas, com mesclagem de cenas.
 - **Organização real**: workspaces, subquadros recursivos, abas, árvore lateral e busca global.
 - **Dados seus**: SQLite local, backups, exportação e importação de cofres Obsidian.
+- **Interface em 4 idiomas**: português (Brasil), inglês, espanhol e chinês, com troca imediata em **Configurações → Geral**.
 
 ## Comece em 3 passos
 

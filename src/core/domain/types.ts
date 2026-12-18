@@ -1,4 +1,5 @@
 import type { Viewport } from "@/lib/geometry";
+import type { Locale } from "@/lib/i18n/locales";
 import type { SketchDocument } from "./sketch";
 
 export type ID = string;
@@ -236,6 +237,8 @@ export type CanvasTexture = "dots" | "grid" | "plain";
 export type Density = "comfortable" | "compact";
 
 export interface AppSettings {
+  /** Idioma da interface do aplicativo. */
+  language: Locale;
   theme: ThemeMode;
   accent: AccentColor;
   canvasTexture: CanvasTexture;

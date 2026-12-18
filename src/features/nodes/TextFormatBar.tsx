@@ -10,6 +10,7 @@ import {
   Underline,
 } from "lucide-react";
 import { useAppStore } from "@/core/store";
+import { useT } from "@/features/i18n/useT";
 import type { CanvasNode, TextAlign } from "@/core/domain/types";
 import {
   TEXT_ALIGNMENTS,
@@ -41,22 +42,23 @@ interface TextFormatBarProps {
  * riscado, tamanho, família tipográfica e alinhamento.
  */
 export function TextFormatBar({ node, variant = "floating", className }: TextFormatBarProps) {
+  const t = useT();
   const updateNode = useAppStore((state) => state.updateNode);
   const format = textFormatOf(node);
   const panel = variant === "panel";
 
   const apply = (patch: Partial<CanvasNode>) =>
-    updateNode(node.id, patch, { label: "Formatar texto" });
+    updateNode(node.id, patch, { label: t("nodes.text.format") });
 
   const sizes = TEXT_FONT_SIZES.includes(format.fontSize)
     ? TEXT_FONT_SIZES
     : [...TEXT_FONT_SIZES, format.fontSize].sort((a, b) => a - b);
 
   const toggles: Array<{ id: "bold" | "italic" | "underline" | "strike"; icon: LucideIcon; label: string; combo: string; active: boolean }> = [
-    { id: "bold", icon: Bold, label: "Negrito", combo: "Mod+B", active: format.bold },
-    { id: "italic", icon: Italic, label: "Itálico", combo: "Mod+I", active: format.italic },
-    { id: "underline", icon: Underline, label: "Sublinhado", combo: "Mod+U", active: format.underline },
-    { id: "strike", icon: Strikethrough, label: "Riscado", combo: "Mod+Shift+X", active: format.strike },
+    { id: "bold", icon: Bold, label: t("nodes.format.bold"), combo: "Mod+B", active: format.bold },
+    { id: "italic", icon: Italic, label: t("nodes.format.italic"), combo: "Mod+I", active: format.italic },
+    { id: "underline", icon: Underline, label: t("nodes.format.underline"), combo: "Mod+U", active: format.underline },
+    { id: "strike", icon: Strikethrough, label: t("nodes.format.strike"), combo: "Mod+Shift+X", active: format.strike },
   ];
 
   const toggleClass = (active: boolean) =>
@@ -71,7 +73,7 @@ export function TextFormatBar({ node, variant = "floating", className }: TextFor
   return (
     <div
       role="toolbar"
-      aria-label="Formatação do texto"
+      aria-label={t("nodes.text.formatToolbar")}
       data-no-drag
       data-text-format-bar
       onPointerDown={stopDrag}
@@ -107,8 +109,8 @@ export function TextFormatBar({ node, variant = "floating", className }: TextFor
       <select
         value={format.fontSize}
         onChange={(event) => apply({ fontSize: Number(event.target.value) })}
-        aria-label="Tamanho da fonte"
-        title="Tamanho da fonte"
+        aria-label={t("nodes.text.fontSize")}
+        title={t("nodes.text.fontSize")}
         className="h-5 shrink-0 cursor-pointer rounded bg-transparent px-0.5 text-[10.5px] tabular-nums outline-none hover:bg-black/5 dark:hover:bg-white/10"
       >
         {sizes.map((size) => (
@@ -122,8 +124,8 @@ export function TextFormatBar({ node, variant = "floating", className }: TextFor
         <button
           type="button"
           data-no-drag
-          aria-label="Diminuir fonte"
-          title="Diminuir fonte (Ctrl+-)"
+          aria-label={t("nodes.text.decreaseFont")}
+          title={t("nodes.text.decreaseFontTitle")}
           onClick={() => apply({ fontSize: stepFontSize(format.fontSize, -2) })}
           className={cn(toggleClass(false), "text-[11px] font-semibold")}
         >
@@ -132,8 +134,8 @@ export function TextFormatBar({ node, variant = "floating", className }: TextFor
         <button
           type="button"
           data-no-drag
-          aria-label="Aumentar fonte"
-          title="Aumentar fonte (Ctrl+=)"
+          aria-label={t("nodes.text.increaseFont")}
+          title={t("nodes.text.increaseFontTitle")}
           onClick={() => apply({ fontSize: stepFontSize(format.fontSize, 2) })}
           className={cn(toggleClass(false), "text-[11px] font-semibold")}
         >
@@ -146,13 +148,13 @@ export function TextFormatBar({ node, variant = "floating", className }: TextFor
         onChange={(event) =>
           apply({ fontFamily: event.target.value as CanvasNode["fontFamily"] })
         }
-        aria-label="Fonte do texto"
-        title="Fonte do texto"
+        aria-label={t("nodes.text.fontFamily")}
+        title={t("nodes.text.fontFamily")}
         className="h-5 shrink-0 cursor-pointer rounded bg-transparent px-0.5 text-[10.5px] outline-none hover:bg-black/5 dark:hover:bg-white/10"
       >
         {TEXT_FONT_FAMILIES.map((family) => (
           <option key={family.id} value={family.id}>
-            {family.label}
+            {t(family.labelKey)}
           </option>
         ))}
       </select>
@@ -167,9 +169,9 @@ export function TextFormatBar({ node, variant = "floating", className }: TextFor
               key={align}
               type="button"
               data-no-drag
-              aria-label={TEXT_ALIGN_LABELS[align]}
+              aria-label={t(TEXT_ALIGN_LABELS[align])}
               aria-pressed={format.align === align}
-              title={TEXT_ALIGN_LABELS[align]}
+              title={t(TEXT_ALIGN_LABELS[align])}
               onClick={() => apply({ align })}
               className={toggleClass(format.align === align)}
             >
@@ -183,8 +185,8 @@ export function TextFormatBar({ node, variant = "floating", className }: TextFor
         <button
           type="button"
           data-no-drag
-          aria-label="Limpar formatação"
-          title="Limpar formatação"
+          aria-label={t("nodes.format.clear")}
+          title={t("nodes.format.clear")}
           onClick={() =>
             apply({
               fontSize: undefined,

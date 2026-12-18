@@ -11,6 +11,7 @@ import {
   type SketchElement,
 } from "@/core/domain/sketch";
 import { imageBlobToPdf } from "@/features/drawing/drawingExport";
+import { t } from "@/lib/i18n";
 
 export type SketchExportFormat = "png" | "svg" | "pdf";
 
@@ -98,7 +99,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Falha ao rasterizar o desenho"));
+    image.onerror = () => reject(new Error(t("drawing.error.rasterize")));
     image.src = src;
   });
 }
@@ -113,14 +114,14 @@ export async function sketchToPngBlob(sketch: SketchDocument, options: SvgOption
   canvas.width = Math.max(1, image.width || 640);
   canvas.height = Math.max(1, image.height || 400);
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Canvas indisponível para exportar o desenho");
+  if (!context) throw new Error(t("drawing.error.canvasUnavailable"));
   if (background !== null) {
     context.fillStyle = background;
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Falha ao gerar a imagem do desenho");
+  if (!blob) throw new Error(t("drawing.error.generateImage"));
   return blob;
 }
 

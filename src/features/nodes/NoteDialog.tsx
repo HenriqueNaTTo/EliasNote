@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useAppStore } from "@/core/store";
-import { NODE_LABELS } from "@/core/domain/constants";
+import { useT } from "@/features/i18n/useT";
+import { nodeLabel } from "@/core/domain/constants";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import { MarkdownEditor } from "./MarkdownEditor";
  * demais para o conteúdo; o modal preserva o editor Markdown completo.
  */
 export function NoteDialog() {
+  const t = useT();
   const open = useAppStore((state) => state.dialog === "note");
   const closeDialog = useAppStore((state) => state.closeDialog);
   const updateNode = useAppStore((state) => state.updateNode);
@@ -40,7 +42,7 @@ export function NoteDialog() {
         className="flex h-[min(92vh,880px)] w-[min(96vw,1100px)] max-w-none flex-col gap-0 overflow-hidden p-0"
         hideClose
       >
-        <DialogTitle className="sr-only">Editar nota</DialogTitle>
+        <DialogTitle className="sr-only">{t("nodes.note.edit")}</DialogTitle>
 
         <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-4 py-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
@@ -50,21 +52,21 @@ export function NoteDialog() {
             <Input
               value={node.title ?? ""}
               onChange={(event) =>
-                updateNode(node.id, { title: event.target.value }, { label: "Editar título da nota" })
+                updateNode(node.id, { title: event.target.value }, { label: t("nodes.note.editTitle") })
               }
-              placeholder="Título da nota"
-              aria-label="Título da nota"
+              placeholder={t("nodes.note.titlePlaceholder")}
+              aria-label={t("nodes.note.titlePlaceholder")}
               className="h-8 border-transparent bg-transparent px-1 text-[15px] font-semibold shadow-none focus-visible:border-input"
             />
             <p className="truncate px-1 text-[10px] text-muted-foreground">
-              {boardTitle} · {NODE_LABELS[node.type]} · {node.w}×{node.h}
+              {boardTitle} · {nodeLabel(node.type)} · {node.w}×{node.h}
             </p>
           </div>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={closeDialog}
-            aria-label="Fechar editor de nota"
+            aria-label={t("nodes.note.closeEditor")}
             className="shrink-0"
           >
             <X className="h-4 w-4" />
@@ -74,12 +76,12 @@ export function NoteDialog() {
         <div className="flex min-h-0 flex-1 flex-col px-6 py-4">
           <MarkdownEditor
             value={node.content ?? ""}
-            onChange={(value) => updateNode(node.id, { content: value }, { label: "Editar nota" })}
+            onChange={(value) => updateNode(node.id, { content: value }, { label: t("nodes.note.edit") })}
             autoFocus
-            ariaLabel="Conteúdo da nota"
+            ariaLabel={t("nodes.note.contentAria")}
             fontSize={noteFontSize}
             className="h-full"
-            placeholder="Escreva a nota em Markdown… use # título, - lista, - [ ] tarefa e **negrito**"
+            placeholder={t("nodes.note.dialogPlaceholder")}
           />
         </div>
       </DialogContent>

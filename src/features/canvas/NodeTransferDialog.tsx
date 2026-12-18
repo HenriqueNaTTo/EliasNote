@@ -6,7 +6,7 @@ import { useActiveBoardId } from "@/core/store/selectors";
 import { COLOR_DOT_CLASS } from "@/core/domain/constants";
 import { buildBoardTree, type BoardTreeNode } from "@/core/domain/tree";
 import type { Board } from "@/core/domain/types";
-import { cn, plural } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/features/i18n/useT";
 
 interface BoardOption {
   board: Board;
@@ -33,6 +34,7 @@ function flattenTree(nodes: BoardTreeNode[], result: BoardOption[] = []): BoardO
 
 /** Escolhe o quadro de destino para mover ou copiar os elementos selecionados. */
 export function NodeTransferDialog() {
+  const t = useT();
   const transfer = useAppStore((state) => state.nodeTransfer);
   const close = useAppStore((state) => state.closeNodeTransfer);
   const transferNodes = useAppStore((state) => state.transferNodes);
@@ -63,13 +65,23 @@ export function NodeTransferDialog() {
     if (!transfer) return;
     const result = transferNodes(transfer.nodeIds, board.id, transfer.mode);
     if (!result) {
-      toast.error("Não foi possível transferir os elementos.");
+      toast.error(t("canvas.transfer.error"));
       return;
     }
-    toast.success(`${isMove ? "Movido" : "Copiado"} para "${result.title}"`, {
-      description: `${result.count} ${plural(result.count, "elemento", "elementos")} · Ctrl+Z desfaz`,
-      action: { label: "Abrir", onClick: () => openBoard(result.boardId) },
-    });
+    toast.success(
+      t(isMove ? "canvas.transfer.toast.moved" : "canvas.transfer.toast.copied", {
+        title: result.title,
+      }),
+      {
+        description: t("canvas.transfer.toast.description", {
+          count: result.count,
+          items: t(
+            result.count === 1 ? "canvas.transfer.element.one" : "canvas.transfer.element.other",
+          ),
+        }),
+        action: { label: t("common.open"), onClick: () => openBoard(result.boardId) },
+      },
+    );
     closeDialog();
   };
 
@@ -83,13 +95,15 @@ export function NodeTransferDialog() {
             ) : (
               <Copy className="h-4 w-4 text-primary" />
             )}
-            {isMove ? "Mover para outro quadro" : "Copiar para outro quadro"}
+            {isMove ? t("canvas.transfer.title.move") : t("canvas.transfer.title.copy")}
           </DialogTitle>
           <DialogDescription>
-            {count} {plural(count, "elemento selecionado", "elementos selecionados")} —{" "}
-            {isMove
-              ? "o conteúdo sai deste quadro e aparece centralizado no destino."
-              : "uma cópia é criada no destino e os originais continuam aqui."}
+            {t(isMove ? "canvas.transfer.description.move" : "canvas.transfer.description.copy", {
+              count,
+              items: t(
+                count === 1 ? "canvas.transfer.selected.one" : "canvas.transfer.selected.other",
+              ),
+            })}
           </DialogDescription>
         </DialogHeader>
 
@@ -98,7 +112,7 @@ export function NodeTransferDialog() {
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar quadro de destino…"
+            placeholder={t("canvas.transfer.searchPlaceholder")}
             className="h-8 pl-8 text-[12.5px]"
             autoFocus
           />
@@ -108,8 +122,8 @@ export function NodeTransferDialog() {
           {options.length === 0 ? (
             <p className="px-3 py-8 text-center text-[11.5px] leading-relaxed text-muted-foreground">
               {query.trim()
-                ? "Nenhum quadro encontrado."
-                : "Crie outro quadro neste espaço para poder mover ou copiar elementos."}
+                ? t("canvas.transfer.empty.search")
+                : t("canvas.transfer.empty.noBoards")}
             </p>
           ) : (
             options.map(({ board, depth }) => {
@@ -134,7 +148,12 @@ export function NodeTransferDialog() {
                     {board.title}
                   </span>
                   <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
-                    {total} {plural(total, "item", "itens")}
+                    {t("canvas.transfer.boardCount", {
+                      count: total,
+                      items: t(
+                        total === 1 ? "canvas.transfer.item.one" : "canvas.transfer.item.other",
+                      ),
+                    })}
                   </span>
                   <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/dest:opacity-100" />
                 </button>
@@ -145,7 +164,7 @@ export function NodeTransferDialog() {
 
         <DialogFooter className="border-t border-border px-4 py-3">
           <Button variant="ghost" size="sm" onClick={closeDialog}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
         </DialogFooter>
       </DialogContent>
