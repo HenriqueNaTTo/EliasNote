@@ -24,15 +24,17 @@ com.eliasnote.desktop/
 
 O Windows também pode manter cache do WebView em `%LOCALAPPDATA%\com.eliasnote.desktop`; isso não é o banco de quadros. O instalador visual usa `%LOCALAPPDATA%\EliasNote` para os arquivos do programa.
 
-### Navegador (modo de desenvolvimento)
+### Navegador (app web e desenvolvimento)
 
-O app usa o IndexedDB `eliasnote`, com as object stores:
+No app web (`https://app.eliasnote.nattohen.dev`, build estático servido pela Vercel) ou em `npm run dev`, o app usa o IndexedDB `eliasnote`, com as object stores:
 
 - `documents` — documentos `app`, `settings` e `board:<id>`;
 - `attachments` — blobs de imagens, vídeos e arquivos;
 - `backups` — snapshots.
 
 Se o IndexedDB não estiver disponível, o app cai para um adaptador em memória; nesse caso, os dados **não** sobrevivem ao recarregamento.
+
+> **Nota:** o app web é hospedado como site estático; a Vercel apenas entrega os arquivos do app e pode manter logs de acesso padrão da requisição HTTP. O conteúdo dos quadros, anexos e backups **não** é enviado — fica no IndexedDB daquele navegador/perfil.
 
 > **Dica:** o rodapé da barra lateral mostra **SQLite**, **IndexedDB** ou **Memória** e o estado do último salvamento.
 
@@ -90,7 +92,7 @@ Para levar tudo para outra máquina:
 3. No destino, feche o app e substitua a pasta de dados.
 4. Abra o EliasNote e confira o rodapé da sidebar.
 
-No navegador, não há uma pasta para copiar; use exportação JSON para os quadros e reimporte/reatache os arquivos manualmente. Exportar JSON **não** embute anexos.
+No navegador (app web ou desenvolvimento), não há uma pasta para copiar; use exportação JSON para os quadros e reimporte/reatache os arquivos manualmente. Exportar JSON **não** embute anexos.
 
 ## Exportação e importação
 
@@ -134,9 +136,9 @@ O app não tem analytics, crash reporting, login ou sincronização. A CSP do Ta
 2. Apague a pasta de dados da plataforma (tabela acima).
 3. Se quiser remover também o programa, use o desinstalador. No Windows, o assistente oferece uma opção explícita para apagar quadros, anexos e configurações; por padrão, os dados são mantidos.
 
-### Navegador
+### Navegador (app web e desenvolvimento)
 
-- Limpe os dados do site nas ferramentas de desenvolvedor (IndexedDB `eliasnote` e armazenamento local).
+- Limpe os dados do site nas ferramentas de desenvolvedor (IndexedDB `eliasnote` e armazenamento local). No app web, o IndexedDB é por origem (`app.eliasnote.nattohen.dev`) e por perfil do navegador.
 - Não há botão universal de “apagar tudo” no app; a remoção é feita pelo armazenamento do navegador.
 
 > **Atenção:** apagar a pasta de dados remove quadros, anexos e backups de uma vez. Exporte o que precisa antes.

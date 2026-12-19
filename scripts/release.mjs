@@ -3,7 +3,7 @@
  * Release completo do EliasNote em um comando:
  *
  *   1. valida o repositório (branch, sincronia, conflitos, tag livre);
- *   2. roda typecheck, testes, build do app e build do site (e cargo quando o Rust mudou);
+ *   2. roda typecheck, testes, build do app, build do site e build web (e cargo quando o Rust mudou);
  *   3. sincroniza a versão nos manifestos, no site e nos Cargo.lock;
  *   4. faz o commit, cria a tag anotada e empurra main + tag;
  *   5. acompanha o workflow de release no GitHub até o fim e lista os assets.
@@ -376,6 +376,7 @@ async function main() {
         ["testes", ["test"]],
         ["build do app", ["run", "build"]],
         ["build do site", ["run", "build:site"]],
+        ["build do app web", ["run", "build:web"]],
       ];
 
   step("Plano");

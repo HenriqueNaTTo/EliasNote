@@ -14,6 +14,7 @@ npm run typecheck      # tsc --noEmit
 npm test               # vitest run (suíte completa)
 npm run build          # assets + typecheck + build (main/landing/setup)
 npm run build:site     # build do site (vite.config.site.ts → dist-site)
+npm run build:web      # build do app web (vite.config.web.ts → dist-web)
 npm run tauri build -- --bundles nsis   # instalador Windows local
 ```
 
@@ -35,13 +36,14 @@ Sempre que uma mudança alterar comportamento, UI, conteúdo ou documentação d
    npm run release -- --dry-run                      # só o plano, sem alterar nada
    ```
    O `scripts/release.mjs` valida branch/sincronia/conflitos, roda `typecheck` + testes + build do app +
-   build do site (`cargo check --locked` quando há `.rs` alterado), sincroniza a versão nos dois
+   build do site + build do app web (`cargo check --locked` quando há `.rs` alterado), sincroniza a versão nos dois
    `tauri.conf.json`, nos dois `Cargo.toml`, nos dois `Cargo.lock` e no `APP_VERSION` do site, cria o
    commit e a tag `vX.Y.Z`, empurra `main --follow-tags` e acompanha o run até listar os assets.
    Defina `GITHUB_TOKEN` para elevar o limite da API do GitHub.
 3. **Fluxo manual** (só se precisar quebrar em etapas): `npm run version:set 0.2.2` → `git commit` →
    `git tag -a v0.2.2 -m "EliasNote v0.2.2"` → `git push origin main --follow-tags` → acompanhar o run.
-4. O site (Vercel) é publicado pelo push na `main`. Se o script avisar que nada em `src/landing` mudou,
+4. O site (Vercel) e o app web (`app.eliasnote.nattohen.dev`, segundo projeto Vercel — veja `docs/RELEASE.md`)
+   são publicados pelo push na `main`. Se o script avisar que nada em `src/landing` mudou,
    revise as infos do site antes de divulgar a release.
 
 Detalhes e ajustes da matriz de plataformas: `docs/RELEASE.md`.

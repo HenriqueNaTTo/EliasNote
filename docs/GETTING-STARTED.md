@@ -52,6 +52,10 @@ chmod +x EliasNote_<versão>_amd64.AppImage
 
 Os pacotes Linux não são assinados. Distribuições que exigem assinatura podem pedir confirmação adicional.
 
+### No navegador (web)
+
+Abra [app.eliasnote.nattohen.dev](https://app.eliasnote.nattohen.dev) — não precisa instalar nem criar conta. O app web é o mesmo SPA, com os dados salvos no IndexedDB local do navegador (por perfil/origem). O seletor de pasta do Obsidian usa o seletor do próprio navegador (`webkitdirectory`) e alguns atalhos do sistema (`Ctrl+W`, `Ctrl+Tab`) podem ser interceptados. Veja [Dados e privacidade](DATA-AND-PRIVACY.md) e [Desenvolvimento](DEVELOPMENT.md#o-que-muda-entre-navegador-e-desktop).
+
 ## Primeiro contato
 
 Na primeira execução, o EliasNote cria o workspace **Espaço pessoal** e o quadro **Bem-vindo ao EliasNote**, com uma nota, uma coluna, tarefas, um subquadro e um checklist de atalhos. Use esse quadro para explorar sem medo: tudo pode ser desfeito.
@@ -138,7 +142,7 @@ macOS:    ~/Library/Application Support/com.eliasnote.desktop/
 Linux:    ~/.local/share/com.eliasnote.desktop/
 ```
 
-No navegador (modo de desenvolvimento), os dados ficam no IndexedDB `eliasnote`. Para backup, restauração, exportação e detalhes de privacidade, consulte [Dados e privacidade](DATA-AND-PRIVACY.md).
+No app web (`app.eliasnote.nattohen.dev`) ou no navegador em desenvolvimento, os dados ficam no IndexedDB `eliasnote`. Para backup, restauração, exportação e detalhes de privacidade, consulte [Dados e privacidade](DATA-AND-PRIVACY.md).
 
 ## Se algo não funcionar
 

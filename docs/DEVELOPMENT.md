@@ -34,7 +34,7 @@ npm run tauri dev  # app desktop com SQLite
 
 ### O que muda entre navegador e desktop
 
-| Recurso | Navegador (`npm run dev`) | Desktop (`npm run tauri dev` / build) |
+| Recurso | Navegador (`npm run dev` ou app web) | Desktop (`npm run tauri dev` / build) |
 | --- | --- | --- |
 | Armazenamento | IndexedDB `eliasnote` | SQLite em `app_data_dir` |
 | Anexos | Blobs no IndexedDB | Arquivos em `attachments/` + metadados no SQLite |
@@ -53,8 +53,10 @@ npm run tauri dev  # app desktop com SQLite
 | `npm run test:watch` | Vitest em watch |
 | `npm run build` | Assets + typecheck + build do app, da landing e do setup |
 | `npm run build:site` | Build do site em `dist-site/` |
+| `npm run build:web` | Build só do app web (SPA) em `dist-web/` |
 | `npm run preview` | Preview do build do app |
 | `npm run preview:site` | Preview do site |
+| `npm run preview:web` | Preview do app web |
 | `npm run tauri dev` | App desktop em modo desenvolvimento |
 | `npm run tauri build -- --bundles nsis` | Instalador NSIS local |
 | `npm run icons` | Regenera ícones em `src-tauri/icons` e `src/assets/brand` |
@@ -64,6 +66,12 @@ npm run tauri dev  # app desktop com SQLite
 | `npm run version:set x.y.z` | Sincroniza versão nos manifestos, site e Cargo.lock |
 | `npm run release -- "msg"` | Checks + bump + commit + tag + push + workflow |
 | `npm run release -- --dry-run` | Mostra o plano sem alterar nada |
+
+### App web
+
+`npm run build:web` usa `vite.config.web.ts`: gera **somente** o SPA (`index.html`, assets e `excalidraw-assets/`) em `dist-web/`, sem landing nem assistente de instalação, e injeta `__APP_VERSION__` com a versão do `package.json`. Para servir o build localmente, use `npm run preview:web`.
+
+Esse é o build do projeto Vercel publicado em `https://app.eliasnote.nattohen.dev`. O deploy é feito por um segundo projeto Vercel conectado ao mesmo repositório; `scripts/vercel-build.mjs` escolhe entre landing (`build:site`) e app (`build:web`) conforme `ELIASNOTE_DEPLOY_TARGET` ou o domínio de produção. Passo a passo de painel, DNS e verificação em [RELEASE.md](RELEASE.md#app-web-appeliasnotenattohendev).
 
 ### Build local do desktop
 

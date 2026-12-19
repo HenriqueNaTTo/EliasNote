@@ -64,6 +64,9 @@ jobs:
       - name: Build do frontend
         run: npm run build
 
+      - name: Build do app web
+        run: npm run build:web
+
   release:
     name: Criar release
     needs: checks

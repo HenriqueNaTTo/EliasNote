@@ -1,6 +1,6 @@
 # Release
 
-O EliasNote publica releases pelo GitHub Actions: um push de tag `v*` dispara checks, cria a release e compila instaladores para Windows, Linux e macOS. O site (Vercel) é publicado pelo push na `main`.
+O EliasNote publica releases pelo GitHub Actions: um push de tag `v*` dispara checks, cria a release e compila instaladores para Windows, Linux e macOS. O site (Vercel) e o app web (`app.eliasnote.nattohen.dev`, segundo projeto Vercel) são publicados pelo push na `main`.
 
 ## Pré-requisitos
 
@@ -30,6 +30,36 @@ O script `scripts/release.mjs`:
 8. acompanha o workflow da tag até o fim e lista os assets.
 
 > **Atenção:** o script usa `git add -A`. Revise `git status` antes de rodar; arquivos não rastreados também entram no commit.
+
+## App web (`app.eliasnote.nattohen.dev`)
+
+O app também roda no navegador, em build próprio (`npm run build:web` → `vite.config.web.ts`), publicado como um **segundo projeto Vercel** ligado ao mesmo repositório. Site e app compartilham o `vercel.json`; o script `scripts/vercel-build.mjs` escolhe o alvo:
+
+- `ELIASNOTE_DEPLOY_TARGET=site` (padrão) ou domínio de produção que não comece com `app.` → `npm run build:site` (landing em `dist-site`);
+- `ELIASNOTE_DEPLOY_TARGET=app` ou domínio de produção `app.*` → `npm run build:web -- --outDir dist-site` (somente o SPA, sem landing/setup).
+
+Como o `vercel.json` sobrepõe as configurações de build do painel, os dois projetos usam o mesmo `buildCommand` e `outputDirectory`; o alvo vem da variável de ambiente (ou do domínio de produção do projeto).
+
+### Configuração no painel da Vercel
+
+1. **Projeto do site** (existente): nada muda no painel; ele continua gerando a landing.
+2. **Novo projeto do app:** Vercel → **Add New → Project** → importe o mesmo repositório `HenriqueNaTTo/EliasNote`. Nome sugerido: `eliasnote-app`. Framework `Vite`, Root Directory `.`.
+3. **Variável de ambiente do projeto do app:** `ELIASNOTE_DEPLOY_TARGET=app` em Production, Preview e Development (Settings → Environment Variables). Ela garante o build do app mesmo antes do domínio próprio ou em previews.
+4. **Domínio:** no projeto do app, Settings → Domains → **Add Existing** → `app.eliasnote.nattohen.dev`.
+5. **DNS** (no provedor de DNS de `nattohen.dev`, caso não use os nameservers da Vercel):
+   - crie um `CNAME` com nome `app` (ou `app.eliasnote` se a zona for `nattohen.dev`) apontando para o destino exibido pela Vercel no projeto (algo como `d1d4fc829fe7bc7c.vercel-dns-017.com`; use o valor da tela);
+   - não deixe registros `A`/`AAAA` conflitantes no mesmo nome;
+   - se o domínio já pertencer a outra conta/projeto Vercel, adicione o `TXT` de verificação `_vercel` (ou `_vercel.eliasnote`) exibido no painel;
+   - com `nattohen.dev` nos nameservers da Vercel, o registro é criado automaticamente.
+6. Aguarde a emissão do certificado (Settings → Domains) e valide `https://app.eliasnote.nattohen.dev`.
+
+Cada push na `main` gera um deploy do site e outro do app. O build copia fontes e dados do Excalidraw para `excalidraw-assets/` (`scripts/copy-excalidraw-assets.mjs`) e injeta `__APP_VERSION__` a partir do `package.json`. Os dados do app web ficam no IndexedDB do navegador (por origem/perfil); a Vercel só entrega arquivos estáticos, sem funções de servidor.
+
+```bash
+npm run build:web                                               # SPA em dist-web/
+$env:ELIASNOTE_DEPLOY_TARGET="app"; node scripts/vercel-build.mjs   # simula o projeto do app (PowerShell)
+npm run build:site                                              # landing em dist-site/
+```
 
 ### Opções
 
@@ -195,6 +225,8 @@ O release script já executa a maior parte disso. O build local do Tauri é o te
 
 ## Rollback e correções
 
+- **App web com bug:** publique uma nova versão patch; para conter imediatamente, faça rollback/promova um deploy anterior em Vercel → Deployments (o site e o app têm projetos separados).
+- **Domínio do app não valida:** confira o `CNAME` e o `TXT` exibidos em Settings → Domains do projeto do app e remova registros conflitantes.
 - **Release com bug:** publique uma nova versão patch com a correção; não mova a tag de uma release já publicada.
 - **Workflow falhou em uma plataforma:** corrija a causa e use **Re-run failed jobs**; os assets vão para a mesma release.
 - **Release criada como rascunho:** o workflow recria/reaproveita a release; para publicar manualmente, edite a release no GitHub.

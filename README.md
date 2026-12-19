@@ -25,6 +25,8 @@ O EliasNote é um aplicativo desktop inspirado no Milanote, pensado para quem pr
 2. Instale para o seu usuário (Windows: `.exe` ou `.msi`; macOS: `.dmg`; Linux: `.AppImage`/`.deb`/`.rpm`).
 3. Abra o app e use o quadro **Bem-vindo ao EliasNote** para explorar; depois crie seu primeiro quadro com `Mod+Shift+N`.
 
+> **Sem instalar:** use o app web em [app.eliasnote.nattohen.dev](https://app.eliasnote.nattohen.dev). É o mesmo app rodando no navegador, com os dados no IndexedDB local do navegador (por perfil/origem); veja as diferenças em [Dados e privacidade](docs/DATA-AND-PRIVACY.md).
+
 > `Mod` = `Ctrl` no Windows/Linux e `⌘` no macOS. O guia completo está em [Primeiros passos](docs/GETTING-STARTED.md).
 
 ### Instalação por plataforma
@@ -64,6 +66,8 @@ npm run tauri dev      # app desktop com SQLite
 npm test               # testes
 npm run typecheck      # tsc --noEmit
 npm run build          # assets + typecheck + build do app e da landing
+npm run build:site     # build do site (dist-site)
+npm run build:web      # build do app web (dist-web)
 npm run tauri build -- --bundles nsis
 ```
 

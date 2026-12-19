@@ -1,6 +1,6 @@
 # Arquitetura
 
-O EliasNote é uma SPA React executada dentro do Tauri 2 (ou em um navegador, em desenvolvimento). O backend Rust não conhece o modelo de quadros: ele oferece armazenamento genérico de documentos, anexos, backups, leitura de cofres e o download do instalador de atualização.
+O EliasNote é uma SPA React executada dentro do Tauri 2 ou como build web estático (publicado em `app.eliasnote.nattohen.dev`, com persistência em IndexedDB). O backend Rust não conhece o modelo de quadros: ele oferece armazenamento genérico de documentos, anexos, backups, leitura de cofres e o download do instalador de atualização.
 
 > **Princípio central:** o domínio e a persistência são independentes da interface. A UI pode ser trocada, e o armazenamento pode ganhar um adaptador remoto, sem reescrever o modelo de dados.
 
