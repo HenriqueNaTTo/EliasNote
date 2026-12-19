@@ -12,6 +12,7 @@ O EliasNote é um aplicativo desktop **local-first** para organizar projetos vis
 | Conhecer todos os recursos | [Funcionalidades](FEATURES.md) | 20 min |
 | Aprender os atalhos | [Atalhos](SHORTCUTS.md) | 5 min |
 | Trazer um cofre do Obsidian | [Importar do Obsidian](OBSIDIAN.md) | 10 min |
+| Fazer backup na nuvem ou no Git | [Backup e nuvem externa](CLOUD.md) | 10 min |
 | Entender onde ficam seus dados | [Dados e privacidade](DATA-AND-PRIVACY.md) | 8 min |
 | Resolver um problema | [Solução de problemas](TROUBLESHOOTING.md) | — |
 | Contribuir com o código | [Arquitetura](ARCHITECTURE.md) e [Desenvolvimento](DEVELOPMENT.md) | 30 min |
@@ -25,6 +26,7 @@ O EliasNote é um aplicativo desktop **local-first** para organizar projetos vis
 2. [Funcionalidades](FEATURES.md) — o que cada elemento faz e quando usar.
 3. [Atalhos](SHORTCUTS.md) — produtividade no canvas, nas notas e no desenho.
 4. [Dados e privacidade](DATA-AND-PRIVACY.md) — autosave, backups, exportação e limites do modo offline.
+5. [Backup e nuvem externa](CLOUD.md) — como guardar e levar os quadros com Drive, OneDrive, Dropbox ou Git.
 
 ### Quem está migrando de outra ferramenta
 
@@ -54,6 +56,7 @@ docs/
 ├── FEATURES.md            guia funcional por tarefa
 ├── SHORTCUTS.md           teclas globais, canvas, notas e desenho
 ├── OBSIDIAN.md            importação de cofres Obsidian
+├── CLOUD.md               backup e nuvem externa (Drive, OneDrive, Git)
 ├── DATA-AND-PRIVACY.md    armazenamento local, backups e privacidade
 ├── TROUBLESHOOTING.md     problemas comuns por área
 ├── ARCHITECTURE.md        visão técnica e decisões de engenharia
@@ -93,7 +96,7 @@ Os guias principais também aparecem na aba **Documentação** do site. Os arqui
 
 ## O que é documentação de produto e o que é documentação interna
 
-- **Produto:** `GETTING-STARTED`, `FEATURES`, `SHORTCUTS`, `OBSIDIAN`, `DATA-AND-PRIVACY` e `TROUBLESHOOTING`.
+- **Produto:** `GETTING-STARTED`, `FEATURES`, `SHORTCUTS`, `OBSIDIAN`, `CLOUD`, `DATA-AND-PRIVACY` e `TROUBLESHOOTING`.
 - **Engenharia:** `ARCHITECTURE`, `DEVELOPMENT` e `RELEASE`.
 - **Estratégia:** `MONETIZACAO` é um estudo de negócio. Nada nele está implementado no app.
 
@@ -101,7 +104,7 @@ Os guias principais também aparecem na aba **Documentação** do site. Os arqui
 
 Sempre que uma mudança alterar comportamento, interface, formato de dados ou processo de release:
 
-1. Atualize o guia funcional afetado (`FEATURES`, `SHORTCUTS`, `OBSIDIAN` ou `DATA-AND-PRIVACY`).
+1. Atualize o guia funcional afetado (`FEATURES`, `SHORTCUTS`, `OBSIDIAN`, `CLOUD` ou `DATA-AND-PRIVACY`).
 2. Se houver impacto técnico, atualize `ARCHITECTURE` e `DEVELOPMENT`.
 3. Se o fluxo de publicação mudar, atualize `RELEASE`.
 4. Se a mudança for visível no site, atualize `src/landing/data.ts`, `src/landing/site.ts` e os quatro locales em `src/landing/i18n/locales/`.

@@ -1,4 +1,10 @@
 import type { DocId, DocPageContent } from "@/landing/i18n/types";
+import {
+  CLOUD_GIT_BASH,
+  CLOUD_GIT_POWERSHELL,
+  CLOUD_MAC_LINUX_LINK,
+  CLOUD_WINDOWS_LINK,
+} from "@/landing/docs/cloudCode";
 
 export const zhDocsExtra: Pick<
   Record<DocId, DocPageContent>,
@@ -8,7 +14,154 @@ export const zhDocsExtra: Pick<
   | "arquitetura"
   | "desenvolvimento"
   | "release"
+  | "nuvem"
 > = {
+  nuvem: {
+    title: "备份与外部云盘",
+    shortTitle: "备份与云盘",
+    summary:
+      "使用 Google Drive、OneDrive、Dropbox 或 Git 仓库保存和迁移画板的教程——包含 SQLite、附件和网页版的注意事项。",
+    sections: [
+      {
+        id: "como-funciona",
+        title: "工作原理",
+        blocks: [
+          {
+            kind: "text",
+            text: "EliasNote 没有自带云服务，也不会在设备之间自动同步：数据保存在本地（桌面端用 SQLite，浏览器用 IndexedDB）。要用 Google Drive、OneDrive、Dropbox 或 Git 做备份，移动文件的是云服务或脚本——应用不会连接这些账户。",
+          },
+          {
+            kind: "list",
+            items: [
+              "在桌面端，数据目录包含 `eliasnote.sqlite3`（画板、设置和备份）以及 `attachments/`（附件文件）。",
+              "JSON 和 Markdown 导出不包含附件；PNG 和 PDF 只是画板图像，不是可编辑备份。",
+              "在网页版中，数据保存在当前浏览器和配置文件的 IndexedDB 中；请使用 JSON 导出/导入。",
+            ],
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "避免在两台设备上同时打开同一个同步目录。带 WAL 的 SQLite、文件竞争和实时同步可能导致冲突或损坏数据库。",
+          },
+        ],
+      },
+      {
+        id: "drive-e-similares",
+        title: "Google Drive、OneDrive、Dropbox 和 iCloud",
+        blocks: [
+          { kind: "text", text: "**推荐方法：关闭应用后复制**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "安装云盘客户端（Drive for desktop、OneDrive、Dropbox 或 iCloud Drive），选择一个本地同步目录。",
+              "关闭 EliasNote，并确认另一台机器也没有打开它。",
+              "把整个数据目录（Windows：`%APPDATA%\\com.eliasnote.desktop\\`，macOS：`~/Library/Application Support/com.eliasnote.desktop/`，Linux：`~/.local/share/com.eliasnote.desktop/`）复制到带日期的子目录，例如 `EliasNote/backups/2026-12-19/`。",
+              "重新打开应用并等待上传完成。更新前重复此操作，并保留多份旧副本。",
+              "恢复时：关闭应用，用所选副本替换数据目录，并确认侧边栏底部显示 SQLite。",
+            ],
+          },
+          { kind: "text", text: "**在云盘中实时使用数据目录（高级）**" },
+          {
+            kind: "text",
+            text: "如果要把数据库放在同步目录中，请移动数据目录并在原路径创建链接。建议使用镜像/离线模式客户端：按需文件可能延迟 SQLite 的写入。",
+          },
+          { kind: "code", title: "Windows（命令提示符，应用已关闭）", code: CLOUD_WINDOWS_LINK },
+          { kind: "code", title: "macOS / Linux（终端，应用已关闭）", code: CLOUD_MAC_LINUX_LINK },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "实时模式下一次只使用**一台设备**：等同步完成后再在另一台机器上打开，并留意冲突文件。不确定时请使用复制备份。",
+          },
+        ],
+      },
+      {
+        id: "git",
+        title: "Git 仓库（版本化）",
+        blocks: [
+          {
+            kind: "text",
+            text: "GitHub、GitLab 或 Bitbucket 上的**私有**仓库可以保存版本历史。SQLite 数据库是二进制文件：请在应用关闭时提交带日期的副本，绝不要在另一台机器打开应用时提交。",
+          },
+          { kind: "text", text: "**完整版本化备份**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "创建私有仓库并克隆到本地目录，例如 `C:\\Backups\\eliasnote-backup`。",
+              "使用脚本把数据目录复制到 `snapshots/YYYY-MM-DD/`，然后提交并推送。",
+              "在 `.gitignore` 中忽略 `*.sqlite3-wal` 和 `*.sqlite3-shm`；也可以只对 JSON/Markdown 导出做版本管理。",
+            ],
+          },
+          { kind: "code", title: "PowerShell（Windows）", code: CLOUD_GIT_POWERSHELL },
+          { kind: "code", title: "Bash（macOS/Linux）", code: CLOUD_GIT_BASH },
+          {
+            kind: "text",
+            text: "**轻量替代方案（不含附件）：** 在**设置 → 数据 → 导出工作区**导出工作区，把 JSON 保存到 `exports/`。Git 能记录文本历史，但附件需要手动重新添加。",
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "私有仓库不等于加密：服务商可以读取上传内容。不要提交令牌或密码；敏感数据请使用可信服务商，或在备份前先加密。",
+          },
+        ],
+      },
+      {
+        id: "app-web",
+        title: "网页版",
+        blocks: [
+          {
+            kind: "text",
+            text: "网页版 `app.eliasnote.nattohen.dev` 无法访问数据目录或文件系统：画板保存在当前浏览器和配置文件的 IndexedDB 中。",
+          },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "在**设置 → 数据 → 导出工作区**（或画板的导出菜单）中，把 JSON/Markdown 文件保存到“下载”。",
+              "把文件移动到 Drive/OneDrive/Dropbox 目录或 Git 仓库。",
+              "在另一个浏览器或机器上，使用**导入文件**加载 JSON，并手动重新添加图片和视频。",
+            ],
+          },
+          {
+            kind: "note",
+            text: "清除浏览器中的站点数据会删除 IndexedDB。请先导出工作区。",
+          },
+        ],
+      },
+      {
+        id: "comparacao-e-restauracao",
+        title: "如何选择以及如何恢复",
+        blocks: [
+          {
+            kind: "table",
+            columns: ["方法", "包含附件", "自动", "风险", "适用场景"],
+            rows: [
+              ["复制到 Drive/OneDrive/Dropbox", "是", "手动或定时", "低", "推荐的备份方式，需关闭应用"],
+              ["云盘中实时目录（链接）", "是", "是（云盘客户端）", "两台设备时中/高", "一次只用一台机器，文件始终保持本地"],
+              ["私有 Git 仓库", "是", "脚本", "低", "版本历史和定点恢复"],
+              ["导出 JSON/Markdown", "否", "手动", "低", "文本、迁移和网页版"],
+            ],
+          },
+          { kind: "text", text: "**恢复完整备份：**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "在所有机器上关闭 EliasNote。",
+              "先把当前数据目录留作安全副本，再用所选副本或快照替换其内容。",
+              "打开应用，确认侧边栏底部显示 SQLite，且画板和附件都正常出现。",
+              "如果应用无法用该副本打开，关闭应用并恢复之前的目录；再尝试更早的备份。",
+            ],
+          },
+          {
+            kind: "text",
+            text: "EliasNote 仍然坚持 local-first：内置没有端到端加密或双向同步。移动和保存文件的是你选择的外部服务。",
+          },
+        ],
+      },
+    ],
+  },
   arquitetura: {
     title: "架构",
     shortTitle: "架构",

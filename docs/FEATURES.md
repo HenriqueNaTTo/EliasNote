@@ -274,7 +274,7 @@ Com uma nota selecionada, clique no ícone de caneta no cabeçalho. O app cria u
 
 ## Limites conhecidos
 
-- Não há conta, colaboração em tempo real, servidor ou sincronização entre dispositivos.
+- Não há conta, colaboração em tempo real, servidor ou sincronização entre dispositivos. Para backup externo (Drive, OneDrive, Dropbox, Git), veja [Backup e nuvem externa](CLOUD.md).
 - O histórico de undo/redo é por sessão e não é persistido.
 - O editor Excalidraw carrega sob demanda (~4,6 MB comprimido) na primeira abertura; o editor nativo não carrega essa biblioteca.
 - A exportação de imagem captura a área enquadrada; quadros muito grandes podem exigir escala 2x/3x.

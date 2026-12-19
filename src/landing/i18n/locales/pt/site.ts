@@ -85,6 +85,7 @@ export const ptSite: SiteContent = {
         "Um canvas infinito para estudar, criar e planejar: notas, tarefas, imagens, quadros e desenhos Excalidraw no mesmo espaço visual. Tudo salvo no seu computador — sem conta, sem nuvem, sem sincronização.",
       primaryCta: "Baixar EliasNote",
       secondaryCta: "Ver funcionalidades",
+      webCta: "Abrir no navegador",
       footnote: "Windows, Linux e macOS · instaladores anexados na release oficial · licença MIT",
     },
     statsLabel: "EliasNote em números",

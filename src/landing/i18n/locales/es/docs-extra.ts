@@ -1,4 +1,10 @@
 import type { DocId, DocPageContent } from "@/landing/i18n/types";
+import {
+  CLOUD_GIT_BASH,
+  CLOUD_GIT_POWERSHELL,
+  CLOUD_MAC_LINUX_LINK,
+  CLOUD_WINDOWS_LINK,
+} from "@/landing/docs/cloudCode";
 
 export const esDocsExtra: Pick<
   Record<DocId, DocPageContent>,
@@ -8,7 +14,154 @@ export const esDocsExtra: Pick<
   | "arquitetura"
   | "desenvolvimento"
   | "release"
+  | "nuvem"
 > = {
+  nuvem: {
+    title: "Copia de seguridad y nube externa",
+    shortTitle: "Copia y nube",
+    summary:
+      "Tutorial para guardar y llevar tus tableros con Google Drive, OneDrive, Dropbox o un repositorio Git — con cuidados de SQLite, adjuntos y la app web.",
+    sections: [
+      {
+        id: "como-funciona",
+        title: "Cómo funciona",
+        blocks: [
+          {
+            kind: "text",
+            text: "EliasNote no tiene nube propia ni sincronización automática entre dispositivos: los datos quedan locales (SQLite en escritorio, IndexedDB en el navegador). Para usar Google Drive, OneDrive, Dropbox o Git como copia de seguridad, quien mueve los archivos es el servicio o un script — la app no se conecta a esas cuentas.",
+          },
+          {
+            kind: "list",
+            items: [
+              "En escritorio, la carpeta de datos reúne `eliasnote.sqlite3` (tableros, ajustes y copias) y `attachments/` (bytes de los adjuntos).",
+              "Las exportaciones JSON y Markdown no incluyen los adjuntos; PNG y PDF son imágenes del tablero, no copias editables.",
+              "En la app web, los datos quedan en el IndexedDB de ese navegador y perfil; usa exportar/importar JSON.",
+            ],
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "Evita abrir la misma carpeta sincronizada en dos dispositivos a la vez. SQLite con WAL, disputas de archivos y sincronización en tiempo real pueden generar conflictos o corromper la base.",
+          },
+        ],
+      },
+      {
+        id: "drive-e-similares",
+        title: "Google Drive, OneDrive, Dropbox e iCloud",
+        blocks: [
+          { kind: "text", text: "**Método recomendado: copia con la app cerrada**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Instala el cliente del servicio (Drive para escritorio, OneDrive, Dropbox o iCloud Drive) y elige una carpeta local sincronizada.",
+              "Cierra EliasNote y confirma que no está abierto en otra máquina.",
+              "Copia la carpeta de datos completa (`%APPDATA%\\com.eliasnote.desktop\\` en Windows, `~/Library/Application Support/com.eliasnote.desktop/` en macOS, `~/.local/share/com.eliasnote.desktop/` en Linux) a una subcarpeta con fecha, como `EliasNote/copias/2026-12-19/`.",
+              "Abre la app y espera a que termine la subida. Repite antes de actualizar y conserva varias copias antiguas.",
+              "Para restaurar: cierra la app, sustituye la carpeta de datos por la copia elegida y comprueba en el pie de la barra lateral que el almacenamiento es SQLite.",
+            ],
+          },
+          { kind: "text", text: "**Carpeta de datos en vivo en la nube (avanzado)**" },
+          {
+            kind: "text",
+            text: "Para mantener la base dentro de la carpeta sincronizada, mueve la carpeta de datos y crea un enlace en la ruta original. Prefiere clientes en modo espejo/sin conexión: los archivos bajo demanda pueden retrasar la escritura de SQLite.",
+          },
+          { kind: "code", title: "Windows (Símbolo del sistema, app cerrada)", code: CLOUD_WINDOWS_LINK },
+          { kind: "code", title: "macOS / Linux (terminal, app cerrada)", code: CLOUD_MAC_LINUX_LINK },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "En el modo en vivo, usa **un dispositivo a la vez**: espera a que termine la sincronización antes de abrir en otra máquina y desconfía de archivos de conflicto. Si dudas, usa la copia de seguridad.",
+          },
+        ],
+      },
+      {
+        id: "git",
+        title: "Repositorio Git (versionado)",
+        blocks: [
+          {
+            kind: "text",
+            text: "Un repositorio **privado** en GitHub, GitLab o Bitbucket guarda historial versionado. La base SQLite es binaria: versiona copias con fecha con la app cerrada y nunca hagas commit con la app abierta en otra máquina.",
+          },
+          { kind: "text", text: "**Copia completa versionada**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Crea un repositorio privado y clónalo en una carpeta local, por ejemplo `C:\\Backups\\eliasnote-backup`.",
+              "Usa un script que copie la carpeta de datos a `snapshots/AAAA-MM-DD/` y haga commit y push.",
+              "Ignora `*.sqlite3-wal` y `*.sqlite3-shm` en `.gitignore`; si prefieres, versiona solo las exportaciones JSON/Markdown.",
+            ],
+          },
+          { kind: "code", title: "PowerShell (Windows)", code: CLOUD_GIT_POWERSHELL },
+          { kind: "code", title: "Bash (macOS/Linux)", code: CLOUD_GIT_BASH },
+          {
+            kind: "text",
+            text: "**Alternativa ligera (sin adjuntos):** exporta el espacio de trabajo en **Ajustes → Datos → Exportar espacio de trabajo** y guarda el JSON en `exports/`. Git muestra el historial del texto, pero los adjuntos deben volver a asociarse manualmente.",
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "Un repositorio privado no es cifrado: el proveedor puede leer lo que se sube. Nunca subas tokens ni contraseñas y, para datos sensibles, prefiere un proveedor confiable o cifra la copia antes.",
+          },
+        ],
+      },
+      {
+        id: "app-web",
+        title: "App web",
+        blocks: [
+          {
+            kind: "text",
+            text: "La app web en `app.eliasnote.nattohen.dev` no accede a la carpeta de datos ni al sistema de archivos: los tableros quedan en el IndexedDB de ese navegador y perfil.",
+          },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "En **Ajustes → Datos → Exportar espacio de trabajo** (o en el menú de exportación del tablero), guarda los archivos JSON/Markdown en Descargas.",
+              "Mueve los archivos a la carpeta de Drive/OneDrive/Dropbox o al repositorio Git.",
+              "En otro navegador o máquina, usa **Importar archivo** para cargar el JSON y vuelve a adjuntar imágenes y vídeos manualmente.",
+            ],
+          },
+          {
+            kind: "note",
+            text: "Borrar los datos del sitio en el navegador elimina el IndexedDB. Exporta el espacio de trabajo antes.",
+          },
+        ],
+      },
+      {
+        id: "comparacao-e-restauracao",
+        title: "Qué método elegir y cómo restaurar",
+        blocks: [
+          {
+            kind: "table",
+            columns: ["Método", "Incluye adjuntos", "Automático", "Riesgo", "Cuándo usar"],
+            rows: [
+              ["Copia a Drive/OneDrive/Dropbox", "Sí", "Manual o programada", "Bajo", "Copia recomendada, con la app cerrada"],
+              ["Carpeta en vivo en la nube (enlace)", "Sí", "Sí (cliente de nube)", "Medio/alto con dos dispositivos", "Una máquina a la vez, archivos siempre locales"],
+              ["Repositorio Git privado", "Sí", "Script", "Bajo", "Historial versionado y restauración puntual"],
+              ["Exportar JSON/Markdown", "No", "Manual", "Bajo", "Texto, migración y app web"],
+            ],
+          },
+          { kind: "text", text: "**Para restaurar una copia completa:**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Cierra EliasNote en todas las máquinas.",
+              "Guarda la carpeta de datos actual como seguridad y sustituye el contenido por la copia o snapshot elegido.",
+              "Abre la app y confirma en el pie de la barra lateral que el almacenamiento es SQLite y que aparecen tableros y adjuntos.",
+              "Si la app no abre con la copia, ciérrala y vuelve a la carpeta anterior; prueba una copia más antigua.",
+            ],
+          },
+          {
+            kind: "text",
+            text: "EliasNote sigue siendo local-first: no hay cifrado de extremo a extremo ni sincronización bidireccional integrados. Quien mueve y guarda los archivos es el servicio externo que elijas.",
+          },
+        ],
+      },
+    ],
+  },
   arquitetura: {
     title: "Arquitectura",
     shortTitle: "Arquitectura",

@@ -13,7 +13,7 @@ export const ptDocs: DocsContent = {
     eyebrow: "Documentação",
     title: "A documentação inteira, dentro do site.",
     description:
-      "Nove páginas cobrindo primeiros passos, funcionalidades, atalhos, Obsidian, dados e privacidade, solução de problemas, arquitetura, desenvolvimento e release — no mesmo visual do app.",
+      "Dez páginas cobrindo primeiros passos, funcionalidades, atalhos, Obsidian, backup e nuvem externa, dados e privacidade, solução de problemas, arquitetura, desenvolvimento e release — no mesmo visual do app.",
     searchLabel: "Filtrar páginas da documentação",
     searchPlaceholder: "Filtrar por assunto ou termo técnico",
     count: "{count} de {total} páginas",
@@ -37,8 +37,9 @@ export const ptDocs: DocsContent = {
       },
       {
         title: "Vou importar e proteger meus dados",
-        description: "Traga seu cofre do Obsidian, entenda backups e privacidade e saiba onde procurar quando algo falhar.",
-        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
+        description:
+          "Traga seu cofre do Obsidian, aprenda backup em nuvem e Git, entenda privacidade e saiba onde procurar quando algo falhar.",
+        pages: ["obsidian", "nuvem", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "Vou contribuir ou publicar",

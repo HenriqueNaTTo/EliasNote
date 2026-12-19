@@ -6,7 +6,7 @@ export const enDocs: DocsContent = {
     eyebrow: "Documentation",
     title: "The entire documentation, inside the site.",
     description:
-      "Nine pages covering getting started, features, shortcuts, Obsidian, data and privacy, troubleshooting, architecture, development and releases — in the same visual language as the app.",
+      "Ten pages covering getting started, features, shortcuts, Obsidian, backup and external cloud, data and privacy, troubleshooting, architecture, development and releases — in the same visual language as the app.",
     searchLabel: "Filter documentation pages",
     searchPlaceholder: "Filter by topic or technical term",
     count: "{count} of {total} pages",
@@ -30,8 +30,8 @@ export const enDocs: DocsContent = {
       },
       {
         title: "I want to import and protect my data",
-        description: "Bring your Obsidian vault, understand backups and privacy, and know where to look when something fails.",
-        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
+        description: "Bring your Obsidian vault, learn cloud and Git backups, understand privacy, and know where to look when something fails.",
+        pages: ["obsidian", "nuvem", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "I want to contribute or publish",

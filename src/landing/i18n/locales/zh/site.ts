@@ -83,6 +83,7 @@ export const zhSite: SiteContent = {
         "一个用来学习、创作和规划的无限画布：笔记、任务、图片、画板和 Excalidraw 绘图都在同一个视觉空间里。全部保存在你自己的电脑上——没有账户、没有云、没有同步。",
       primaryCta: "下载 EliasNote",
       secondaryCta: "查看功能",
+      webCta: "在浏览器中打开",
       footnote: "Windows、Linux 和 macOS · 安装包附在官方 release 中 · MIT 许可证",
     },
     statsLabel: "EliasNote 数据一览",

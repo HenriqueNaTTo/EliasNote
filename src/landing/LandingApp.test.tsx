@@ -74,6 +74,9 @@ describe("landing page do EliasNote", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: /canvas infinito/i })).toBeInTheDocument();
 
+    const webLink = screen.getByRole("link", { name: SITE_CONTENT.pt.home.hero.webCta });
+    expect(webLink).toHaveAttribute("href", "https://app.eliasnote.nattohen.dev");
+
     openTab("Funcionalidades");
     expect(screen.getByRole("heading", { level: 1, name: /tudo que o eliasnote faz/i })).toBeInTheDocument();
     expect(screen.getByText(`${FEATURE_META.length} recursos nesta categoria`)).toBeInTheDocument();
@@ -245,7 +248,7 @@ describe("landing page do EliasNote", () => {
 
     await openDocsPage();
     expect(screen.getByRole("heading", { level: 1, name: /documentação inteira/i })).toBeInTheDocument();
-    expect(screen.getByText("9 de 9 páginas")).toBeInTheDocument();
+    expect(screen.getByText("10 de 10 páginas")).toBeInTheDocument();
 
     const card = screen.getByText("docs/ARCHITECTURE.md").closest("button");
     expect(card).not.toBeNull();
@@ -271,6 +274,13 @@ describe("landing page do EliasNote", () => {
     renderSite();
     expect(screen.getByRole("heading", { level: 1, name: "Primeiros passos" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Antes de instalar" })).toBeInTheDocument();
+  });
+
+  it("abre o tutorial de backup e nuvem pela URL", () => {
+    window.history.replaceState(null, "", "#documentacao/nuvem");
+    renderSite();
+    expect(screen.getByRole("heading", { level: 1, name: "Backup e nuvem externa" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Repositório Git (versionado)" })).toBeInTheDocument();
   });
 
   it("valida os campos e gera uma issue pré-preenchida no GitHub", () => {

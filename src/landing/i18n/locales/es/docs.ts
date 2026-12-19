@@ -6,7 +6,7 @@ export const esDocs: DocsContent = {
     eyebrow: "Documentación",
     title: "Toda la documentación, dentro del sitio.",
     description:
-      "Nueve páginas que cubren primeros pasos, funciones, atajos, Obsidian, datos y privacidad, solución de problemas, arquitectura, desarrollo y release — con el mismo aspecto de la app.",
+      "Diez páginas que cubren primeros pasos, funciones, atajos, Obsidian, copia y nube externa, datos y privacidad, solución de problemas, arquitectura, desarrollo y release — con el mismo aspecto de la app.",
     searchLabel: "Filtrar páginas de la documentación",
     searchPlaceholder: "Filtrar por tema o término técnico",
     count: "{count} de {total} páginas",
@@ -33,8 +33,8 @@ export const esDocs: DocsContent = {
       {
         title: "Voy a importar y proteger mis datos",
         description:
-          "Trae tu cofre de Obsidian, entiende las copias y la privacidad y sabe dónde buscar cuando algo falla.",
-        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
+          "Trae tu cofre de Obsidian, aprende copias en la nube y con Git, entiende la privacidad y sabe dónde buscar cuando algo falla.",
+        pages: ["obsidian", "nuvem", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "Voy a contribuir o publicar",

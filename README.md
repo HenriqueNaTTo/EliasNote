@@ -25,7 +25,7 @@ O EliasNote é um aplicativo desktop inspirado no Milanote, pensado para quem pr
 2. Instale para o seu usuário (Windows: `.exe` ou `.msi`; macOS: `.dmg`; Linux: `.AppImage`/`.deb`/`.rpm`).
 3. Abra o app e use o quadro **Bem-vindo ao EliasNote** para explorar; depois crie seu primeiro quadro com `Mod+Shift+N`.
 
-> **Sem instalar:** use o app web em [app.eliasnote.nattohen.dev](https://app.eliasnote.nattohen.dev). É o mesmo app rodando no navegador, com os dados no IndexedDB local do navegador (por perfil/origem); veja as diferenças em [Dados e privacidade](docs/DATA-AND-PRIVACY.md).
+> **Sem instalar:** use o app web em [app.eliasnote.nattohen.dev](https://app.eliasnote.nattohen.dev). É o mesmo app rodando no navegador, com os dados no IndexedDB local do navegador (por perfil/origem); veja as diferenças em [Dados e privacidade](docs/DATA-AND-PRIVACY.md) e como usar Drive, OneDrive, Dropbox ou Git em [Backup e nuvem externa](docs/CLOUD.md).
 
 > `Mod` = `Ctrl` no Windows/Linux e `⌘` no macOS. O guia completo está em [Primeiros passos](docs/GETTING-STARTED.md).
 
@@ -84,6 +84,7 @@ Instruções detalhadas: [Desenvolvimento](docs/DEVELOPMENT.md).
 | [Funcionalidades](docs/FEATURES.md) | Usuário | Guia por tarefa e limites |
 | [Atalhos](docs/SHORTCUTS.md) | Usuário | Teclas globais, canvas, notas e desenho |
 | [Obsidian](docs/OBSIDIAN.md) | Migração | Conversão de cofres e limitações |
+| [Backup e nuvem externa](docs/CLOUD.md) | Todos | Drive, OneDrive, Dropbox, Git e restauração |
 | [Dados e privacidade](docs/DATA-AND-PRIVACY.md) | Todos | Pastas, autosave, backups e rede |
 | [Solução de problemas](docs/TROUBLESHOOTING.md) | Todos | Sintomas e correções |
 | [Arquitetura](docs/ARCHITECTURE.md) | Dev | Camadas, domínio, estado e persistência |

@@ -1,4 +1,10 @@
 import type { DocId, DocPageContent } from "@/landing/i18n/types";
+import {
+  CLOUD_GIT_BASH,
+  CLOUD_GIT_POWERSHELL,
+  CLOUD_MAC_LINUX_LINK,
+  CLOUD_WINDOWS_LINK,
+} from "@/landing/docs/cloudCode";
 
 export const enDocsExtra: Pick<
   Record<DocId, DocPageContent>,
@@ -8,7 +14,154 @@ export const enDocsExtra: Pick<
   | "arquitetura"
   | "desenvolvimento"
   | "release"
+  | "nuvem"
 > = {
+  nuvem: {
+    title: "Backup and external cloud",
+    shortTitle: "Backup and cloud",
+    summary:
+      "Tutorial to store and move your boards with Google Drive, OneDrive, Dropbox or a Git repository — including SQLite, attachment and web app caveats.",
+    sections: [
+      {
+        id: "como-funciona",
+        title: "How it works",
+        blocks: [
+          {
+            kind: "text",
+            text: "EliasNote has no cloud of its own and no automatic sync between devices: data stays local (SQLite on desktop, IndexedDB in the browser). To use Google Drive, OneDrive, Dropbox or Git as backup, the service or a script moves the files — the app does not connect to those accounts.",
+          },
+          {
+            kind: "list",
+            items: [
+              "On desktop, the data folder holds `eliasnote.sqlite3` (boards, settings and backups) and `attachments/` (attachment bytes).",
+              "JSON and Markdown exports do not include attachments; PNG and PDF are board images, not editable backups.",
+              "In the web app, data lives in that browser and profile's IndexedDB; use JSON export/import.",
+            ],
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "Avoid opening the same synced folder on two devices at the same time. SQLite with WAL, file contention and real-time sync can create conflicts or corrupt the database.",
+          },
+        ],
+      },
+      {
+        id: "drive-e-similares",
+        title: "Google Drive, OneDrive, Dropbox and iCloud",
+        blocks: [
+          { kind: "text", text: "**Recommended method: copy with the app closed**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Install the service client (Drive for desktop, OneDrive, Dropbox or iCloud Drive) and pick a local synced folder.",
+              "Close EliasNote and make sure it is not open on another machine.",
+              "Copy the whole data folder (`%APPDATA%\\com.eliasnote.desktop\\` on Windows, `~/Library/Application Support/com.eliasnote.desktop/` on macOS, `~/.local/share/com.eliasnote.desktop/` on Linux) to a dated subfolder such as `EliasNote/backups/2026-12-19/`.",
+              "Open the app again and wait for the upload to finish. Repeat before updates and keep several old copies.",
+              "To restore: close the app, replace the data folder with the chosen copy and check the sidebar footer shows SQLite.",
+            ],
+          },
+          { kind: "text", text: "**Live data folder in the cloud (advanced)**" },
+          {
+            kind: "text",
+            text: "To keep the database inside the synced folder, move the data folder and create a link at the original path. Prefer mirror/offline clients: on-demand files can delay SQLite writes.",
+          },
+          { kind: "code", title: "Windows (Command Prompt, app closed)", code: CLOUD_WINDOWS_LINK },
+          { kind: "code", title: "macOS / Linux (terminal, app closed)", code: CLOUD_MAC_LINUX_LINK },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "In live mode, use **one device at a time**: wait for sync to finish before opening on another machine and watch out for conflict files. When in doubt, use the copy backup.",
+          },
+        ],
+      },
+      {
+        id: "git",
+        title: "Git repository (versioned)",
+        blocks: [
+          {
+            kind: "text",
+            text: "A **private** repository on GitHub, GitLab or Bitbucket keeps versioned history. The SQLite database is binary: version dated copies with the app closed and never commit while the app is open on another machine.",
+          },
+          { kind: "text", text: "**Full versioned backup**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Create a private repository and clone it into a local folder, for example `C:\\Backups\\eliasnote-backup`.",
+              "Use a script that copies the data folder to `snapshots/YYYY-MM-DD/` and commits and pushes.",
+              "Ignore `*.sqlite3-wal` and `*.sqlite3-shm` in `.gitignore`; if you prefer, version only the JSON/Markdown exports.",
+            ],
+          },
+          { kind: "code", title: "PowerShell (Windows)", code: CLOUD_GIT_POWERSHELL },
+          { kind: "code", title: "Bash (macOS/Linux)", code: CLOUD_GIT_BASH },
+          {
+            kind: "text",
+            text: "**Lightweight alternative (no attachments):** export the workspace in **Settings → Data → Export workspace** and save the JSON under `exports/`. Git shows the text history, but attachments must be reattached manually.",
+          },
+          {
+            kind: "note",
+            tone: "warning",
+            text: "A private repository is not encryption: the provider can read whatever is uploaded. Never commit tokens or passwords and, for sensitive data, prefer a trusted provider or encrypt the backup first.",
+          },
+        ],
+      },
+      {
+        id: "app-web",
+        title: "Web app",
+        blocks: [
+          {
+            kind: "text",
+            text: "The web app at `app.eliasnote.nattohen.dev` cannot access the data folder or the file system: boards live in that browser and profile's IndexedDB.",
+          },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "In **Settings → Data → Export workspace** (or the board export menu), save the JSON/Markdown files to Downloads.",
+              "Move the files to the Drive/OneDrive/Dropbox folder or to the Git repository.",
+              "In another browser or machine, use **Import file** to load the JSON and reattach images and videos manually.",
+            ],
+          },
+          {
+            kind: "note",
+            text: "Clearing site data in the browser erases IndexedDB. Export the workspace first.",
+          },
+        ],
+      },
+      {
+        id: "comparacao-e-restauracao",
+        title: "Which method to choose and how to restore",
+        blocks: [
+          {
+            kind: "table",
+            columns: ["Method", "Includes attachments", "Automatic", "Risk", "When to use"],
+            rows: [
+              ["Copy to Drive/OneDrive/Dropbox", "Yes", "Manual or scheduled", "Low", "Recommended backup, with the app closed"],
+              ["Live folder in the cloud (link)", "Yes", "Yes (cloud client)", "Medium/high with two devices", "One machine at a time, files always local"],
+              ["Private Git repository", "Yes", "Script", "Low", "Versioned history and point-in-time restore"],
+              ["Export JSON/Markdown", "No", "Manual", "Low", "Text, migration and web app"],
+            ],
+          },
+          { kind: "text", text: "**To restore a full backup:**" },
+          {
+            kind: "list",
+            ordered: true,
+            items: [
+              "Close EliasNote on every machine.",
+              "Keep the current data folder as a safety copy and replace its contents with the chosen copy or snapshot.",
+              "Open the app and confirm in the sidebar footer that storage is SQLite and that boards and attachments appear.",
+              "If the app does not open with the copy, close it and go back to the previous folder; try an older backup.",
+            ],
+          },
+          {
+            kind: "text",
+            text: "EliasNote remains local-first: there is no built-in end-to-end encryption or bidirectional sync. The external service you choose is what moves and stores the files.",
+          },
+        ],
+      },
+    ],
+  },
   arquitetura: {
     title: "Architecture",
     shortTitle: "Architecture",

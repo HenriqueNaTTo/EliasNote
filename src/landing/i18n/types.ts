@@ -40,7 +40,8 @@ export type DocId =
   | "solucao-problemas"
   | "arquitetura"
   | "desenvolvimento"
-  | "release";
+  | "release"
+  | "nuvem";
 
 /** Sub-abas internas de Documentação: as páginas em si ou o histórico de releases. */
 export type DocsView = "pages" | "updates";
@@ -334,6 +335,7 @@ export interface SiteContent {
       description: string;
       primaryCta: string;
       secondaryCta: string;
+      webCta: string;
       footnote: string;
     };
     statsLabel: string;

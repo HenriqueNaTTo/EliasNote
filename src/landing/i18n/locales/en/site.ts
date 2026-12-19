@@ -85,6 +85,7 @@ export const enSite: SiteContent = {
         "An infinite canvas to study, create and plan: notes, tasks, images, boards and Excalidraw drawings in the same visual space. Everything saved on your computer — no account, no cloud, no sync.",
       primaryCta: "Download EliasNote",
       secondaryCta: "See features",
+      webCta: "Open in browser",
       footnote: "Windows, Linux and macOS · installers attached to the official release · MIT license",
     },
     statsLabel: "EliasNote in numbers",

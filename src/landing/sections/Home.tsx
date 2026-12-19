@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Download, Github, PenTool, StickyNote, Link2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, Github, Globe, PenTool, StickyNote, Link2 } from "lucide-react";
 import { AppPreview } from "@/landing/components/AppPreview";
 import { CountUp, Reveal } from "@/landing/components/animate";
 import { DataShowcase, DrawingShowcase, OrganizeShowcase } from "@/landing/components/FeatureShowcase";
@@ -8,7 +8,7 @@ import { WorkflowRail } from "@/landing/components/WorkflowRail";
 import { Container, SectionHeading } from "@/landing/components/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useContent } from "@/landing/i18n/LocaleContext";
-import { PLATFORM_META, REPO_URL, type TabId } from "@/landing/site";
+import { PLATFORM_META, REPO_URL, WEB_APP_URL, type TabId } from "@/landing/site";
 import { cn } from "@/lib/utils";
 
 const STATS = [
@@ -88,6 +88,18 @@ export function Home({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
               >
                 {c.hero.secondaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </a>
+              <a
+                href={WEB_APP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "landing-cta group h-11 px-5 text-[13px]",
+                )}
+              >
+                <Globe className="h-4 w-4" />
+                {c.hero.webCta}
               </a>
             </div>
             <div className="landing-enter mt-5 flex flex-wrap items-center justify-center gap-1.5" style={{ animationDelay: "300ms" }}>

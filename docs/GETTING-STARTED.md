@@ -142,7 +142,7 @@ macOS:    ~/Library/Application Support/com.eliasnote.desktop/
 Linux:    ~/.local/share/com.eliasnote.desktop/
 ```
 
-No app web (`app.eliasnote.nattohen.dev`) ou no navegador em desenvolvimento, os dados ficam no IndexedDB `eliasnote`. Para backup, restauração, exportação e detalhes de privacidade, consulte [Dados e privacidade](DATA-AND-PRIVACY.md).
+No app web (`app.eliasnote.nattohen.dev`) ou no navegador em desenvolvimento, os dados ficam no IndexedDB `eliasnote`. Para backup, restauração, exportação e detalhes de privacidade, consulte [Dados e privacidade](DATA-AND-PRIVACY.md); para guardar em Drive, OneDrive, Dropbox ou Git, veja [Backup e nuvem externa](CLOUD.md).
 
 ## Se algo não funcionar
 

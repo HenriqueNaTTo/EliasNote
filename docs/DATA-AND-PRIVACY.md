@@ -94,6 +94,8 @@ Para levar tudo para outra máquina:
 
 No navegador (app web ou desenvolvimento), não há uma pasta para copiar; use exportação JSON para os quadros e reimporte/reatache os arquivos manualmente. Exportar JSON **não** embute anexos.
 
+Para usar Google Drive/Drive para desktop, OneDrive, Dropbox ou um repositório Git como backup externo, siga o tutorial em [Backup e nuvem externa](CLOUD.md).
+
 ## Exportação e importação
 
 | Recurso | Inclui anexos? | Observações |
@@ -155,6 +157,7 @@ O app não tem analytics, crash reporting, login ou sincronização. A CSP do Ta
 ## Ver também
 
 - [Primeiros passos](GETTING-STARTED.md) — instalação e primeira execução.
+- [Backup e nuvem externa](CLOUD.md) — Drive, OneDrive, Dropbox, Git e restauração.
 - [Funcionalidades](FEATURES.md) — autosave, backups e exportação no contexto de uso.
 - [Solução de problemas](TROUBLESHOOTING.md) — falhas de gravação, restauração e armazenamento.
 - [Release](RELEASE.md) — instaladores, atualizações e assinatura.

@@ -6,7 +6,7 @@ export const zhDocs: DocsContent = {
     eyebrow: "文档",
     title: "完整文档，就在网站里。",
     description:
-      "九个页面覆盖入门、功能、快捷键、Obsidian、数据与隐私、故障排查、架构、开发环境与版本发布——沿用与应用一致的视觉语言。",
+      "十个页面覆盖入门、功能、快捷键、Obsidian、备份与外部云盘、数据与隐私、故障排查、架构、开发环境与版本发布——沿用与应用一致的视觉语言。",
     searchLabel: "筛选文档页面",
     searchPlaceholder: "按主题或技术关键词筛选",
     count: "{count} / {total} 页",
@@ -29,8 +29,8 @@ export const zhDocs: DocsContent = {
       },
       {
         title: "我要导入并保护数据",
-        description: "导入 Obsidian 仓库，了解备份与隐私，并知道出问题时该去哪里查找。",
-        pages: ["obsidian", "dados-privacidade", "solucao-problemas"],
+        description: "导入 Obsidian 仓库，学习云盘和 Git 备份，了解隐私，并知道出问题时该去哪里查找。",
+        pages: ["obsidian", "nuvem", "dados-privacidade", "solucao-problemas"],
       },
       {
         title: "我要参与开发或发布",
